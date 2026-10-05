@@ -1,0 +1,13 @@
+.viewTitle {
+    display: flex;
+    justify-content: center;
+}
+
+.backButton {
+    background-color: #6147FF;
+}
+
+.backButton:hover {
+    background-color: #6147FF !important;
+    opacity: 0.9 !important;
+}

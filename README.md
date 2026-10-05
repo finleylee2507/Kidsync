@@ -1,5 +1,48 @@
 ## Kidsync
 
+### Refactor development: local Firebase only
+
+The refactor branch defaults to `demo-kidsync` on local Auth (9099), Realtime Database (9000), and Storage (9199) emulators. It does not use the historical team project by default. Keep live mode disabled during development.
+
+Start the local services in one terminal (Node 18+ and Java 11+; verified here with Node 22 / Java 17):
+
+```sh
+npx --yes --registry=https://registry.npmjs.org firebase-tools@13.35.1 emulators:start --project demo-kidsync --only auth,database,storage --config firebase.emulators.json
+```
+
+No CLI login is required for this demo setup; do not switch the command to a real project in response to the authentication warning.
+
+Then use another terminal:
+
+```sh
+npm run dev
+npm test
+npm run test:integration
+```
+
+`npm test` uses mocked cloud boundaries and does not require running emulators. Integration tests use fictional accounts/files, clean up their own fixtures, and restore local rules. The baseline fixtures deliberately reproduce current rule weaknesses and blocked database writes; they are **not production authorization rules**. The positive compatibility test temporarily uses writable local-only rules.
+
+Do not deploy these fixtures, use real personal data, or run against the old shared project. Deployment configuration is unchanged. Live mode requires explicit opt-in and validated portfolio configuration; it is not exercised by these tests. The current React refactor separates session/routing, route pages and feature UI. Further design work is planned; server authorization and scoped data access remain separate work.
+
+
+### Frontend structure
+
+- `src/pages`: route screens, data readiness, navigation and cross-feature composition.
+- `src/routes`: URL definitions, protected routes and path builders.
+- `src/context`: the global session provider.
+- `src/components`: reusable feedback UI and application layout/navigation.
+- `src/features`: auth, account, dependents, sharing and care UI/hooks/business models.
+- `src/services/firebase`: the single Firebase I/O boundary; no per-feature service folders.
+- `src/hooks` and `src/utils`: app-wide reusable hooks and generic pure helpers.
+- `src/config`: validated Firebase environment/emulator configuration.
+- `src/assets` and `src/styles`: original images and global styles; component CSS stays with its owner.
+
+`src/main.jsx` starts the app. `App.jsx` composes the session, router and one notification host. There are no old component forwarding files or Firebase utility facade. Tests are beside their owners, with shared test-only fixtures in `src/test`.
+
+Profiles can be opened directly at `/dependents/:dependentId`, edited at `/dependents/:dependentId/edit`, and viewed by caretakers at `/clients/:dependentId`. These pages resolve current records and grants; old snapshot links redirect to ID routes. UI permission checks are not server authorization.
+
+For portfolio changes, finish the feature, verify the flow in Playwright, then add focused tests. Browser probes use fictional data with external requests blocked. Mocked browser checks do not prove real-provider behavior or database persistence.
+
 <!-- TABLE OF CONTENTS -->
 <details>
   <summary>Table of Contents</summary>
@@ -33,7 +76,7 @@
 
 ## About The Project
 
-![Kidsync Landing Page](src/images/landing_page.png)
+![Kidsync Landing Page](src/assets/images/landing_page.png)
 
 Kidsync is an information sharing app that bridges the communication gap between co-parents, caretakers, and babysitters
 to ensure that all parties have the most complete information about their children at all times.
@@ -60,11 +103,7 @@ As a parent, Kidsync enables you to:
 
 ## Demo
 
-Check out our app in action at: https://yourturn-bb7ce.web.app!
-
-To explore the app, you can sign up with your own email. You can also sign in directly with your own Google account (we
-plan to add support for more third party sign-in methods in the
-future).
+The original team demo is historical and off limits for this refactor. Do not create accounts or upload personal data there. Use the local fictional-data setup above.
 
 Alternatively, you can watch a quick video demo of the app below.
 
@@ -98,25 +137,7 @@ Refer to this link for detailed installation
 instructions: <a href="https://docs.npmjs.com/downloading-and-installing-node-js-and-npm">Downloading and installing
 Node.js and npm</a>.
 
-After installing Node.js and Npm, you need to set up a firbase account following this
-tutorial: <a href="https://cloud.google.com/firestore/docs/client/get-firebase">Getting started with Firebase</a>
-
-* Log into your Firebase Account on the command line
-  ```
-  firebase login
-  ```
-
-* Now that you’re logged in, you will need to initialize Firebase in your React app
-  ```
-  firebase init
-  ```
-
-For help configuring Firebase, check out this useful
-tutorial: <a href="[https://cloud.google.com/firestore/docs/client/get-firebase](https://medium.com/swlh/how-to-deploy-a-react-app-with-firebase-hosting-98063c5bf425)">
-How to Deploy a React App with Firebase Hosting
-</a>
-
-Once you have npm and firebase CLI installed, you can start running the project.
+Follow the local Firebase commands at the top of this README. No Firebase account, CLI login, project initialization or deployment is needed for the demo.
 
 ### Run
 
@@ -124,7 +145,7 @@ To run the project, execute the following command:
 
 - npm
   ```sh
-  npm run
+  npm run dev
   ```
 
 Upon running the command, you will be prompted with a localhost URL, which can be opened in any browser to access the
@@ -156,9 +177,13 @@ to the information.
 
 <p align="right">(<a href="#kidsync">back to top</a>)</p>
 
-## Known Bugs
+## Known limits
 
-- N/A
+- Whole-table reads and UI-hidden sections are not secure sharing; production authorization needs separate work.
+- Mirrored relationship writes are sequential, not atomic; a failed second write can require a retry.
+- File paths are not yet scoped per owner; storage access/revocation needs separate work.
+- Google-provider browser behavior has not been verified against a live provider.
+- The build still reports a large JavaScript chunk.
 
 <!-- CONTRIBUTING -->
 

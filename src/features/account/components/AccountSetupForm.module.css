@@ -1,0 +1,32 @@
+.userDetailsFormContainer {
+    width: 30%;
+    margin: auto;
+
+}
+
+.userDetailsForm {
+    width: 90%;
+    margin: 50px auto auto;
+}
+
+/* Phones: use nearly the full screen instead of a 30% sliver. */
+@media (max-width: 800px) {
+    .userDetailsFormContainer {
+        width: auto;
+        max-width: 600px;
+    }
+
+    .userDetailsForm {
+        width: 100%;
+    }
+}
+
+.confirmButton {
+    background-color: #6147FF;
+}
+
+.confirmButton:hover {
+    background-color: #6147FF !important;
+    opacity: 0.9 !important;
+}
+
