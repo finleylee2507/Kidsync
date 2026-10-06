@@ -17,7 +17,7 @@ const Field = ({label, value, children, labelColor, padded = true}) => (
     </div>
 );
 
-// The route has normalized the record before either owner or caretaker renders these sections.
+// Saved records always have every section (blank fields are stored as "N/A" or "").
 export const EmergencyDetails = ({record}) => {
     const emergency = record.emergency;
     return (

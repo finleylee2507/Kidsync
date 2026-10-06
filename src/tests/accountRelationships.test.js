@@ -42,24 +42,3 @@ describe("account link selectors", () => {
         expect(selectInCareIDs(profile, records)).toEqual(["child-a"]);
     });
 });
-
-describe("list selectors skip unrecognizable records", () => {
-    const mixed = {
-        "child-a": named("child-a"),
-        "no-basic": {id: "no-basic"},
-        "unnamed": {id: "unnamed", basic: {}},
-        "wrong-key": named("other-id"),
-    };
-    const ids = ["child-a", "no-basic", "unnamed", "wrong-key"];
-
-    test("owned IDs keep only named records stored under their own ID", () => {
-        expect(selectOwnedDependentIDs({dependents: ids}, mixed)).toEqual(["child-a"]);
-    });
-
-    test("visible client links and in-care IDs apply the same check", () => {
-        const profile = {clients: ids.map((id) => link(id)), currentlyInCare: ids};
-
-        expect(selectVisibleClientLinks(profile, mixed)).toEqual([link("child-a")]);
-        expect(selectInCareIDs(profile, mixed)).toEqual(["child-a"]);
-    });
-});

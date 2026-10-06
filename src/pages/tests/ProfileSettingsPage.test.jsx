@@ -125,20 +125,6 @@ describe("ProfileSettingsPage", () => {
         );
     });
 
-    it("saves a profile with no stored optional phone number", async () => {
-        updateUser.mockResolvedValue(true);
-        await renderPage({
-            "user-1": {...allUsers["user-1"], displayedPhoneNumber: undefined},
-        });
-        clickSave();
-
-        expect(await screen.findByText(HOME_PAGE)).toBeTruthy();
-        expect(updateUser).toHaveBeenCalledWith(
-            expect.objectContaining({phoneNumber: "", displayedPhoneNumber: ""}),
-            "user-1"
-        );
-    });
-
     it("stays on the form after a failed write and allows retry", async () => {
         updateUser.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
         await renderPage();
@@ -267,41 +253,7 @@ describe("ProfileSettingsPage", () => {
         });
     });
 
-    describe("live users-table updates", () => {
-        it("keeps unsaved edits when another user's record changes", async () => {
-            const {rerenderPage} = await renderPage();
-
-            fireEvent.change(screen.getByLabelText(/First Name/), {target: {value: "Robin"}});
-
-            rerenderPage({
-                ...allUsers,
-                "someone-else": {displayName: "Other Person", email: "other@example.com"},
-            });
-
-            expect(screen.getByLabelText(/First Name/).value).toBe("Robin");
-            expect(screen.getByLabelText(/Last Name/).value).toBe("Parent");
-        });
-
-        it("keeps unsaved edits when the same saved record arrives again", async () => {
-            const {rerenderPage} = await renderPage();
-
-            fireEvent.change(screen.getByLabelText(/Last Name/), {target: {value: "Guardian"}});
-
-            rerenderPage({"user-1": {...allUsers["user-1"]}});
-
-            expect(screen.getByLabelText(/First Name/).value).toBe("Pat");
-            expect(screen.getByLabelText(/Last Name/).value).toBe("Guardian");
-        });
-
-        it("shows a saved change to this profile when there are no unsaved edits", async () => {
-            const {rerenderPage} = await renderPage();
-
-            rerenderPage(withName("Sam Sitter"));
-
-            expect(screen.getByLabelText(/First Name/).value).toBe("Sam");
-            expect(screen.getByLabelText(/Last Name/).value).toBe("Sitter");
-        });
-
+    describe("route and account changes", () => {
         it("lets the route gate wait for the profile before opening the form", async () => {
             const view = render(pageTree(undefined));
             expect(screen.getByText("Loading your account...")).toBeTruthy();

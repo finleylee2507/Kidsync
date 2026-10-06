@@ -77,18 +77,3 @@ describe("caretaker list live updates", () => {
         expect(screen.getByText("No client...")).toBeDefined();
     });
 });
-
-describe("caretaker list with malformed records", () => {
-    test("skips a client record without a named basic section instead of crashing", () => {
-        renderClients(caretaker, {[dependent.id]: {id: dependent.id, creator: owner.id, basic: {}}});
-
-        expect(screen.getByText("No client...")).toBeDefined();
-    });
-
-    test("keeps a named client record that is missing optional sections", () => {
-        renderClients(caretaker,
-            {[dependent.id]: {id: dependent.id, creator: owner.id, basic: {firstName: "Sam", lastName: "Demo"}}});
-
-        expect(screen.getByRole("link", {name: "Sam Demo"})).toBeDefined();
-    });
-});

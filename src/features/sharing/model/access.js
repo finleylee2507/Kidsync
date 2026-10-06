@@ -1,17 +1,13 @@
 import {toList} from "../../../utils/list";
-import {isRecognizableDependent, normalizeDependentRecord} from "../../dependents/model/record";
 import {normalizePermissions} from "./permissions";
 
-// Current account grants only. Navigation snapshots never supply access rights.
+// The child and the access rights the caretaker currently has, or null when the
+// access was revoked or the child no longer exists.
 export const resolveClientAccess = ({id, profile, records}) => {
     const link = toList(profile?.clients).find((item) => item.id === id);
-    const record = records?.[id];
-    if (!link || !isRecognizableDependent(record, id)) {
-        return null;
-    }
+    const client = records?.[id];
 
-    const client = normalizeDependentRecord(record);
-    if (!client) {
+    if (!link || !client) {
         return null;
     }
 

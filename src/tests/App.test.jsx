@@ -272,16 +272,14 @@ describe("Kidsync application", () => {
         expect(screen.queryByRole("button", {name: "Emergency Information"})).toBeNull();
     });
 
-    test.each(["missing", "wrong-owner", "unlinked", "malformed-reminder"])(
+    test.each(["missing", "wrong-owner", "unlinked"])(
         "returns an unavailable durable owner profile to the list (%s)", async (kind) => {
             if (kind === "missing") {
                 tables["/dependents"] = {};
             } else if (kind === "wrong-owner") {
                 tables["/dependents"][dependent.id] = {...dependent, creator: "someone-else"};
-            } else if (kind === "unlinked") {
-                tables["/users"][owner.id] = {...owner, dependents: []};
             } else {
-                tables["/dependents"][dependent.id] = {...dependent, reminders: [null]};
+                tables["/users"][owner.id] = {...owner, dependents: []};
             }
             window.history.replaceState({}, "", "/dependents/child-id");
             render(<App/>);

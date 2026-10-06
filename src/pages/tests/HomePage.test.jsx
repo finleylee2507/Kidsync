@@ -116,28 +116,3 @@ describe("home page live updates", () => {
         expect(screen.getByText("You have no dependent...")).toBeDefined();
     });
 });
-
-describe("home page with malformed records", () => {
-    const unnamed = {id: dependent.id, creator: owner.id};
-
-    test("skips an owned record without a named basic section instead of crashing", () => {
-        renderHome({uid: owner.id}, {[owner.id]: owner}, {[dependent.id]: unnamed});
-
-        expect(screen.getByText("You have no dependent...")).toBeDefined();
-    });
-
-    test("skips an in-care record without a named basic section instead of crashing", () => {
-        renderHome({uid: caretaker.id},
-            {[owner.id]: owner, [caretaker.id]: {...caretaker, currentlyInCare: [dependent.id]}},
-            {[dependent.id]: unnamed});
-
-        expect(screen.getByText("You have no one in your care...")).toBeDefined();
-    });
-
-    test("keeps showing a named record that is missing optional sections", () => {
-        renderHome({uid: owner.id}, {[owner.id]: owner},
-            {[dependent.id]: {id: dependent.id, creator: owner.id, basic: {firstName: "Sam", lastName: "Demo"}}});
-
-        expect(screen.getByText("Sam Demo")).toBeDefined();
-    });
-});

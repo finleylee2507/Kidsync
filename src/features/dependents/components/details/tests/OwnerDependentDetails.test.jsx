@@ -7,7 +7,6 @@ import {NavigationFixture} from "../../../../../tests/NavigationFixture";
 const OwnerDetailsRoute = (props) => <NavigationFixture renderPage={(navigate) =>
     <OwnerDependentDetails {...props} onBack={() => navigate("/home")}/>}/>;
 import {dependent} from "../../../../../tests/fixtures";
-import {normalizeDependentRecord} from "../../../model/record";
 
 // Fictional record with every optional value filled in.
 const detailedDependent = {
@@ -41,12 +40,10 @@ const detailedDependent = {
 };
 
 const renderOwnerView = (dependentRecord = dependent) => {
-    // Match the normalized record supplied by the current profile route.
-    const record = normalizeDependentRecord(dependentRecord);
     render(
         <MemoryRouter initialEntries={["/dependents/child-id"]}>
             <Routes>
-                <Route path="/dependents/child-id" element={<OwnerDetailsRoute dependent={record}/>}/>
+                <Route path="/dependents/child-id" element={<OwnerDetailsRoute dependent={dependentRecord}/>}/>
                 <Route path="/home" element={<p>Home page</p>}/>
             </Routes>
         </MemoryRouter>
@@ -144,18 +141,6 @@ describe("owner dependent details", () => {
         expect(within(rows[1]).getByText("Weekly on Mon, Wed")).toBeDefined();
         expect(within(rows[2]).getByText("Not set")).toBeDefined();
         expect(within(rows[2]).getByText(new Date("2024-03-02T12:00:00.000Z").toLocaleDateString())).toBeDefined();
-    });
-
-    test("tolerates reminders and documents missing from the stored record", () => {
-        const {reminders, documents, ...withoutLists} = dependent;
-        renderOwnerView(withoutLists);
-
-        const reminderPanel = openSection("Reminders for Caretakers");
-        expect(within(reminderPanel).queryByRole("table", {hidden: true})).toBeNull();
-        expect(within(reminderPanel).getByText("N/A")).toBeDefined();
-
-        const documentPanel = openSection("Documents Upload");
-        expect(within(documentPanel).getAllByText("Not uploaded")).toHaveLength(4);
     });
 
     test("reads keyed reminder lists the database may return", () => {

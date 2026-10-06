@@ -1,5 +1,6 @@
 import React, {useId, useRef, useState} from "react";
 import {ActionIcon, Avatar, Box, Button, Container, FileInput, Group, Input, Text, TextInput} from "@mantine/core";
+import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
 import {PhotoEdit} from "tabler-icons-react";
 import InputMask from "react-input-mask";
@@ -8,12 +9,14 @@ import {toast} from "react-toastify";
 import {useSession} from "../hooks/useSession";
 import {useMountedRef} from "../hooks/useMountedRef";
 import {useObjectUrls} from "../hooks/useObjectUrls";
-import useProfileDraft from "../features/account/hooks/useProfileDraft";
+import {splitDisplayName} from "../features/account/model/profileName";
 import {toUserUpdate, uploadProfilePicture} from "../features/account/model/profileSave";
 import {updateUser} from "../services/firebase/accounts";
 import {finishSavingToast, showSavingToast} from "../utils/savingToast";
 import {paths} from "../routes/paths";
 import styles from "./ProfileSettingsPage.module.css";
+
+const PHONE_PATTERN = /^\+1 \(\d{3}\) \d{3}-\d{4}$/;
 
 const ProfileSettingsForm = ({userId, profile}) => {
     const navigate = useNavigate();
@@ -22,7 +25,28 @@ const ProfileSettingsForm = ({userId, profile}) => {
     const toastId = useId();
     const [isSaving, setIsSaving] = useState(false);
     const isMobile = useMediaQuery("(max-width:850px)");
-    const form = useProfileDraft(profile);
+    const {firstName, lastName} = splitDisplayName(profile.displayName);
+
+    // The form starts from the saved profile and is not refreshed while it is open.
+    const form = useForm({
+        initialValues: {
+            firstName,
+            lastName,
+            email: profile.email,
+            phoneNumber: profile.displayedPhoneNumber,
+            profilePic: null,
+        },
+        validate: {
+            phoneNumber: (value) => {
+                // An empty phone number is allowed here, but a half-typed one is not.
+                if (value && !PHONE_PATTERN.test(value)) {
+                    return "Invalid phone number";
+                }
+
+                return null;
+            },
+        },
+    });
     const previews = useObjectUrls({profilePic: form.values.profilePic});
 
     const saveProfile = async (values) => {
