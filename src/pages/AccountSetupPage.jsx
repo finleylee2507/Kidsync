@@ -64,6 +64,8 @@ const AccountSetupForm = ({user, profile}) => {
         }
 
         const {picture, warningMessage} = await uploadProfilePicture(values.profilePic, user.photoURL);
+
+        // Leaving during upload cancels the profile write that has not started yet.
         if (!mounted.current) {
             toast.dismiss(toastId);
             return;
@@ -77,9 +79,8 @@ const AccountSetupForm = ({user, profile}) => {
             profilePic: picture,
         }, user.uid);
 
-        if (mounted.current) {
-            setIsSubmitting(false);
-        }
+        setIsSubmitting(false);
+
         let message = "Hmm... Something went wrong. 😢 Please try again or contact the dev team!";
         let type = toast.TYPE.ERROR;
         if (succeeded) {
@@ -95,6 +96,8 @@ const AccountSetupForm = ({user, profile}) => {
             closeButton: true,
             closeOnClick: true,
         });
+
+        // A background save must not pull the user away from their new page.
         if (succeeded && mounted.current) {
             navigate(paths.home);
         }

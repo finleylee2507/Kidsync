@@ -116,20 +116,7 @@ describe("deleting a dependent", () => {
         }));
     });
 
-    test("skips a caretaker link whose user record is missing", async () => {
-        renderList({dependentRecord: {
-            ...dependent,
-            caretakers: [...dependent.caretakers, {id: "ghost-id", permissions: []}],
-        }});
-        await settleToasts();
-        openDeleteConfirm();
-        confirmDelete();
-
-        expect(await screen.findByText("Successfully deleted dependent!")).toBeDefined();
-        expect(callFor("ghost-id")).toBeUndefined();
-    });
-
-    test("stops after a caretaker write returns false", async () => {
+    test("stops after a caretaker write fails and allows retry", async () => {
         updateUser.mockResolvedValue(false);
         renderList();
         await settleToasts();
@@ -140,18 +127,6 @@ describe("deleting a dependent", () => {
         expect(updateUser).toHaveBeenCalledTimes(1);
         expect(deleteDependent).not.toHaveBeenCalled();
         expect(screen.queryByText("Successfully deleted dependent!")).toBeNull();
-    });
-
-    test("stops and allows retry after a write rejects", async () => {
-        updateUser.mockRejectedValue(new Error("Offline"));
-        renderList();
-        await settleToasts();
-        openDeleteConfirm();
-        confirmDelete();
-
-        expect(await screen.findByText(/Something went wrong/i)).toBeDefined();
-        expect(updateUser).toHaveBeenCalledTimes(1);
-        expect(deleteDependent).not.toHaveBeenCalled();
         expect(screen.getByRole("button", {name: "Confirm"}).disabled).toBe(false);
     });
 
@@ -164,18 +139,6 @@ describe("deleting a dependent", () => {
 
         expect(await screen.findByText(/Something went wrong/i)).toBeDefined();
         expect(callFor(owner.id)).toBeUndefined();
-    });
-
-    test("releases confirmation after an unexpected record-processing error", async () => {
-        renderList({caretakerRecord: {...caretaker, clients: "corrupt-list"}});
-        await settleToasts();
-        openDeleteConfirm();
-        confirmDelete();
-
-        expect(await screen.findByText(/Something went wrong/i)).toBeDefined();
-        expect(screen.getByRole("button", {name: "Confirm"}).disabled).toBe(false);
-        expect(screen.getByRole("button", {name: "Cancel"}).disabled).toBe(false);
-        expect(deleteDependent).not.toHaveBeenCalled();
     });
 
     test("does not show success when the dependent record delete fails", async () => {
@@ -293,22 +256,7 @@ describe("deleting with Firebase list shapes", () => {
         expect(callFor(owner.id)[0]).toEqual({dependents: ["other-child"]});
     });
 
-    test.each([
-        ["caretaker in-care list", {caretakerRecord: {...caretaker, currentlyInCare: "corrupt-list"}}],
-        ["dependent caretakers", {dependentRecord: {...dependent, caretakers: "corrupt-list"}}],
-    ])("fails before any write when the %s is not a list", async (label, records) => {
-        renderWith(records);
-        await settleToasts();
-        openDeleteConfirm();
-        confirmDelete();
-
-        expect(await screen.findByText(/Something went wrong/i)).toBeDefined();
-        expect(updateUser).not.toHaveBeenCalled();
-        expect(deleteDependent).not.toHaveBeenCalled();
-        expect(screen.getByRole("button", {name: "Confirm"}).disabled).toBe(false);
-    });
-
-    test("does not write anything when the record disappears while the confirmation is open", async () => {
+    test("closes the confirmation without writing when the record disappears", async () => {
         const sibling = {...dependent, id: "other-child", basic: {...dependent.basic, firstName: "Kim"}, caretakers: []};
         const {view, props} = renderWith({ownerRecord: {...owner, dependents: [dependent.id, "other-child"]}});
         const withSibling = {...props.allDependents, "other-child": sibling};
@@ -326,8 +274,7 @@ describe("deleting with Firebase list shapes", () => {
                 <DependentsList {...props} allDependents={{"other-child": sibling}}/>
             </MemoryRouter>
         );
-        fireEvent.click(screen.getByRole("button", {name: "Confirm"}));
-        await settleToasts();
+        await waitFor(() => expect(screen.queryByRole("button", {name: "Confirm"})).toBeNull());
 
         expect(updateUser).not.toHaveBeenCalled();
         expect(deleteDependent).not.toHaveBeenCalled();

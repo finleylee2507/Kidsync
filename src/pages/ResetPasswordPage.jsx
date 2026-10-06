@@ -5,13 +5,11 @@ import {Alert, Anchor, Box, Button, Container, Flex, Text, TextInput} from "@man
 import {Link} from "react-router-dom";
 import {AlertCircle, CircleCheck} from "tabler-icons-react";
 import {sendPasswordRecoveryEmail} from "../services/firebase/auth";
-import {useMountedRef} from "../hooks/useMountedRef";
 import {paths} from "../routes/paths";
 import styles from "../features/auth/components/Auth.module.css";
 
 const ResetPasswordPage = () => {
     const isMobile = useMediaQuery("(max-width:850px)");
-    const mounted = useMountedRef();
     const resetTimer = useRef(null);
     const [alert, setAlert] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,10 +27,6 @@ const ResetPasswordPage = () => {
         setAlert(null);
         const succeeded = await sendPasswordRecoveryEmail(email);
 
-        // A response arriving after navigation must not update the old form.
-        if (!mounted.current) {
-            return;
-        }
         setIsSubmitting(false);
         setAlert({
             successful: succeeded,

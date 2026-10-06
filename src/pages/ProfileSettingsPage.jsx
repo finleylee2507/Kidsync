@@ -23,13 +23,10 @@ const uploadProfilePicture = async (picture, currentPicture) => {
         return currentPicture;
     }
 
-    try {
-        const [uploaded, link] = await uploadFile(picture, "user-profile-pictures");
-        if (uploaded) {
-            return link;
-        }
-    } catch {
-        // A rejected upload uses the same fallback as a failed upload.
+    const [uploaded, link] = await uploadFile(picture, "user-profile-pictures");
+
+    if (uploaded) {
+        return link;
     }
 
     toast.error("Error during profile picture upload.⚠️Proceeding without failing.");
@@ -80,10 +77,7 @@ const ProfileSettingsForm = ({userId, profile}) => {
             displayedPhoneNumber: values.phoneNumber,
         }, userId);
 
-        // The write may finish after navigation has removed this form.
-        if (mounted.current) {
-            setIsSaving(false);
-        }
+        setIsSaving(false);
 
         toast.update(toastId, {
             render: saved

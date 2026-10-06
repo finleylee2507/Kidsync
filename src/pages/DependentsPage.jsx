@@ -12,7 +12,6 @@ import {useEmailLookup} from "../features/sharing/hooks/useEmailLookup";
 import {selectOwnedDependentIDs} from "../features/dependents/model/selectors";
 import useDeleteDependent from "../features/dependents/hooks/useDeleteDependent";
 import {useSession} from "../hooks/useSession";
-import {useMountedRef} from "../hooks/useMountedRef";
 import {paths} from "../routes/paths";
 import styles from "./DependentsPage.module.css";
 
@@ -23,10 +22,10 @@ const DependentsPage = () => {
     const lookup = useEmailLookup();
     const notice = useLocation().state?.routeNotice;
     const navigate = useNavigate();
-    const mounted = useMountedRef();
     const [selection, setSelection] = useState(null);
     const {deleteById, isDeleting} = useDeleteDependent({user, allUsers, allDependents: records});
     const dependents = selectOwnedDependentIDs(profile, records).map((id) => records[id]);
+    // Dialogs close on their own if the chosen child is deleted elsewhere while they are open.
     const selected = records?.[selection?.id];
 
     const request = (action) => (id) => {
@@ -40,7 +39,7 @@ const DependentsPage = () => {
     };
     const confirmDelete = async () => {
         const succeeded = await deleteById(selection.id);
-        if (succeeded && mounted.current) {
+        if (succeeded) {
             setSelection(null);
         }
     };
@@ -58,13 +57,13 @@ const DependentsPage = () => {
                 <DependentsList dependents={dependents} hrefFor={paths.dependent} editHrefFor={paths.editDependent}
                     onRequestShare={request("share")} onRequestManageAccess={request("manage")}
                     onRequestDelete={request("delete")}/>
-                <DeleteDependentDialog name={selection?.name} opened={selection?.action === "delete" && dependents.length > 0}
+                <DeleteDependentDialog name={selection?.name} opened={selection?.action === "delete" && Boolean(selected)}
                     pending={isDeleting} onCancel={close} onConfirm={confirmDelete}/>
                 <ManageAccessDialog allUsers={allUsers} dependent={selected || null}
                     isOpen={selection?.action === "manage"} handleModalState={close}/>
                 <GrantAccessDialog user={user} allUsers={allUsers} allDependents={records}
                     emailToIDMapping={lookup.mapping} dependentID={selection?.id} dependentName={selection?.name}
-                    isOpen={selection?.action === "share"} handleModalState={close}/>
+                    isOpen={selection?.action === "share" && Boolean(selected)} handleModalState={close}/>
             </Container>
         </AsyncContent>
     );

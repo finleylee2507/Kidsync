@@ -1,6 +1,6 @@
 // Pure reminder-row helpers shared by the reminder step components.
 
-export const SCHEDULE_MESSAGES = {
+const SCHEDULE_MESSAGES = {
     typeRequired: "Schedule type is required",
     weekdayRequired: "Please select at least one weekday",
     dateRequired: "Event date is required",

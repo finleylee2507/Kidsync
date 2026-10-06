@@ -190,10 +190,10 @@ describe("ProfileSettingsPage", () => {
         expect(await screen.findByText(HOME_PAGE)).toBeTruthy();
     });
 
-    it("keeps the current picture when the upload rejects, and still saves", async () => {
+    it("keeps the current picture when the upload fails, and still saves", async () => {
         // jsdom has no createObjectURL; the avatar preview needs it.
         URL.createObjectURL = vi.fn(() => "blob:preview");
-        uploadFile.mockRejectedValue(new Error("storage offline"));
+        uploadFile.mockResolvedValue([false, ""]);
         updateUser.mockResolvedValue(true);
         await renderPage();
 

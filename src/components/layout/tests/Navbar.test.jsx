@@ -53,12 +53,10 @@ describe("navigation bar", () => {
             renderNavbar("/home", onSignOut);
             const drawer = await openDrawer();
             const button = within(drawer).getByRole("button", {name: "Sign out"});
-            act(() => {
-                fireEvent.click(button);
-                fireEvent.click(button);
-            });
-            expect(onSignOut).toHaveBeenCalledTimes(1);
+            act(() => fireEvent.click(button));
             expect(button.disabled).toBe(true);
+            act(() => fireEvent.click(button));
+            expect(onSignOut).toHaveBeenCalledTimes(1);
 
             await act(async () => reject(new Error("Offline")));
             expect(error).toHaveBeenCalledWith(expect.stringMatching(/try again/i));

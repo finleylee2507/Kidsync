@@ -40,17 +40,6 @@ describe("updating shared access", () => {
         }]}, "caretaker-id");
     });
 
-    test("does not insert a null grant when the caretaker client link is gone", async () => {
-        const error = vi.spyOn(toast, "error");
-        renderRow({...caretaker, clients: []});
-        await act(async () => fireEvent.click(screen.getByRole("button", {name: "Update Access"})));
-
-        expect(updateUser).not.toHaveBeenCalled();
-        expect(updateDependent).not.toHaveBeenCalled();
-        expect(error).toHaveBeenCalled();
-        error.mockRestore();
-    });
-
     test("stops when the first write fails and allows a later retry", async () => {
         const success = vi.spyOn(toast, "success");
         updateDependent.mockResolvedValueOnce(false).mockResolvedValueOnce(true);

@@ -99,7 +99,6 @@ export const Navbar = ({profile, onSignOut}) => {
     const {pathname} = useLocation();
     const navigate = useNavigate();
     const mounted = useMountedRef();
-    const pendingSignOut = useRef(false);
     const [isSigningOut, setIsSigningOut] = useState(false);
     const feedbackContext = useRef(null);
 
@@ -115,11 +114,6 @@ export const Navbar = ({profile, onSignOut}) => {
     }, [pathname, closeDrawer]);
 
     const signOutUser = async () => {
-        if (pendingSignOut.current) {
-            return;
-        }
-
-        pendingSignOut.current = true;
         setIsSigningOut(true);
         const context = feedbackContext.current;
 
@@ -127,15 +121,13 @@ export const Navbar = ({profile, onSignOut}) => {
             // ProtectedRoute redirects when the auth listener actually reports signed out.
             await onSignOut();
         } catch {
+            // Show the error only if the user is still on the same page and account.
             if (mounted.current && feedbackContext.current === context) {
                 toast.error("Couldn't sign out. Please try again.");
             }
-        } finally {
-            pendingSignOut.current = false;
-            if (mounted.current) {
-                setIsSigningOut(false);
-            }
         }
+
+        setIsSigningOut(false);
     };
     const mainItemsDesktop = mainLinksDesktop.map((item) => (
         <Anchor

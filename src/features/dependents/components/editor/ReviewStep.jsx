@@ -172,6 +172,7 @@ const ReviewStep = ({forms, previous = null, prevStep, controller}) => {
                     name="nextButton"
                     onClick={() => save(forms)}
                     loading={isSaving}
+                    disabled={isSaving}
                     classNames={{root: styles.submitButton}}
                 >
                     Submit

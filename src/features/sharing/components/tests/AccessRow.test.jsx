@@ -107,8 +107,8 @@ describe("caretaker access termination", () => {
         expect(updateUser).toHaveBeenCalledTimes(1);
     });
 
-    test("shows failure and enables retry when a service rejects", async () => {
-        updateUser.mockRejectedValue(new Error("Offline"));
+    test("shows failure and enables retry when a write fails", async () => {
+        updateUser.mockResolvedValue(false);
         renderAccess({...caretaker, currentlyInCare: []});
         terminate();
 

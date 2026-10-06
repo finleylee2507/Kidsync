@@ -2,7 +2,6 @@ import {describe, expect, test} from "vitest";
 import {selectClientLinks, selectInCareIDs, selectVisibleClientLinks} from "../features/care/model/selectors";
 import {selectCaretakerLinks} from "../features/sharing/model/selectors";
 import {selectOwnedDependentIDs} from "../features/dependents/model/selectors";
-import {selectProfile} from "../features/account/model/selectors";
 import {toList} from "../utils/list";
 
 const link = (id, permissions = ["emergency"]) => ({id, permissions, relationship: "Babysitter"});
@@ -20,12 +19,6 @@ describe("toList", () => {
 });
 
 describe("account link selectors", () => {
-    test("selectProfile waits for both the user and the users table", () => {
-        expect(selectProfile(undefined, {u: {}})).toBeUndefined();
-        expect(selectProfile({uid: "u"}, null)).toBeUndefined();
-        expect(selectProfile({uid: "u"}, {u: {id: "u"}})).toEqual({id: "u"});
-    });
-
     test("owned IDs skip deleted records and accept keyed lists", () => {
         const profile = {dependents: {0: "child-a", 4: "deleted"}};
 

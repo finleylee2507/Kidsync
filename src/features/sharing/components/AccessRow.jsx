@@ -4,12 +4,10 @@ import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
 import useManageAccess from "../hooks/useManageAccess";
 import {normalizePermissions} from "../model/permissions";
-import {useMountedRef} from "../../../hooks/useMountedRef";
 import styles from "./AccessRow.module.css";
 
 const AccessRow = ({allUsers, caretaker, dependent, handleModalState}) => {
     const [confirming, setConfirming] = useState(false);
-    const mounted = useMountedRef();
     const medium = useMediaQuery("(max-width:1200px)");
     const small = useMediaQuery("(max-width:750px)");
     const extraSmall = useMediaQuery("(max-width:600px)");
@@ -21,7 +19,7 @@ const AccessRow = ({allUsers, caretaker, dependent, handleModalState}) => {
     });
     const terminate = async () => {
         const succeeded = await revokeAccess();
-        if (succeeded && mounted.current) {
+        if (succeeded) {
             setConfirming(false);
             handleModalState(false);
         }

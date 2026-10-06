@@ -37,16 +37,13 @@ const emailErrorMessage = (error) => {
 
 // Returns null on success, or the text to show.
 export const attemptEmailSignIn = async ({email, password}) => {
-    try {
-        const [isSignedIn, error] = await signInWithEmail(email, password);
-        if (isSignedIn) {
-            return null;
-        }
+    const [isSignedIn, error] = await signInWithEmail(email, password);
 
-        return emailErrorMessage(error);
-    } catch (error) {
-        return emailErrorMessage(error);
+    if (isSignedIn) {
+        return null;
     }
+
+    return emailErrorMessage(error);
 };
 
 // Returns null on success, "" when the user cancelled, or the text to show.

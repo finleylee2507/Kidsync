@@ -3,13 +3,11 @@ import {Button, Checkbox, Grid, Group, Modal, Radio, Space, Text, TextInput} fro
 import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
 import useGrantAccess from "../hooks/useGrantAccess";
-import {useMountedRef} from "../../../hooks/useMountedRef";
 import styles from "./GrantAccessDialog.module.css";
 
 const GrantAccessDialog = ({user, allUsers, allDependents, emailToIDMapping,
     isOpen, handleModalState, dependentName, dependentID}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
-    const mounted = useMountedRef();
     const {grant, isSubmitting} = useGrantAccess({user, allUsers, allDependents,
         emailToIDMapping, dependentId: dependentID});
     const form = useForm({initialValues: {
@@ -23,9 +21,12 @@ const GrantAccessDialog = ({user, allUsers, allDependents, emailToIDMapping,
     };
     const submit = async (values) => {
         const result = await grant(values);
-        if (!result || !mounted.current) {
+
+        // No result means the user left the page before the grant was written.
+        if (!result) {
             return;
         }
+
         form.setErrors(result.fieldErrors);
         if (result.success) {
             form.reset();

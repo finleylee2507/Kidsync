@@ -631,8 +631,8 @@ describe("Landing", () => {
             expect(await screen.findByText(/couldn't sign you in/i)).toBeTruthy();
         });
 
-        it("shows useful text when the sign-in call rejects", async () => {
-            signInWithEmail.mockRejectedValue(new Error("boom"));
+        it("shows useful text when sign-in fails for an unknown reason", async () => {
+            signInWithEmail.mockResolvedValue([false, new Error("boom")]);
             setAuthUser(null);
             renderLanding({allUsers: {}});
 

@@ -58,10 +58,7 @@ const SignUpPage = () => {
                     navigate(paths.signIn);
                 }
             } catch {
-                // Show signout failures only on the signup screen that started it.
-                if (mounted.current) {
-                    fail("Something went wrong. Please try again!");
-                }
+                fail("Something went wrong. Please try again!");
             }
         }, 1000);
     };

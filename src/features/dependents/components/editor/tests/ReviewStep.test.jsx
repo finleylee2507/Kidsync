@@ -83,15 +83,12 @@ describe("ReviewStep save flow (create)", () => {
         await renderReview(hydrateForms(dependent));
 
         const submit = screen.getByRole("button", {name: "Submit"});
-        await act(async () => {
-            fireEvent.click(submit);
-            fireEvent.click(submit);
-        });
+        await act(async () => fireEvent.click(submit));
+        expect(submit.disabled).toBe(true);
+        expect(screen.getByRole("button", {name: "Back"}).disabled).toBe(true);
+        await act(async () => fireEvent.click(submit));
 
         expect(addNewDependent).toHaveBeenCalledTimes(1);
-        expect(screen.getByRole("button", {name: "Back"}).disabled).toBe(true);
-        // Mantine's loading state blocks pointer input; the save hook's ref guard blocks the rest.
-        expect(screen.getByRole("button", {name: "Submit"}).hasAttribute("data-loading")).toBe(true);
 
         await act(async () => {
             pending.resolve(true);
@@ -99,7 +96,7 @@ describe("ReviewStep save flow (create)", () => {
         expect(await screen.findByText("Dependents page")).toBeTruthy();
     });
 
-    test.each(["success", "rejection"])("leaving during an upload quietly cancels the save after upload %s", async (outcome) => {
+    test.each(["success", "failure"])("leaving during an upload quietly cancels the save after upload %s", async (outcome) => {
         const upload = createDeferred();
         uploadFile.mockReturnValue(upload.promise);
         const dismiss = vi.spyOn(toast, "dismiss");
@@ -121,7 +118,7 @@ describe("ReviewStep save flow (create)", () => {
             if (outcome === "success") {
                 upload.resolve([true, "https://files.example.test/shots.pdf"]);
             } else {
-                upload.reject(new Error("Upload failed after leaving"));
+                upload.resolve([false, ""]);
             }
             await saving;
         });

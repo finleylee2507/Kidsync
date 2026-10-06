@@ -254,8 +254,8 @@ describe("dependent wizard: create/edit/review flows", () => {
         expect(updateDependent).toHaveBeenCalledTimes(2);
     });
 
-    test("a rejected write shows an error and can be retried", async () => {
-        updateDependent.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(true);
+    test("a failed write shows an error and can be retried", async () => {
+        updateDependent.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
         await renderEdit();
         await goToReview();
         await clickSubmit();
@@ -274,10 +274,8 @@ describe("dependent wizard: create/edit/review flows", () => {
         await goToReview();
 
         const submit = screen.getByRole("button", {name: "Submit"});
-        await act(async () => {
-            fireEvent.click(submit);
-            fireEvent.click(submit);
-        });
+        await act(async () => fireEvent.click(submit));
+        expect(submit.disabled).toBe(true);
         await clickSubmit();
 
         expect(updateDependent).toHaveBeenCalledTimes(1);
@@ -328,10 +326,10 @@ describe("dependent wizard: create/edit/review flows", () => {
         expect(addNewDependent.mock.calls.map((call) => call[2])).toEqual(["key-1", "key-1"]);
     });
 
-    test("a rejected upload falls back to N/A and still saves", async () => {
+    test("a failed upload falls back to N/A and still saves", async () => {
         getNewDependentKey.mockReturnValue("new-id");
         addNewDependent.mockResolvedValue(true);
-        uploadFile.mockRejectedValue(new Error("storage down"));
+        uploadFile.mockResolvedValue([false, ""]);
         const file = new File(["x"], "shots.pdf", {type: "application/pdf"});
         await renderRoute(<ReviewFixture forms={reviewForms({documents: {
             immunizationFile: file, insuranceCard: null, esaDocuments: null, fsaDocuments: null,
