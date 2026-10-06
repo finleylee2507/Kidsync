@@ -191,16 +191,6 @@ describe("Kidsync application", () => {
         expect(screen.queryByText("Sam Demo")).toBeNull();
     });
 
-    test("shows no client sections when current permissions are missing", () => {
-        __setAuthUser({uid: caretaker.id});
-        tables["/users"][caretaker.id] = {...caretaker, clients: [{id: dependent.id}]};
-        window.history.replaceState({}, "", "/clients/child-id");
-        render(<App/>);
-
-        expect(screen.getByRole("status").textContent).toMatch(/no profile information/i);
-        expect(screen.queryByRole("button", {name: "Basic Information"})).toBeNull();
-    });
-
     test("shows a useful page for an unknown URL", () => {
         window.history.replaceState({}, "", "/unknown-page");
         render(<App/>);

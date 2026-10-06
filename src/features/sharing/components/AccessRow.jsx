@@ -3,7 +3,6 @@ import {Button, Checkbox, Divider, Flex, Grid, Modal, SimpleGrid, Text} from "@m
 import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
 import useManageAccess from "../hooks/useManageAccess";
-import {normalizePermissions} from "../model/permissions";
 import styles from "./AccessRow.module.css";
 
 const AccessRow = ({allUsers, caretaker, dependent, handleModalState}) => {
@@ -14,7 +13,7 @@ const AccessRow = ({allUsers, caretaker, dependent, handleModalState}) => {
     const {updatePermissions, revokeAccess, isUpdating, isTerminating} = useManageAccess({dependent, caretaker, allUsers});
     const busy = isUpdating || isTerminating;
     const form = useForm({
-        initialValues: {permissions: normalizePermissions(caretaker.permissions)},
+        initialValues: {permissions: caretaker.permissions},
         validate: {permissions: (value) => value.length === 0 ? "Please select at least one permission" : null},
     });
     const terminate = async () => {

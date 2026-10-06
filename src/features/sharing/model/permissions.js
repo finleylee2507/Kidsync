@@ -1,15 +1,9 @@
 // Caretaker permission rules for the detail view. This is UI hiding only;
 // it is not server authorization.
 
-import {toList} from "../../../utils/list";
-
+// A caretaker's permissions are the checked boxes from the sharing dialog,
+// e.g. ["emergency", "basic", "education"]. Emergency is always included.
 const PROFILE_SECTIONS = ["basic", "education", "generalCare", "documents", "reminders"];
-const PERMISSION_SECTIONS = [...PROFILE_SECTIONS, "emergency"];
-
-// Missing or malformed permissions mean no access.
-export const normalizePermissions = (permissions) => {
-    return toList(permissions).filter((permission) => PERMISSION_SECTIONS.includes(permission));
-};
 
 // Emergency counts only when the caretaker arrived through the emergency action.
 export const hasVisibleInformation = (permissions, showEmergency) => {

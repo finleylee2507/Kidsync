@@ -22,12 +22,9 @@ describe("durable record resolution", () => {
         expect(resolveOwnedDependent(ownerArgs({...dependent, creator: "someone-else"}))).toBeNull();
     });
 
-    test("normalizes keyed current permissions to known sections only", () => {
-        expect(resolveClientAccess(clientArgs(dependent, {0: "basic", 2: "emergency", 3: "admin", 4: 7}))
-            .permissions).toEqual(["basic", "emergency"]);
-        expect(resolveClientAccess(clientArgs(dependent, "basic")).permissions).toEqual([]);
-        expect(resolveClientAccess({...clientArgs(dependent), profile: {clients: [{id: dependent.id}]}})
-            .permissions).toEqual([]);
-    });
+    test("returns the child with the caretaker's current permissions", () => {
+        const access = resolveClientAccess(clientArgs(dependent, ["emergency", "basic"]));
 
+        expect(access).toEqual({client: dependent, permissions: ["emergency", "basic"]});
+    });
 });

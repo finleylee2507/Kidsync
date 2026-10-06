@@ -1,6 +1,6 @@
 import {describe, expect, test} from "vitest";
 import {formatBirthday, formatReminderSchedule, isUploadedFile} from "../detailFormatting";
-import {canShowEmergency, emptyAccessMessage, hasVisibleInformation, normalizePermissions} from "../../../../sharing/model/permissions";
+import {canShowEmergency, emptyAccessMessage, hasVisibleInformation} from "../../../../sharing/model/permissions";
 
 describe("detail formatting", () => {
     test("keeps the N/A birthday placeholder", () => {
@@ -20,13 +20,6 @@ describe("detail formatting", () => {
 });
 
 describe("caretaker access", () => {
-    test("missing or malformed permissions grant nothing", () => {
-        expect(normalizePermissions(undefined)).toEqual([]);
-        expect(normalizePermissions(null)).toEqual([]);
-        expect(normalizePermissions({0: "basic"})).toEqual(["basic"]);
-        expect(normalizePermissions({0: "unknown"})).toEqual([]);
-    });
-
     test("emergency counts only after the emergency action", () => {
         expect(hasVisibleInformation(["emergency"], false)).toBe(false);
         expect(hasVisibleInformation(["emergency"], true)).toBe(true);

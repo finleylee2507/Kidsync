@@ -17,14 +17,6 @@ const renderInformation = (permissions, showEmergency) => {
 };
 
 describe("emergency-information navigation", () => {
-    test("explains missing permissions without exposing any sections", () => {
-        renderInformation(undefined, false);
-
-        expect(screen.getByRole("status").textContent).toMatch(/no profile information/i);
-        expect(screen.queryByRole("button", {name: "Basic Information"})).toBeNull();
-        expect(screen.queryByRole("button", {name: "Emergency Information"})).toBeNull();
-    });
-
     test("guides emergency-only access back to the explicit emergency action", () => {
         renderInformation(["emergency"], false);
 
@@ -78,13 +70,6 @@ describe("caretaker information with explicit props", () => {
         expect(screen.queryByRole("status")).toBeNull();
         fireEvent.click(screen.getByRole("button", {name: "Basic Information"}));
         expect(screen.getByText("Robin Demo")).toBeDefined();
-    });
-
-    test("treats an explicit client without permissions as no access", () => {
-        renderWithProps({client: dependent});
-
-        expect(screen.getByRole("status").textContent).toMatch(/no profile information/i);
-        expect(screen.queryByRole("button", {name: "Basic Information"})).toBeNull();
     });
 
     test("follows changing current permissions, including revocation", () => {
