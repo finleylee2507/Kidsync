@@ -15,7 +15,7 @@ const OwnedDependentsSection = ({profile, records, cardSpan, hrefFor}) => {
                 {ids.length > 0 ? (
                     <Grid>
                         {ids.map((id) => <Grid.Col span={cardSpan} key={id}>
-                            <DependentCard dependent={records[id]} showAll={false} href={hrefFor(id)}/>
+                            <DependentCard dependent={records[id]} isOnHomePage href={hrefFor(id)}/>
                         </Grid.Col>)}
                     </Grid>
                 ) : (

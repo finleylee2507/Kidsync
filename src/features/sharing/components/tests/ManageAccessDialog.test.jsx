@@ -33,16 +33,6 @@ describe("existing access modal", () => {
         expect(screen.getByText("No caretaker...")).toBeDefined();
     });
 
-    test("skips a caretaker link whose user record was deleted", () => {
-        renderModal({
-            ...dependent,
-            caretakers: [...dependent.caretakers, {id: "ghost-id", permissions: ["emergency"], relationship: "Doctor"}],
-        });
-
-        expect(screen.getByText("Jordan Demo")).toBeDefined();
-        expect(screen.queryByText("Doctor")).toBeNull();
-    });
-
     test("supports Firebase's keyed-object form of caretaker links", () => {
         renderModal({...dependent, caretakers: {4: dependent.caretakers[0]}});
 

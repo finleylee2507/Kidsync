@@ -19,7 +19,7 @@ export const validateGrant = async ({values, user, allUsers, dependent, mapping}
     }
 
     const clientId = mapping?.[await fromEmailToDbString(values.email)];
-    if (toList(dependent?.caretakers).filter(Boolean).some((link) => link.id === clientId)) {
+    if (toList(dependent?.caretakers).some((link) => link.id === clientId)) {
         errors.email = "This person has already been granted access to the dependent.";
     }
     if (user.uid === clientId) {

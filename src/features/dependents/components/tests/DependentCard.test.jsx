@@ -14,7 +14,7 @@ const DestinationPage = ({title}) => {
 };
 
 const renderCard = (props = {}) => {
-    const card = <DependentCard dependent={dependent} showAll={true}
+    const card = <DependentCard dependent={dependent}
         href="/dependents/child-id" editHref="/dependents/child-id/edit" {...props}/>;
 
     render(

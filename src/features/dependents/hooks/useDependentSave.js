@@ -4,6 +4,7 @@ import {addNewDependent, getNewDependentKey, updateDependent} from "../../../ser
 import {uploadFile} from "../../../services/firebase/storage";
 import {appendDependentId, buildDependentRecord, DOCUMENT_FIELDS} from "../model/profileForm";
 import {useMountedRef} from "../../../hooks/useMountedRef";
+import {finishSavingToast, showSavingToast} from "../../../utils/savingToast";
 
 const PROFILE_PIC_TYPES = ["image/gif", "image/jpeg", "image/png"];
 const SAVE_CANCELLED = Symbol("save-cancelled");
@@ -24,10 +25,6 @@ const MESSAGES = {
     },
 };
 
-const finishToast = (toastId, render, type, autoClose) => {
-    toast.update(toastId, {render, type, isLoading: false, autoClose, closeButton: true, closeOnClick: true});
-};
-
 // Owns upload + write for the review step. The disabled Submit button blocks repeat submits;
 // a failed write shows an error and leaves the form ready to retry.
 export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) => {
@@ -36,13 +33,16 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
     const toastId = useId();
     const activeSave = useRef(null);
 
-    useEffect(() => () => {
-        const operation = activeSave.current;
+    // When the user leaves the page: a save that is still uploading files is abandoned,
+    // so its loading toast goes away. A record write already sent cannot be cancelled.
+    useEffect(() => {
+        return () => {
+            const operation = activeSave.current;
 
-        // Leaving can stop an upload workflow, but cannot cancel a record write already sent.
-        if (operation && !operation.writeStarted) {
-            toast.dismiss(toastId);
-        }
+            if (operation && !operation.writeStarted) {
+                toast.dismiss(toastId);
+            }
+        };
     }, []);
 
     // Retries of a new profile reuse one key, so a partial earlier write is overwritten, not orphaned.
@@ -86,6 +86,7 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
         }
 
         for (const field of DOCUMENT_FIELDS) {
+            // The user left the page, so stop uploading the remaining files.
             if (!mounted.current) {
                 break;
             }
@@ -105,6 +106,8 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
 
     const writeRecord = async (forms, operation) => {
         const uploads = await uploadAll(forms);
+
+        // The user left during the uploads, so the record is not written.
         if (!mounted.current) {
             return SAVE_CANCELLED;
         }
@@ -133,20 +136,7 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
         setIsSaving(true);
 
         const messages = dependent ? MESSAGES.edit : MESSAGES.create;
-
-        // Replace the previous attempt's result instead of stacking conflicting toasts.
-        if (toast.isActive(toastId)) {
-            toast.update(toastId, {
-                render: messages.loading,
-                type: toast.TYPE.DEFAULT,
-                isLoading: true,
-                autoClose: false,
-                closeButton: false,
-                closeOnClick: false,
-            });
-        } else {
-            toast.loading(messages.loading, {toastId});
-        }
+        showSavingToast(toastId, messages.loading);
 
         const operation = {writeStarted: false};
         activeSave.current = operation;
@@ -162,14 +152,14 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
 
         if (isSaved) {
             // Stay "saving" while leaving the page so nothing can submit again.
-            finishToast(toastId, messages.success, toast.TYPE.SUCCESS, messages.autoClose);
+            finishSavingToast(toastId, messages.success, toast.TYPE.SUCCESS, messages.autoClose);
             if (mounted.current) {
                 onSaved();
             }
             return;
         }
 
-        finishToast(toastId, messages.error, toast.TYPE.ERROR, messages.autoClose);
+        finishSavingToast(toastId, messages.error, toast.TYPE.ERROR, messages.autoClose);
         setIsSaving(false);
     };
 

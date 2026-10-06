@@ -203,7 +203,7 @@ describe("ProfileSettingsPage", () => {
         });
         clickSave();
 
-        expect(await screen.findByText(/Error during profile picture upload/i)).toBeTruthy();
+        expect(await screen.findByText(/new picture couldn't be uploaded/i)).toBeTruthy();
         expect(await screen.findByText(HOME_PAGE)).toBeTruthy();
         expect(uploadFile).toHaveBeenCalledWith(picture, "user-profile-pictures");
         expect(updateUser).toHaveBeenCalledWith(

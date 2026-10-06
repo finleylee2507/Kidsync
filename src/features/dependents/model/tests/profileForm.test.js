@@ -170,7 +170,7 @@ describe("appendDependentId and isStoredFile", () => {
     test("appends to missing, array and keyed owner lists", () => {
         expect(appendDependentId(undefined, "new")).toEqual(["new"]);
         expect(appendDependentId(["a"], "new")).toEqual(["a", "new"]);
-        expect(appendDependentId({k1: "a", k2: null}, "new")).toEqual(["a", "new"]);
+        expect(appendDependentId({k1: "a"}, "new")).toEqual(["a", "new"]);
         expect(appendDependentId(["new"], "new")).toEqual(["new"]);
     });
 

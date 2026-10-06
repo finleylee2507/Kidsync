@@ -6,31 +6,12 @@ import {useNavigate} from "react-router-dom";
 import {toast} from "react-toastify";
 import {useSession} from "../hooks/useSession";
 import {useMountedRef} from "../hooks/useMountedRef";
-import {joinDisplayName, splitDisplayName} from "../features/account/model/profileName";
+import {splitDisplayName} from "../features/account/model/profileName";
+import {toUserUpdate, uploadProfilePicture} from "../features/account/model/profileSave";
 import {updateUser} from "../services/firebase/accounts";
-import {uploadFile} from "../services/firebase/storage";
+import {finishSavingToast, showSavingToast} from "../utils/savingToast";
 import {paths} from "../routes/paths";
 import styles from "./AccountSetupPage.module.css";
-
-const PICTURE_TYPES = ["image/gif", "image/jpeg", "image/png"];
-
-const uploadProfilePicture = async (picture, providerPicture) => {
-    if (!picture || !PICTURE_TYPES.includes(picture.type)) {
-        return {picture: providerPicture || "N/A"};
-    }
-
-    const [uploaded, link] = await uploadFile(picture, "user-profile-pictures");
-    if (uploaded) {
-        return {picture: link};
-    }
-
-    return {
-        picture: providerPicture || "N/A",
-        warningMessage: providerPicture
-            ? "Profile created using your sign-in picture because the new picture couldn't be uploaded."
-            : "Profile created without a picture because the picture couldn't be uploaded.",
-    };
-};
 
 const AccountSetupForm = ({user, profile}) => {
     const navigate = useNavigate();
@@ -53,52 +34,40 @@ const AccountSetupForm = ({user, profile}) => {
 
     const createProfile = async (values) => {
         setIsSubmitting(true);
-        const loadingMessage = "We're creating your profile... Please wait.";
-        if (toast.isActive(toastId)) {
-            toast.update(toastId, {
-                render: loadingMessage, type: toast.TYPE.DEFAULT, isLoading: true,
-                autoClose: false, closeButton: false, closeOnClick: false,
-            });
-        } else {
-            toast.loading(loadingMessage, {toastId});
-        }
+        showSavingToast(toastId, "We're creating your profile... Please wait.");
 
-        const {picture, warningMessage} = await uploadProfilePicture(values.profilePic, user.photoURL);
+        // Without a new picture, use the sign-in provider's picture (Google etc.) if there is one.
+        const providerPicture = user.photoURL || "N/A";
+        const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, providerPicture);
 
         // Leaving during upload cancels the profile write that has not started yet.
         if (!mounted.current) {
             toast.dismiss(toastId);
             return;
         }
-        const succeeded = await updateUser({
-            displayName: joinDisplayName(values.firstName, values.lastName),
-            email: values.email,
-            phoneNumber: values.phoneNumber.replace(/[+\s()-]/g, ""),
-            displayedPhoneNumber: values.phoneNumber,
-            isProfileCompleted: true,
-            profilePic: picture,
-        }, user.uid);
 
+        const saved = await updateUser(toUserUpdate(values, picture), user.uid);
         setIsSubmitting(false);
 
-        let message = "Hmm... Something went wrong. 😢 Please try again or contact the dev team!";
-        let type = toast.TYPE.ERROR;
-        if (succeeded) {
-            message = warningMessage || "Successfully created profile! Welcome to Kidsync! 😊";
-            type = warningMessage ? toast.TYPE.WARNING : toast.TYPE.SUCCESS;
+        if (!saved) {
+            finishSavingToast(toastId, "Hmm... Something went wrong. 😢 Please try again or contact the dev team!",
+                toast.TYPE.ERROR);
+            return;
         }
 
-        toast.update(toastId, {
-            render: message,
-            type,
-            isLoading: false,
-            autoClose: 2000,
-            closeButton: true,
-            closeOnClick: true,
-        });
+        if (uploadFailed && user.photoURL) {
+            finishSavingToast(toastId,
+                "Profile created using your sign-in picture because the new picture couldn't be uploaded.",
+                toast.TYPE.WARNING);
+        } else if (uploadFailed) {
+            finishSavingToast(toastId, "Profile created without a picture because the picture couldn't be uploaded.",
+                toast.TYPE.WARNING);
+        } else {
+            finishSavingToast(toastId, "Successfully created profile! Welcome to Kidsync! 😊", toast.TYPE.SUCCESS);
+        }
 
         // A background save must not pull the user away from their new page.
-        if (succeeded && mounted.current) {
+        if (mounted.current) {
             navigate(paths.home);
         }
     };

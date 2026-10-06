@@ -25,10 +25,6 @@ import kidSyncLogo from "../../assets/images/KidSync.png";
 import {ChevronDown, Logout, Settings} from "tabler-icons-react";
 
 const useStyles = createStyles((theme) => ({
-    logoText: {
-        fontFamily: "'Comfortaa'",
-        fontSize: "25px",
-    },
     dropdownItem: {
         fontWeight: "600",
     },
@@ -79,23 +75,63 @@ const useStyles = createStyles((theme) => ({
     },
 }));
 
-const mainLinksDesktop = [
+const DESKTOP_LINKS = [
     {label: "Home", link: paths.home},
     {label: "My Dependents", link: paths.dependents},
     {label: "My Clients", link: paths.clients},
 ];
 
-const mainLinksMobile = [
-    ...mainLinksDesktop,
+// On mobile, Profile Settings moves from the account menu into the link list.
+const MOBILE_LINKS = [
+    ...DESKTOP_LINKS,
     {label: "Profile Settings", link: paths.profileSettings},
 ];
 
-const isActiveLink = (pathname, link) => pathname === link || pathname.startsWith(`${link}/`);
+// A main menu link, underlined while it (or one of its sub-pages) is open.
+const HeaderLink = ({item, onClick, pl}) => {
+    const {classes, cx} = useStyles();
+    const {pathname} = useLocation();
+    const isActive = pathname === item.link || pathname.startsWith(`${item.link}/`);
+
+    return (
+        <Anchor
+            component={Link}
+            to={item.link}
+            aria-current={isActive ? "page" : undefined}
+            className={cx(classes.mainLink, {[classes.mainLinkActive]: isActive})}
+            onClick={onClick}
+            pl={pl}
+        >
+            {item.label}
+        </Anchor>
+    );
+};
+
+// Avatar, name and email of the signed-in user.
+// Uses the saved Kidsync profile, not the sign-in provider's name and photo.
+const ProfileSummary = ({profile, children}) => {
+    const picture = profile.profilePic !== "N/A" ? profile.profilePic : null;
+
+    return (
+        <Group>
+            <Avatar src={picture} radius="xl"/>
+            <div style={{flex: 1}}>
+                <Text size="sm" weight={500}>
+                    {profile.displayName}
+                </Text>
+                <Text color="dimmed" size="xs">
+                    {profile.email}
+                </Text>
+            </div>
+            {children}
+        </Group>
+    );
+};
 
 export const Navbar = ({profile, onSignOut}) => {
     const [drawerOpened, {toggle: toggleDrawer, close: closeDrawer}] =
         useDisclosure(false);
-    const {classes, theme, cx} = useStyles();
+    const {classes, theme} = useStyles();
     const {pathname} = useLocation();
     const navigate = useNavigate();
     const mounted = useMountedRef();
@@ -103,11 +139,8 @@ export const Navbar = ({profile, onSignOut}) => {
     const feedbackContext = useRef(null);
 
     useEffect(() => {
-        feedbackContext.current = {profileId: profile?.id, pathname};
-    }, [profile?.id, pathname]);
-
-    // Show the saved Kidsync profile, not the sign-in provider's name and photo.
-    const profilePic = profile?.profilePic !== "N/A" ? profile?.profilePic : null;
+        feedbackContext.current = {profileId: profile.id, pathname};
+    }, [profile.id, pathname]);
 
     useEffect(() => {
         closeDrawer();
@@ -129,35 +162,6 @@ export const Navbar = ({profile, onSignOut}) => {
 
         setIsSigningOut(false);
     };
-    const mainItemsDesktop = mainLinksDesktop.map((item) => (
-        <Anchor
-            component={Link}
-            to={item.link}
-            key={item.label}
-            aria-current={isActiveLink(pathname, item.link) ? "page" : undefined}
-            className={cx(classes.mainLink, {
-                [classes.mainLinkActive]: isActiveLink(pathname, item.link),
-            })}
-        >
-            {item.label}
-        </Anchor>
-    ));
-
-    const mainItemsMobile = mainLinksMobile.map((item) => (
-        <Anchor
-            component={Link}
-            to={item.link}
-            key={item.label}
-            aria-current={isActiveLink(pathname, item.link) ? "page" : undefined}
-            className={cx(classes.mainLink, {
-                [classes.mainLinkActive]: isActiveLink(pathname, item.link),
-            })}
-            onClick={closeDrawer}
-            pl={20}
-        >
-            {item.label}
-        </Anchor>
-    ));
 
     return (
         <Box>
@@ -169,7 +173,9 @@ export const Navbar = ({profile, onSignOut}) => {
                         spacing={30}
                         className={classes.hiddenMobile}
                     >
-                        {mainItemsDesktop}
+                        {DESKTOP_LINKS.map((item) => (
+                            <HeaderLink key={item.label} item={item}/>
+                        ))}
                     </Group>
                     <Group className={classes.hiddenMobile}>
                         <Menu
@@ -181,18 +187,9 @@ export const Navbar = ({profile, onSignOut}) => {
                         >
                             <Menu.Target>
                                 <UnstyledButton>
-                                    <Group>
-                                        <Avatar src={profilePic} radius="xl"/>
-                                        <div style={{flex: 1}}>
-                                            <Text size="sm" weight={500}>
-                                                {profile?.displayName}
-                                            </Text>
-                                            <Text color="dimmed" size="xs">
-                                                {profile?.email}
-                                            </Text>
-                                        </div>
+                                    <ProfileSummary profile={profile}>
                                         <ChevronDown size={16}/>
-                                    </Group>
+                                    </ProfileSummary>
                                 </UnstyledButton>
                             </Menu.Target>
                             <Menu.Dropdown>
@@ -235,19 +232,7 @@ export const Navbar = ({profile, onSignOut}) => {
                 <Drawer.Content>
                     <Drawer.Header>
                         <Drawer.Title>
-                            <UnstyledButton>
-                                <Group>
-                                    <Avatar src={profilePic} radius="xl"/>
-                                    <div style={{flex: 1}}>
-                                        <Text size="sm" weight={500}>
-                                            {profile?.displayName}
-                                        </Text>
-                                        <Text color="dimmed" size="xs">
-                                            {profile?.email}
-                                        </Text>
-                                    </div>
-                                </Group>
-                            </UnstyledButton>
+                            <ProfileSummary profile={profile}/>
                         </Drawer.Title>
 
                         <Drawer.CloseButton aria-label="Close navigation"/>
@@ -258,7 +243,9 @@ export const Navbar = ({profile, onSignOut}) => {
                                 my="sm"
                                 color={theme.colorScheme === "dark" ? "dark.5" : "gray.1"}
                             />
-                            {mainItemsMobile}
+                            {MOBILE_LINKS.map((item) => (
+                                <HeaderLink key={item.label} item={item} onClick={closeDrawer} pl={20}/>
+                            ))}
 
                             <Divider
                                 my="sm"

@@ -3,7 +3,7 @@ import {Box, Grid, Image, Modal, Text} from "@mantine/core";
 import AccessRow from "./AccessRow";
 import {useMediaQuery} from "@mantine/hooks";
 import emptyState from "../../../assets/images/empty_state4.png";
-import {selectCaretakerLinks} from "../model/selectors";
+import {toList} from "../../../utils/list";
 
 const ManageAccessDialog = ({
                                  allUsers,
@@ -15,8 +15,7 @@ const ManageAccessDialog = ({
     const isMobileSmall = useMediaQuery("(max-width:750px)");
     const isMobileExtraSmall = useMediaQuery("(max-width:600px)");
 
-    // Skip caretaker links whose user record was deleted; accept keyed lists.
-    const caretakerLinks = selectCaretakerLinks(dependent, allUsers);
+    const caretakerLinks = toList(dependent?.caretakers);
 
     return (
         <div>

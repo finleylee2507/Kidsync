@@ -9,29 +9,11 @@ import {useSession} from "../hooks/useSession";
 import {useMountedRef} from "../hooks/useMountedRef";
 import {useObjectUrls} from "../hooks/useObjectUrls";
 import useProfileDraft from "../features/account/hooks/useProfileDraft";
-import {joinDisplayName} from "../features/account/model/profileName";
+import {toUserUpdate, uploadProfilePicture} from "../features/account/model/profileSave";
 import {updateUser} from "../services/firebase/accounts";
-import {uploadFile} from "../services/firebase/storage";
+import {finishSavingToast, showSavingToast} from "../utils/savingToast";
 import {paths} from "../routes/paths";
 import styles from "./ProfileSettingsPage.module.css";
-
-const PICTURE_TYPES = ["image/gif", "image/jpeg", "image/png"];
-
-// Keep the saved picture if no replacement was selected or its upload fails.
-const uploadProfilePicture = async (picture, currentPicture) => {
-    if (!picture || !PICTURE_TYPES.includes(picture.type)) {
-        return currentPicture;
-    }
-
-    const [uploaded, link] = await uploadFile(picture, "user-profile-pictures");
-
-    if (uploaded) {
-        return link;
-    }
-
-    toast.error("Error during profile picture upload.⚠️Proceeding without failing.");
-    return currentPicture;
-};
 
 const ProfileSettingsForm = ({userId, profile}) => {
     const navigate = useNavigate();
@@ -45,53 +27,34 @@ const ProfileSettingsForm = ({userId, profile}) => {
 
     const saveProfile = async (values) => {
         setIsSaving(true);
+        showSavingToast(toastId, "We're editing your profile... Please wait.");
 
-        const savingMessage = "We're editing your profile... Please wait.";
+        const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, profile.profilePic);
 
-        // Replace the previous attempt's result instead of stacking conflicting toasts.
-        if (toast.isActive(toastId)) {
-            toast.update(toastId, {
-                render: savingMessage,
-                type: toast.TYPE.DEFAULT,
-                isLoading: true,
-                autoClose: false,
-                closeButton: false,
-                closeOnClick: false,
-            });
-        } else {
-            toast.loading(savingMessage, {toastId});
-        }
-        const profilePic = await uploadProfilePicture(values.profilePic, profile.profilePic);
         // Leaving during upload cancels the profile write that has not started yet.
         if (!mounted.current) {
             toast.dismiss(toastId);
             return;
         }
 
-        const saved = await updateUser({
-            displayName: joinDisplayName(values.firstName, values.lastName),
-            email: values.email,
-            phoneNumber: values.phoneNumber.replace(/[+\s()-]/g, ""),
-            isProfileCompleted: true,
-            profilePic,
-            displayedPhoneNumber: values.phoneNumber,
-        }, userId);
-
+        const saved = await updateUser(toUserUpdate(values, picture), userId);
         setIsSaving(false);
 
-        toast.update(toastId, {
-            render: saved
-                ? "Successfully updated profile!"
-                : "Hmm... Something went wrong. 😢 Please try again or contact the dev team!",
-            type: saved ? toast.TYPE.SUCCESS : toast.TYPE.ERROR,
-            isLoading: false,
-            autoClose: 2000,
-            closeButton: true,
-            closeOnClick: true,
-        });
+        if (!saved) {
+            finishSavingToast(toastId, "Hmm... Something went wrong. 😢 Please try again or contact the dev team!",
+                toast.TYPE.ERROR);
+            return;
+        }
+
+        if (uploadFailed) {
+            finishSavingToast(toastId, "Profile updated, but the new picture couldn't be uploaded.",
+                toast.TYPE.WARNING);
+        } else {
+            finishSavingToast(toastId, "Successfully updated profile!", toast.TYPE.SUCCESS);
+        }
 
         // A background save must not pull the user away from their new page.
-        if (saved && mounted.current) {
+        if (mounted.current) {
             navigate(paths.home);
         }
     };

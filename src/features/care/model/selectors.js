@@ -1,7 +1,7 @@
 import {toList} from "../../../utils/list";
 import {isRecognizableDependent} from "../../dependents/model/record";
 
-export const selectClientLinks = (profile) => toList(profile?.clients).filter(Boolean);
+export const selectClientLinks = (profile) => toList(profile?.clients);
 
 export const selectVisibleClientLinks = (profile, records) =>
     selectClientLinks(profile).filter((client) => isRecognizableDependent(records?.[client.id], client.id));

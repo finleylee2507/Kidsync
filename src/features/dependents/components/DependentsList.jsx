@@ -26,7 +26,7 @@ const DependentsList = ({dependents, hrefFor, editHrefFor,
             <Grid>
                 {dependents.map((dependent) => (
                     <Grid.Col span={isMobile ? 12 : 6} key={dependent.id}>
-                        <DependentCard dependent={dependent} showAll href={hrefFor(dependent.id)}
+                        <DependentCard dependent={dependent} href={hrefFor(dependent.id)}
                             editHref={editHrefFor(dependent.id)} onRequestShare={onRequestShare}
                             onRequestManageAccess={onRequestManageAccess} onRequestDelete={onRequestDelete}/>
                     </Grid.Col>

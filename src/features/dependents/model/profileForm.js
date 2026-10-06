@@ -1,3 +1,5 @@
+import {toList} from "../../../utils/list";
+
 // Pure conversions between a stored dependent record and the wizard's step form state.
 // The stored schema is unchanged: blank optional values are saved as "N/A", dates as UTC strings,
 // and medications/allergies live in generalCare.
@@ -55,15 +57,6 @@ export const isStoredFile = (value) => {
     return Boolean(value && typeof value === "object" && value.fileLink);
 };
 
-// RTDB drops empty arrays and may return arrays as keyed objects.
-const toList = (value) => {
-    if (!value || value === NOT_AVAILABLE || typeof value !== "object") {
-        return [];
-    }
-
-    return Object.values(value).filter(Boolean);
-};
-
 const inputValue = (value) => {
     return value === NOT_AVAILABLE || value === undefined || value === null ? "" : value;
 };
@@ -86,7 +79,7 @@ const hydrateReminder = (reminder) => {
         ...reminder,
         schedule: {
             ...schedule,
-            weekdays: Array.isArray(schedule.weekdays) ? schedule.weekdays : toList(schedule.weekdays),
+            weekdays: toList(schedule.weekdays),
             eventDate: eventDate === "" ? null : eventDate,
         },
     };

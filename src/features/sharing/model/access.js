@@ -4,7 +4,7 @@ import {normalizePermissions} from "./permissions";
 
 // Current account grants only. Navigation snapshots never supply access rights.
 export const resolveClientAccess = ({id, profile, records}) => {
-    const link = toList(profile?.clients).filter(Boolean).find((item) => item.id === id);
+    const link = toList(profile?.clients).find((item) => item.id === id);
     const record = records?.[id];
     if (!link || !isRecognizableDependent(record, id)) {
         return null;

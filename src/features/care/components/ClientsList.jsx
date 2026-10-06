@@ -68,11 +68,7 @@ const ClientsList = ({profile, records, notice}) => {
                 <Grid>
                     {visibleClients.map((client) => (
                         <Grid.Col span={isMobile ? 12 : 6} key={client.id}>
-                            <ClientCard
-                                client={records[client.id]}
-                                profile={profile}
-                                isOnHomePage={false}
-                            />
+                            <ClientCard client={records[client.id]} profile={profile}/>
                         </Grid.Col>
                     ))}
                 </Grid>

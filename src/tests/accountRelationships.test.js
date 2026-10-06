@@ -1,6 +1,5 @@
 import {describe, expect, test} from "vitest";
 import {selectClientLinks, selectInCareIDs, selectVisibleClientLinks} from "../features/care/model/selectors";
-import {selectCaretakerLinks} from "../features/sharing/model/selectors";
 import {selectOwnedDependentIDs} from "../features/dependents/model/selectors";
 import {toList} from "../utils/list";
 
@@ -27,8 +26,8 @@ describe("account link selectors", () => {
         expect(selectOwnedDependentIDs(undefined, records)).toEqual([]);
     });
 
-    test("client links drop null holes and, when visible, deleted records", () => {
-        const profile = {clients: [link("child-a"), null, link("deleted")]};
+    test("visible client links skip deleted records", () => {
+        const profile = {clients: [link("child-a"), link("deleted")]};
 
         expect(selectClientLinks(profile)).toEqual([link("child-a"), link("deleted")]);
         expect(selectVisibleClientLinks(profile, records)).toEqual([link("child-a")]);
@@ -41,13 +40,6 @@ describe("account link selectors", () => {
         };
 
         expect(selectInCareIDs(profile, records)).toEqual(["child-a"]);
-    });
-
-    test("caretaker links skip users that no longer exist and accept keyed lists", () => {
-        const dependent = {caretakers: {0: link("sitter"), 2: link("ghost"), 3: null}};
-
-        expect(selectCaretakerLinks(dependent, {sitter: {}})).toEqual([link("sitter")]);
-        expect(selectCaretakerLinks({}, {sitter: {}})).toEqual([]);
     });
 });
 
