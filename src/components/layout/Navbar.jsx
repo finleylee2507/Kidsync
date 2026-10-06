@@ -1,4 +1,6 @@
-import React, {useEffect} from "react";
+import React, {useEffect, useRef, useState} from "react";
+import {toast} from "react-toastify";
+import {useMountedRef} from "../../hooks/useMountedRef";
 import {
     Anchor,
     Avatar,
@@ -96,6 +98,14 @@ export const Navbar = ({profile, onSignOut}) => {
     const {classes, theme, cx} = useStyles();
     const {pathname} = useLocation();
     const navigate = useNavigate();
+    const mounted = useMountedRef();
+    const pendingSignOut = useRef(false);
+    const [isSigningOut, setIsSigningOut] = useState(false);
+    const feedbackContext = useRef(null);
+
+    useEffect(() => {
+        feedbackContext.current = {profileId: profile?.id, pathname};
+    }, [profile?.id, pathname]);
 
     // Show the saved Kidsync profile, not the sign-in provider's name and photo.
     const profilePic = profile?.profilePic !== "N/A" ? profile?.profilePic : null;
@@ -105,18 +115,27 @@ export const Navbar = ({profile, onSignOut}) => {
     }, [pathname, closeDrawer]);
 
     const signOutUser = async () => {
-        await onSignOut();
-        navigate(paths.signIn);
-    };
+        if (pendingSignOut.current) {
+            return;
+        }
 
-    const SignOutButton = () => {
-        const {classes, theme, cx} = useStyles();
+        pendingSignOut.current = true;
+        setIsSigningOut(true);
+        const context = feedbackContext.current;
 
-        return (
-            <Button onClick={signOutUser} className={classes.signOutButton}>
-                Sign out
-            </Button>
-        );
+        try {
+            // ProtectedRoute redirects when the auth listener actually reports signed out.
+            await onSignOut();
+        } catch {
+            if (mounted.current && feedbackContext.current === context) {
+                toast.error("Couldn't sign out. Please try again.");
+            }
+        } finally {
+            pendingSignOut.current = false;
+            if (mounted.current) {
+                setIsSigningOut(false);
+            }
+        }
     };
     const mainItemsDesktop = mainLinksDesktop.map((item) => (
         <Anchor
@@ -197,6 +216,7 @@ export const Navbar = ({profile, onSignOut}) => {
                                     color="#f35151"
                                     icon={<Logout size={14}/>}
                                     onClick={signOutUser}
+                                    disabled={isSigningOut}
                                 >
                                     Sign Out
                                 </Menu.Item>
@@ -254,7 +274,10 @@ export const Navbar = ({profile, onSignOut}) => {
                             />
 
                             <Group position="center" grow pb="xl" px="md">
-                                <SignOutButton/>
+                                <Button onClick={signOutUser} className={classes.signOutButton}
+                                    loading={isSigningOut} disabled={isSigningOut}>
+                                    Sign out
+                                </Button>
                             </Group>
                         </ScrollArea>
                     </Drawer.Body>

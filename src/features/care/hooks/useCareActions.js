@@ -1,37 +1,34 @@
-import {useRef, useState} from "react";
+import {useId, useState} from "react";
 import {toast} from "react-toastify";
 import {updateUser} from "../../../services/firebase/accounts";
+import {toList} from "../../../utils/list";
 
-const useCareActions = ({clientId, currentUser}) => {
-    const inCare = Object.values(currentUser.currentlyInCare ?? {});
+const useCareActions = ({clientId, profile}) => {
+    const inCare = toList(profile.currentlyInCare);
     const [pending, setPending] = useState(false);
-    const pendingRef = useRef(false);
+    const toastId = useId();
 
     const save = async (pickup) => {
-        if (pendingRef.current) {
-            return;
-        }
-        pendingRef.current = true;
         setPending(true);
-
         const next = pickup ? [...new Set([...inCare, clientId])] : inCare.filter((id) => id !== clientId);
-        try {
-            // A care action must not overwrite unrelated live profile fields.
-            const succeeded = await updateUser({currentlyInCare: next}, currentUser.id);
-            if (succeeded) {
-                if (pickup) {
-                    toast.success("You've picked up the client. He/she is now in your care.");
-                } else {
-                    toast.warning("You've dropped off the client. He/she is no longer in your care.");
-                }
-            } else {
-                toast.error("Hmm something went wrong... Please try again or contact the dev team.");
-            }
-        } catch (error) {
-            toast.error("Hmm something went wrong... Please try again or contact the dev team.");
-        } finally {
-            pendingRef.current = false;
-            setPending(false);
+
+        // The service returns false on failure and patches only this field.
+        const succeeded = await updateUser({currentlyInCare: next}, profile.id);
+        setPending(false);
+
+        let message = "Hmm something went wrong... Please try again or contact the dev team.";
+        let type = toast.TYPE.ERROR;
+        if (succeeded) {
+            message = pickup
+                ? "You've picked up the client. He/she is now in your care."
+                : "You've dropped off the client. He/she is no longer in your care.";
+            type = pickup ? toast.TYPE.SUCCESS : toast.TYPE.WARNING;
+        }
+
+        if (toast.isActive(toastId)) {
+            toast.update(toastId, {render: message, type, autoClose: 2000});
+        } else {
+            toast(message, {toastId, type});
         }
     };
 

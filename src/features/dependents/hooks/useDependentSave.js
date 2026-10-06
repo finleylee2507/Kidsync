@@ -1,4 +1,4 @@
-import {useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {toast} from "react-toastify";
 import {addNewDependent, getNewDependentKey, updateDependent} from "../../../services/firebase/dependents";
 import {uploadFile} from "../../../services/firebase/storage";
@@ -6,6 +6,7 @@ import {appendDependentId, buildDependentRecord, DOCUMENT_FIELDS} from "../model
 import {useMountedRef} from "../../../hooks/useMountedRef";
 
 const PROFILE_PIC_TYPES = ["image/gif", "image/jpeg", "image/png"];
+const SAVE_CANCELLED = Symbol("save-cancelled");
 
 // Toast text and timing are unchanged from the original create/edit review pages.
 const MESSAGES = {
@@ -33,6 +34,16 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
     const mounted = useMountedRef();
     const [isSaving, setIsSaving] = useState(false);
     const savingRef = useRef(false);
+    const activeSave = useRef(null);
+
+    useEffect(() => () => {
+        const operation = activeSave.current;
+
+        // Leaving can stop an upload workflow, but cannot cancel a record write already sent.
+        if (operation && !operation.writeStarted) {
+            toast.dismiss(operation.toastId);
+        }
+    }, []);
 
     // Retries of a new profile reuse one key, so a partial earlier write is overwritten, not orphaned.
     const newIdRef = useRef(null);
@@ -60,7 +71,9 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
             // A rejected upload falls back exactly like a failed one.
         }
 
-        toast.error(errorText);
+        if (mounted.current) {
+            toast.error(errorText);
+        }
         return null;
     };
 
@@ -94,16 +107,17 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
         return uploads;
     };
 
-    const writeRecord = async (forms) => {
+    const writeRecord = async (forms, operation) => {
         const uploads = await uploadAll(forms);
         if (!mounted.current) {
-            return false;
+            return SAVE_CANCELLED;
         }
 
         if (dependent) {
             const record = buildDependentRecord({
                 forms, id: dependent.id, creatorId: user.uid, uploads, previous: dependent,
             });
+            operation.writeStarted = true;
             return updateDependent(record, dependent.id);
         }
 
@@ -115,6 +129,7 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
         const record = buildDependentRecord({forms, id, creatorId: user.uid, uploads, previous: null});
         const ownerUpdate = {dependents: appendDependentId(allUsers?.[user.uid]?.dependents, id)};
 
+        operation.writeStarted = true;
         return addNewDependent(record, ownerUpdate, id, user.uid);
     };
 
@@ -128,12 +143,22 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
 
         const messages = dependent ? MESSAGES.edit : MESSAGES.create;
         const toastId = toast.loading(messages.loading);
+        const operation = {toastId, writeStarted: false};
+        activeSave.current = operation;
         let isSaved = false;
 
         try {
-            isSaved = await writeRecord(forms);
+            isSaved = await writeRecord(forms, operation);
         } catch {
             isSaved = false;
+        }
+
+        activeSave.current = null;
+
+        if (isSaved === SAVE_CANCELLED) {
+            toast.dismiss(toastId);
+            savingRef.current = false;
+            return;
         }
 
         if (isSaved) {

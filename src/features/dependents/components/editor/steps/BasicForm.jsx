@@ -1,4 +1,4 @@
-import React, {useEffect, useId} from "react";
+import React, {useId} from "react";
 import {Button, FileInput, Group, Input, Select, Text, TextInput,} from "@mantine/core";
 import InputMask from "react-input-mask";
 import {useForm} from "@mantine/form";
@@ -15,17 +15,7 @@ const BasicForm = ({
                    }) => {
     const phoneInputId = useId();
     const form = useForm({
-        initialValues: {
-            firstName: "",
-            lastName: "",
-            birthday: "",
-            relationship: "",
-            preferredPronouns: "",
-            sex: "",
-            address: "",
-            phoneNumber: "",
-            profilePic: null,
-        },
+        initialValues: formData,
         validate: {
             birthday: (value) => (!value ? "Please enter a birthday" : null),
             sex: (value) => (!value ? "Please select sex" : null),
@@ -39,17 +29,13 @@ const BasicForm = ({
         },
     });
 
-    useEffect(() => {
-        form.setValues(formData);
-    }, [formData]);
-
     return (
         <div>
             <Text fz="xl" fw="700" mb="2rem" mt="2rem">
                 Enter Basic Information:
             </Text>
             <form
-                onSubmit={form.onSubmit((values, event) => {
+                onSubmit={form.onSubmit((values) => {
                     setFormData(values);
                     nextStep();
                 })}

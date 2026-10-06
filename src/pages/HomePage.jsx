@@ -35,8 +35,7 @@ const HomePage = () => {
             <Container fluid sx={{backgroundColor: "#e7e5f4", height: "100%", minHeight: "100vh"}}>
                 <OwnedDependentsSection profile={profile} records={records} cardSpan={cardSpan}
                     hrefFor={paths.dependent}/>
-                <InCareSection profile={profile} records={records} cardSpan={cardSpan}
-                    hrefFor={paths.client} emergencyHrefFor={(id) => `${paths.client(id)}?view=emergency`}/>
+                <InCareSection profile={profile} records={records} cardSpan={cardSpan}/>
             </Container>
         </AsyncContent>
     );

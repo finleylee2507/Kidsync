@@ -1,4 +1,4 @@
-import React, {useEffect, useId} from "react";
+import React, {useId} from "react";
 import {Button, Group, Input, Text, TextInput} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import InputMask from "react-input-mask";
@@ -7,11 +7,7 @@ import styles from "./DependentForm.module.css";
 const EmergencyForm = ({formData, nextStep, prevStep, setFormData}) => {
     const phoneInputId = useId();
     const form = useForm({
-        initialValues: {
-            emergencyContactName: "",
-            emergencyContactPhone: "",
-            emergencyContactRelationship: "",
-        },
+        initialValues: formData,
         validate: {
             emergencyContactPhone: (value) => {
                 if (value && !/^\+1 \(\d{3}\) \d{3}-\d{4}$/.test(value)) {
@@ -25,10 +21,6 @@ const EmergencyForm = ({formData, nextStep, prevStep, setFormData}) => {
         },
     });
 
-    useEffect(() => {
-        form.setValues(formData);
-    }, [formData]);
-
     // Keep unsaved edits from this step when going back.
     const handleBack = () => {
         setFormData(form.values);
@@ -41,7 +33,7 @@ const EmergencyForm = ({formData, nextStep, prevStep, setFormData}) => {
                 Enter Emergency Information:
             </Text>
             <form
-                onSubmit={form.onSubmit((values, event) => {
+                onSubmit={form.onSubmit((values) => {
                     setFormData(values);
                     nextStep();
                 })}

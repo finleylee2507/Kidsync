@@ -16,27 +16,23 @@ const toDraft = (record) => {
     };
 };
 
-const hasUnsavedEdits = (values, hydrated) => {
+const hasUnsavedEdits = (values, savedDraft) => {
     if (values.profilePic) {
         return true;
     }
 
-    return Object.keys(hydrated.draft).some((field) => values[field] !== hydrated.draft[field]);
+    return Object.keys(savedDraft).some((field) => values[field] !== savedDraft[field]);
 };
 
 // Form state for the profile editor.
-// The form is filled from the saved record when it first arrives, and again
-// only when this user's saved values really change and there are no unsaved
-// edits. A live users-table update for someone else never resets the draft.
-const useProfileDraft = ({user, allUsers}) => {
+// The page supplies a ready profile and remounts the form for a different account.
+// Background updates may refresh clean fields, but must not overwrite unsaved edits.
+const useProfileDraft = (profile) => {
+    const savedDraft = toDraft(profile);
+    const savedKey = JSON.stringify(savedDraft);
+    const lastSyncedDraft = useRef(savedDraft);
     const form = useForm({
-        initialValues: {
-            firstName: "",
-            lastName: "",
-            email: "",
-            phoneNumber: "",
-            profilePic: null,
-        },
+        initialValues: {...savedDraft, profilePic: null},
         validate: {
             phoneNumber: (value) => {
                 if (value && !PHONE_PATTERN.test(value)) {
@@ -48,31 +44,16 @@ const useProfileDraft = ({user, allUsers}) => {
         },
     });
 
-    const uid = user ? user.uid : null;
-    const savedRecord = uid && allUsers ? allUsers[uid] : undefined;
-    const savedDraft = savedRecord ? toDraft(savedRecord) : null;
-    const savedKey = savedDraft ? JSON.stringify([uid, savedDraft]) : null;
-
-    // {uid, draft} last copied into the form.
-    const hydratedRef = useRef(null);
-
     useEffect(() => {
-        if (!savedDraft) {
-            return;
-        }
-
-        const hydrated = hydratedRef.current;
-        const isSameUser = hydrated !== null && hydrated.uid === uid;
-
-        if (isSameUser && hasUnsavedEdits(form.values, hydrated)) {
+        if (hasUnsavedEdits(form.values, lastSyncedDraft.current)) {
             return;
         }
 
         form.setValues(savedDraft);
-        hydratedRef.current = {uid, draft: savedDraft};
+        lastSyncedDraft.current = savedDraft;
     }, [savedKey]);
 
-    return {form, savedRecord};
+    return form;
 };
 
 export default useProfileDraft;

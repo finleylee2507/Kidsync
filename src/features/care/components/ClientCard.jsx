@@ -1,6 +1,7 @@
 import React from "react";
 import {Button, Card, createStyles, Group, Image, Text} from "@mantine/core";
 import {Link, useNavigate} from "react-router-dom";
+import {paths} from "../../../routes/paths";
 import styles from "./ClientCard.module.css";
 import useCareActions from "../hooks/useCareActions";
 
@@ -62,24 +63,14 @@ const homeCardStyle = {
 
 const ClientCard = ({
                         client,
-                        href,
-                        emergencyHref,
-                        currentUser,
+                        profile,
                         isOnHomePage,
                     }) => {
     const {classes, theme} = useStyles();
     const navigate = useNavigate();
 
-    const {pending, isInCare, pickUp, dropOff} = useCareActions({clientId: client.id, currentUser});
-
-    //handle click card
-    const handleViewClient = (client) => {
-        navigate(href);
-    };
-
-    const handleEmergencyClick = (client) => {
-        navigate(emergencyHref);
-    };
+    const href = paths.client(client.id);
+    const {pending, isInCare, pickUp, dropOff} = useCareActions({clientId: client.id, profile});
 
     // try to find out how old is this kid
     const birthday = new Date(client.basic.birthday);
@@ -100,9 +91,7 @@ const ClientCard = ({
                 withBorder
                 radius="md"
                 className={classes.card}
-                onClick={() => {
-                    handleViewClient(client);
-                }}
+                onClick={() => navigate(href)}
             >
                 <Card.Section className={classes.imageSection}>
                     <Image
@@ -135,7 +124,7 @@ const ClientCard = ({
                 </Group>
 
                 <Card.Section className={classes.section}>
-                    <Group spacing={30}>
+                    <Group spacing={30} onClick={(event) => event.stopPropagation()}>
                         <Button
                             radius="md"
                             sx={{
@@ -145,10 +134,7 @@ const ClientCard = ({
                                     opacity: 0.7,
                                 }),
                             }}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                handleEmergencyClick(client);
-                            }}
+                            onClick={() => navigate(`${href}?view=emergency`)}
                         >
                             Emergency info
                         </Button>
@@ -159,10 +145,7 @@ const ClientCard = ({
                                     flex: 1,
                                     backgroundColor: "green",
                                 }}
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    pickUp();
-                                }}
+                                onClick={pickUp}
                                 disabled={pending}
                                 loading={pending}
                             >
@@ -175,10 +158,7 @@ const ClientCard = ({
                                     flex: 1,
                                     backgroundColor: "grey",
                                 }}
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    dropOff();
-                                }}
+                                onClick={dropOff}
                                 disabled={pending}
                                 loading={pending}
                             >

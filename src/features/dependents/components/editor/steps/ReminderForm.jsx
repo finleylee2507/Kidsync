@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import {Button, Grid, Group, Text} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
@@ -17,15 +17,8 @@ const ReminderForm = ({formData, nextStep, prevStep, setFormData}) => {
     const [openSchedules, setOpenSchedules] = useState([]);
 
     const form = useForm({
-        initialValues: {
-            reminders: [],
-        },
-        validate: {},
+        initialValues: formData,
     });
-
-    useEffect(() => {
-        form.setValues(formData);
-    }, [formData]);
 
     const setScheduleOpen = (index, isOpen) => {
         setOpenSchedules((current) => {

@@ -3,11 +3,10 @@ import {Container, Grid, Image, Text} from "@mantine/core";
 import SectionHeading from "../../../components/SectionHeading";
 import ClientCard from "./ClientCard";
 import emptyState from "../../../assets/images/empty_state2.png";
-import {selectInCareIDs, toCareViewer} from "../model/selectors";
+import {selectInCareIDs} from "../model/selectors";
 
-const InCareSection = ({profile, records, cardSpan, hrefFor, emergencyHrefFor}) => {
+const InCareSection = ({profile, records, cardSpan}) => {
     const ids = selectInCareIDs(profile, records);
-    const viewer = toCareViewer(profile);
 
     return (
         <>
@@ -16,8 +15,7 @@ const InCareSection = ({profile, records, cardSpan, hrefFor, emergencyHrefFor}) 
                 {ids.length > 0 ? (
                     <Grid>
                         {ids.map((id) => <Grid.Col span={cardSpan} key={id}>
-                            <ClientCard client={records[id]} currentUser={viewer} isOnHomePage
-                                href={hrefFor(id)} emergencyHref={emergencyHrefFor(id)}/>
+                            <ClientCard client={records[id]} profile={profile} isOnHomePage/>
                         </Grid.Col>)}
                     </Grid>
                 ) : (

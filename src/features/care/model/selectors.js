@@ -14,11 +14,3 @@ export const selectInCareIDs = (profile, records) => {
         isRecognizableDependent(records?.[id], id) && links.some((client) => client.id === id)
     );
 };
-
-export const findClientPermissions = (links, id) => links.find((link) => link.id === id)?.permissions;
-
-export const toCareViewer = (profile) => ({
-    ...profile,
-    clients: selectClientLinks(profile),
-    currentlyInCare: selectInCareLinks(profile),
-});

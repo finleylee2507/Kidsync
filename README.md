@@ -37,7 +37,7 @@ Do not deploy these fixtures, use real personal data, or run against the old sha
 - `src/config`: validated Firebase environment/emulator configuration.
 - `src/assets` and `src/styles`: original images and global styles; component CSS stays with its owner.
 
-`src/main.jsx` starts the app. `App.jsx` composes the session, router and one notification host. There are no old component forwarding files or Firebase utility facade. Tests are beside their owners, with shared test-only fixtures in `src/test`.
+`src/main.jsx` starts the app. `App.jsx` composes the session, router and one notification host. There are no old component forwarding files or Firebase utility facade. Tests live in a `tests/` folder beside their owners, with shared test-only fixtures in `src/tests`.
 
 Profiles can be opened directly at `/dependents/:dependentId`, edited at `/dependents/:dependentId/edit`, and viewed by caretakers at `/clients/:dependentId`. These pages resolve current records and grants; old snapshot links redirect to ID routes. UI permission checks are not server authorization.
 

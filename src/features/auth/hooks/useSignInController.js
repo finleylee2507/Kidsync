@@ -1,11 +1,6 @@
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useState} from "react";
 import {isAuthenticatedThroughThirdParty} from "../../../services/firebase/auth";
-import {
-    getAccountTask,
-    provisionProfile,
-    recordThirdPartyProvider,
-    startAccountTask,
-} from "./accountTasks";
+import {getAccountTask, provisionProfile, recordThirdPartyProvider, startAccountTask} from "./accountTasks";
 import {attemptEmailSignIn, attemptGoogleSignIn} from "./signInAttempts";
 
 const PROVISION_FAILED_MESSAGE =
@@ -15,240 +10,126 @@ const NO_EMAIL_MESSAGE =
 const PROVIDER_UPDATE_FAILED_MESSAGE =
     "We couldn't save your new sign-in provider. Your account is fine and you can keep using Kidsync.";
 
-const SETUP_PENDING_MESSAGE = "Setting up your account...";
-const PROVIDER_PENDING_MESSAGE = "Saving your sign-in details...";
-const LOADING_ACCOUNT_MESSAGE = "Loading your account...";
+// Button requests and account setup have separate jobs. Neither one navigates;
+// the page chooses its destination from the current session and account result.
+const useSignInController = ({user, allUsers, dataError = null}) => {
+    const [signIn, setSignIn] = useState({method: null, error: ""});
+    const [account, setAccount] = useState(null);
+    const record = allUsers?.[user?.uid];
+    const ready = Boolean(user) && allUsers !== undefined && !dataError;
+    const accountForUser = account?.user === user ? account : null;
+    const needsProviderUpdate = ready && record?.isProfileCompleted
+        && isAuthenticatedThroughThirdParty(user) && !record.isThirdParty;
 
-// Owns sign-in attempts, first-time profile setup and where to go after sign-in.
-// sessionUser: undefined = auth still loading, null = signed out, object = signed in.
-// allUsers: undefined = users table still loading, null = table is empty.
-// Every async result is checked against the current session before it can
-// change the page, so a late write never moves a different (or signed-out) user.
-const useSignInController = ({sessionUser, allUsers, dataError = null, onNavigate}) => {
-    const user = sessionUser;
-    const navigate = onNavigate;
-
-    const [pendingSignIn, setPendingSignIn] = useState(null);
-    const [signInError, setSignInError] = useState("");
-    const [accountError, setAccountError] = useState("");
-    const [providerNotice, setProviderNotice] = useState("");
-    const [retryCount, setRetryCount] = useState(0);
-    const [pendingTask, setPendingTask] = useState(null);
-
-    const signInLockRef = useRef(false);
-    const isMountedRef = useRef(false);
-    const currentUserRef = useRef(user);
-    const followedTaskRef = useRef(null);
-    const navigatedUserRef = useRef(null);
-    const failedUidRef = useRef(null);
-    const dataErrorRef = useRef(dataError);
-    const deferredNavRef = useRef(null);
+    // A remounted page can join a write that the previous page already started.
+    const sharedTask = ready ? getAccountTask(user.uid) : null;
+    const pendingTask = accountForUser?.status === "pending" ? accountForUser.task : sharedTask;
 
     useEffect(() => {
-        isMountedRef.current = true;
-
-        return () => {
-            isMountedRef.current = false;
-        };
-    }, []);
-
-    // An async result only counts if this page is still mounted and the same
-    // auth user is still signed in.
-    const isSessionCurrent = (resultUser) => {
-        return isMountedRef.current && currentUserRef.current === resultUser;
-    };
-
-    const goTo = (path, resultUser) => {
-        if (!isSessionCurrent(resultUser)) {
-            return;
-        }
-
-        if (navigatedUserRef.current === resultUser) {
-            return;
-        }
-
-        // Never navigate through a users read error. Go once the data recovers.
-        if (dataErrorRef.current) {
-            deferredNavRef.current = {user: resultUser, path};
-            return;
-        }
-
-        navigatedUserRef.current = resultUser;
-        navigate(path);
-    };
-
-    const followTask = (entry, resultUser) => {
-        const followed = followedTaskRef.current;
-        if (followed && followed.promise === entry.promise && followed.user === resultUser) {
-            return;
-        }
-
-        followedTaskRef.current = {promise: entry.promise, user: resultUser};
-        setPendingTask(entry);
-
-        entry.promise.then((isSuccessful) => {
-            // Always release the lock, even if the result is stale.
-            if (isMountedRef.current) {
-                setPendingTask((current) => (current === entry ? null : current));
-            }
-
-            if (!isSessionCurrent(resultUser)) {
-                return;
-            }
-
-            if (entry.kind === "provision") {
-                if (isSuccessful) {
-                    goTo("setup", resultUser);
-                } else {
-                    failedUidRef.current = resultUser.uid;
-                    setAccountError(PROVISION_FAILED_MESSAGE);
-                }
-
-                return;
-            }
-
-            if (isSuccessful) {
-                goTo("home", resultUser);
-                return;
-            }
-
-            // Not worth blocking the user, but a toast would be lost when the
-            // route changes. Show it here and let the user continue.
-            failedUidRef.current = resultUser.uid;
-            setProviderNotice(PROVIDER_UPDATE_FAILED_MESSAGE);
-        });
-    };
-
-    useEffect(() => {
-        currentUserRef.current = user;
-        dataErrorRef.current = dataError;
-
+        // Signing out clears this screen's result, not the shared in-flight write.
         if (!user) {
-            failedUidRef.current = null;
-            deferredNavRef.current = null;
-            setPendingTask(null);
-            setAccountError("");
-            setProviderNotice("");
+            setAccount(null);
+            return;
+        }
+        // Wait for account data. Keep this attempt's result until the user retries.
+        if (!ready || accountForUser) {
             return;
         }
 
-        if (failedUidRef.current !== null && failedUidRef.current !== user.uid) {
-            failedUidRef.current = null;
-        }
-
-        // Wait for auth and the users table. null means the table is empty.
-        if (dataError || allUsers === undefined) {
-            return;
-        }
-
-        // A write finished during a read error. Use its result, do not write again.
-        const deferredNav = deferredNavRef.current;
-        if (deferredNav && deferredNav.user === user) {
-            deferredNavRef.current = null;
-            goTo(deferredNav.path, user);
-            return;
-        }
-
-        if (failedUidRef.current === user.uid) {
-            return;
-        }
-
-        // Let an in-flight write finish before reading the record it is writing.
-        const inFlight = getAccountTask(user.uid);
-        if (inFlight) {
-            followTask(inFlight, user);
-            return;
-        }
-
-        const record = allUsers ? allUsers[user.uid] : undefined;
-
-        if (!record) {
-            if (!user.email) {
-                failedUidRef.current = user.uid;
-                setAccountError(NO_EMAIL_MESSAGE);
+        // Recheck shared work here: React may replay the effect without another render.
+        let task = getAccountTask(user.uid);
+        if (!task) {
+            if (!record) {
+                // A profile cannot be created without its email-directory entry.
+                if (!user.email) {
+                    setAccount({user, status: "missing-email"});
+                    return;
+                }
+                task = startAccountTask(user.uid, "provision", () => provisionProfile(user));
+            } else if (needsProviderUpdate) {
+                task = startAccountTask(user.uid, "provider", () => recordThirdPartyProvider(user, record));
+            } else {
                 return;
             }
-
-            followTask(startAccountTask(user.uid, "provision", () => provisionProfile(user)), user);
-            return;
         }
 
-        if (!record.isProfileCompleted) {
-            goTo("setup", user);
-            return;
-        }
+        setAccount({user, task, status: "pending"});
+        task.promise.then((succeeded) => {
+            setAccount((current) => {
+                // A late result must not replace another user's or a newer attempt's result.
+                if (current?.user !== user || current.task !== task) {
+                    return current;
+                }
+                return {...current, status: succeeded ? "success" : "failed"};
+            });
+        });
+    }, [user, ready, record, needsProviderUpdate, accountForUser]);
 
-        if (isAuthenticatedThroughThirdParty(user) && !record.isThirdParty) {
-            followTask(startAccountTask(user.uid, "provider", () => recordThirdPartyProvider(user, record)), user);
-            return;
-        }
+    const runSignIn = async (method, attempt) => {
+        setSignIn({method, error: ""});
+        const message = await attempt();
+        setSignIn({method: null, error: message || ""});
 
-        goTo("home", user);
-    }, [user, allUsers, dataError, retryCount]);
-
-    // A fresh sign-in may retry a failed setup. The auth listener drives what happens next.
-    const allowAccountRetry = () => {
-        failedUidRef.current = null;
-        setAccountError("");
-        setProviderNotice("");
-        setRetryCount((count) => count + 1);
-    };
-
-    const runSignIn = async (method, signIn) => {
-        if (signInLockRef.current || pendingTask !== null) {
-            return;
-        }
-
-        signInLockRef.current = true;
-        setPendingSignIn(method);
-        setSignInError("");
-
-        try {
-            const errorMessage = await signIn();
-
-            if (!isMountedRef.current) {
-                return;
-            }
-
-            if (errorMessage) {
-                setSignInError(errorMessage);
-            } else if (errorMessage === null) {
-                allowAccountRetry();
-            }
-        } finally {
-            signInLockRef.current = false;
-
-            if (isMountedRef.current) {
-                setPendingSignIn(null);
-            }
+        // Only a successful sign-in retries account work; closing Google's popup does not.
+        if (message === null) {
+            setAccount((current) => current?.status === "failed" || current?.status === "missing-email"
+                ? null : current);
         }
     };
 
-    const isWaitingForAccount = Boolean(user) && allUsers === undefined && !dataError;
+    let accountError = "";
+    let providerNotice = "";
+    // Dismissing an error hides its message but does not restart a failed write.
+    if (accountForUser?.status === "missing-email" && !accountForUser.dismissed) {
+        accountError = NO_EMAIL_MESSAGE;
+    }
+    if (accountForUser?.status === "failed") {
+        if (accountForUser.task.kind === "provider") {
+            providerNotice = PROVIDER_UPDATE_FAILED_MESSAGE;
+        } else if (!accountForUser.dismissed) {
+            accountError = PROVISION_FAILED_MESSAGE;
+        }
+    }
 
     let statusMessage = "";
-    if (pendingTask && pendingTask.kind === "provision") {
-        statusMessage = SETUP_PENDING_MESSAGE;
-    } else if (pendingTask) {
-        statusMessage = PROVIDER_PENDING_MESSAGE;
-    } else if (isWaitingForAccount) {
-        statusMessage = LOADING_ACCOUNT_MESSAGE;
+    if (pendingTask) {
+        statusMessage = pendingTask.kind === "provision"
+            ? "Setting up your account..." : "Saving your sign-in details...";
+    } else if (user && allUsers === undefined && !dataError) {
+        statusMessage = "Loading your account...";
+    }
+
+    let destination = null;
+    // A read error pauses navigation, but the completed write remains in account state.
+    if (ready && !pendingTask) {
+        if (accountForUser?.status === "success") {
+            destination = accountForUser.task.kind === "provision" ? "setup" : "home";
+        } else if (accountForUser?.continued) {
+            destination = "home";
+        } else if (!accountForUser && record) {
+            if (!record.isProfileCompleted) {
+                destination = "setup";
+            } else if (!needsProviderUpdate) {
+                destination = "home";
+            }
+        }
     }
 
     return {
-        pendingSignIn,
-        isBusy: pendingSignIn !== null || pendingTask !== null,
+        destination,
+        pendingSignIn: signIn.method,
+        isBusy: signIn.method !== null || Boolean(pendingTask),
         hasDataError: Boolean(dataError),
-        alertMessage: signInError || accountError,
+        alertMessage: signIn.error || accountError,
         providerNotice,
         statusMessage,
         signInWithEmail: (values) => runSignIn("email", () => attemptEmailSignIn(values)),
         signInWithGoogle: () => runSignIn("google", attemptGoogleSignIn),
         dismissAlert: () => {
-            setSignInError("");
-            setAccountError("");
+            setSignIn((current) => ({...current, error: ""}));
+            setAccount((current) => current ? {...current, dismissed: true} : current);
         },
-        continueToKidsync: () => goTo("home", currentUserRef.current),
+        continueToKidsync: () => setAccount((current) => ({...current, continued: true})),
     };
 };
 

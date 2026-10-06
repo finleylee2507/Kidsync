@@ -1,4 +1,4 @@
-import React, {useEffect} from "react";
+import React from "react";
 import {Button, Group, NumberInput, Text, TextInput} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import {TimeInput} from "@mantine/dates";
@@ -6,23 +6,11 @@ import styles from "./DependentForm.module.css";
 
 const EducationForm = ({formData, nextStep, prevStep, setFormData}) => {
     const form = useForm({
-        initialValues: {
-            schoolName: "",
-            teacherName: "",
-            grade: "",
-            startTime: "",
-            endTime: "",
-            busNumber: "",
-            busTime: "",
-        },
+        initialValues: formData,
         validate: {
             grade: (value) => (value > 12 ? "Please enter a valid grade" : null),
         },
     });
-
-    useEffect(() => {
-        form.setValues(formData);
-    }, [formData]);
 
     // Keep unsaved edits from this step when going back.
     const handleBack = () => {
@@ -36,7 +24,7 @@ const EducationForm = ({formData, nextStep, prevStep, setFormData}) => {
                 Enter Education Information:
             </Text>
             <form
-                onSubmit={form.onSubmit((values, event) => {
+                onSubmit={form.onSubmit((values) => {
                     setFormData(values);
                     nextStep();
                 })}

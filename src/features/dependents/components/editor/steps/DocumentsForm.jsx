@@ -1,4 +1,4 @@
-import React, {useEffect} from "react";
+import React from "react";
 import {Button, FileInput, Group, Text} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import RecentUpload from "./RecentUpload";
@@ -21,18 +21,8 @@ const DocumentsForm = ({
                            oldFormData,
                        }) => {
     const form = useForm({
-        initialValues: {
-            immunizationFile: null,
-            insuranceCard: null,
-            esaDocuments: null,
-            fsaDocuments: null,
-        },
-        validate: {},
+        initialValues: formData,
     });
-
-    useEffect(() => {
-        form.setValues(formData);
-    }, [formData]);
 
     // Keep unsaved edits from this step when going back.
     const handleBack = () => {

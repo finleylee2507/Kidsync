@@ -4,17 +4,14 @@ import {useMediaQuery} from "@mantine/hooks";
 import ClientCard from "./ClientCard";
 import RouteNotice from "../../../components/RouteNotice";
 import emptyState from "../../../assets/images/empty_state3.png";
-import {selectProfile} from "../../account/model/selectors";
-import {selectVisibleClientLinks, toCareViewer} from "../model/selectors";
+import {selectVisibleClientLinks} from "../model/selectors";
 
 // Caretaker view: every child the user has been given access to.
 // Derived from the newest props on every render (no copied state).
-const ClientsList = ({user, allUsers, allDependents, notice, hrefFor, emergencyHrefFor}) => {
+const ClientsList = ({profile, records, notice}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
 
-    const currentUser = selectProfile(user, allUsers);
-    const visibleClients = selectVisibleClientLinks(currentUser, allDependents);
-    const careViewer = toCareViewer(currentUser);
+    const visibleClients = selectVisibleClientLinks(profile, records);
 
     if (visibleClients.length === 0) {
         return (
@@ -72,10 +69,8 @@ const ClientsList = ({user, allUsers, allDependents, notice, hrefFor, emergencyH
                     {visibleClients.map((client) => (
                         <Grid.Col span={isMobile ? 12 : 6} key={client.id}>
                             <ClientCard
-                                client={allDependents[client.id]}
-                                href={hrefFor(client.id)}
-                                emergencyHref={emergencyHrefFor(client.id)}
-                                currentUser={careViewer}
+                                client={records[client.id]}
+                                profile={profile}
                                 isOnHomePage={false}
                             />
                         </Grid.Col>

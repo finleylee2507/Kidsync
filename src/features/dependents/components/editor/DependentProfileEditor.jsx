@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from "react";
+import React, {useState} from "react";
 import BasicForm from "./steps/BasicForm";
 import EmergencyForm from "./steps/EmergencyForm";
 import EducationForm from "./steps/EducationForm";
@@ -10,8 +10,7 @@ import ReviewStep from "./ReviewStep";
 import WizardShell from "./WizardShell";
 import {useDependentSave} from "../../hooks/useDependentSave";
 
-const SECTIONS = ["basic", "emergency", "education", "generalCare", "documents", "reminders"];
-const LAST_STEP = SECTIONS.length;
+const LAST_STEP = 6;
 
 // Seven-step create/edit flow. `dependent` (stored record) switches to edit mode.
 // The draft is hydrated once; later live updates of the same record do not reset it.
@@ -22,18 +21,9 @@ const DependentProfileEditor = ({user, allUsers, dependent = null, onSaved, onRe
     const [forms, setForms] = useState(() => (dependent ? hydrateForms(dependent) : createEmptyForms()));
     const [step, setStep] = useState(0);
 
-    // One stable setter per section, e.g. setters.basic(values).
-    const setters = useMemo(() => {
-        const result = {};
-
-        SECTIONS.forEach((section) => {
-            result[section] = (values) => {
-                setForms((current) => ({...current, [section]: values}));
-            };
-        });
-
-        return result;
-    }, []);
+    const saveSection = (section) => (values) => {
+        setForms((current) => ({...current, [section]: values}));
+    };
 
     const nextStep = () => {
         setStep((current) => Math.min(current + 1, LAST_STEP));
@@ -48,22 +38,22 @@ const DependentProfileEditor = ({user, allUsers, dependent = null, onSaved, onRe
     const steps = [
         <BasicForm
             formData={forms.basic}
-            setFormData={setters.basic}
+            setFormData={saveSection("basic")}
             nextStep={nextStep}
             isEditMode={isEditMode}
             oldFormData={dependent?.basic ?? null}
         />,
-        <EmergencyForm formData={forms.emergency} setFormData={setters.emergency} {...stepNavigation}/>,
-        <EducationForm formData={forms.education} setFormData={setters.education} {...stepNavigation}/>,
-        <GeneralCareForm formData={forms.generalCare} setFormData={setters.generalCare} {...stepNavigation}/>,
+        <EmergencyForm formData={forms.emergency} setFormData={saveSection("emergency")} {...stepNavigation}/>,
+        <EducationForm formData={forms.education} setFormData={saveSection("education")} {...stepNavigation}/>,
+        <GeneralCareForm formData={forms.generalCare} setFormData={saveSection("generalCare")} {...stepNavigation}/>,
         <DocumentsForm
             formData={forms.documents}
-            setFormData={setters.documents}
+            setFormData={saveSection("documents")}
             {...stepNavigation}
             isEditMode={isEditMode}
             oldFormData={dependent?.documents ?? null}
         />,
-        <ReminderForm formData={forms.reminders} setFormData={setters.reminders} {...stepNavigation}/>,
+        <ReminderForm formData={forms.reminders} setFormData={saveSection("reminders")} {...stepNavigation}/>,
         <ReviewStep forms={forms} previous={dependent} controller={saveController} prevStep={prevStep}/>,
     ];
 

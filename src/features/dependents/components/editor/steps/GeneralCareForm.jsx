@@ -1,4 +1,4 @@
-import React, {useEffect} from "react";
+import React from "react";
 import {Button, Group, Text, TextInput} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import {TimeInput} from "@mantine/dates";
@@ -6,20 +6,8 @@ import styles from "./DependentForm.module.css";
 
 const GeneralCareForm = ({formData, nextStep, prevStep, setFormData}) => {
     const form = useForm({
-        initialValues: {
-            routineNotes: "",
-            extracurriculars: "",
-            bedTime: "",
-            medicationSchedule: "",
-            allergies: "",
-            currentMedications: "",
-        },
-        validate: {},
+        initialValues: formData,
     });
-
-    useEffect(() => {
-        form.setValues(formData);
-    }, [formData]);
 
     // Keep unsaved edits from this step when going back.
     const handleBack = () => {
@@ -33,7 +21,7 @@ const GeneralCareForm = ({formData, nextStep, prevStep, setFormData}) => {
                 Enter General Care Information:
             </Text>
             <form
-                onSubmit={form.onSubmit((values, event) => {
+                onSubmit={form.onSubmit((values) => {
                     setFormData(values);
                     nextStep();
                 })}
