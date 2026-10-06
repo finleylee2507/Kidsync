@@ -3,7 +3,7 @@ import {afterEach, beforeEach, describe, expect, test, vi} from "vitest";
 import {act, render, screen, waitFor} from "@testing-library/react";
 import {toast} from "react-toastify";
 import App from "../../App";
-import {useAuthState} from "../../hooks/useAuthState";
+import {__setAuthUser} from "../../tests/firebaseMock";
 import {useDbData} from "../../hooks/useDbData";
 import {caretaker, dependent, owner} from "../../tests/fixtures";
 
@@ -12,7 +12,6 @@ vi.mock("../../services/firebase/accounts", async () => (await import("../../tes
 vi.mock("../../services/firebase/dependents", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/sharing", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/storage", async () => (await import("../../tests/firebaseMock")).firebaseMock);
-vi.mock("../../hooks/useAuthState", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../hooks/useDbData", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
 // A record with its identity and name, but no optional sections, files or reminders.
@@ -26,7 +25,7 @@ beforeEach(() => {
         "/dependents": {[dependent.id]: dependent},
         "/emailToID": {},
     };
-    useAuthState.mockReturnValue({uid: owner.id, email: owner.email});
+    __setAuthUser({uid: owner.id, email: owner.email});
     useDbData.mockImplementation((path) => [tables[path], null]);
 });
 
@@ -65,7 +64,7 @@ describe("durable record routes with incomplete records", () => {
     });
 
     test("a caretaker list skips an unnamed client record and its route returns safely", async () => {
-        useAuthState.mockReturnValue({uid: caretaker.id, email: caretaker.email});
+        __setAuthUser({uid: caretaker.id, email: caretaker.email});
         tables["/dependents"][dependent.id] = {id: dependent.id, creator: owner.id, basic: {}};
         window.history.replaceState({}, "", "/clients/child-id");
         render(<App/>);

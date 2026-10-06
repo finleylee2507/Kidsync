@@ -1,21 +1,22 @@
-import React, {StrictMode} from "react";
+import React, {StrictMode, useEffect, useState} from "react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import SignInPage from "../SignInPage";
 import {SessionContext} from "../../context/SessionProvider";
-import {useAuthState, __resetAuthUser, __setAuthUser} from "../../hooks/useAuthState";
+import {__resetAuthUser, __setAuthUser} from "../../tests/firebaseMock";
 import {addNewUser, updateUser} from "../../services/firebase/accounts";
-import {deAuthenticateUser, signInWithEmail, signInWithGoogle} from "../../services/firebase/auth";
+import {signInWithEmail, signInWithGoogle, subscribeToAuth} from "../../services/firebase/auth";
 import {fromEmailToDbString} from "../../features/account/model/emailLookup";
 
 // Only the Firebase boundary is faked. The page, Router, and email hash are real.
 vi.mock("../../services/firebase/auth", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
-vi.mock("../../hooks/useAuthState", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
+// Supplies the fake auth listener's user, as SessionProvider does in the app.
 const Landing = ({allUsers, dataError}) => {
-    const user = useAuthState();
+    const [user, setUser] = useState();
+    useEffect(() => subscribeToAuth(setUser), []);
     return (
         <SessionContext.Provider value={{user, allUsers, usersError: dataError}}>
             <SignInPage/>
@@ -125,7 +126,6 @@ describe("Landing", () => {
         __resetAuthUser();
         addNewUser.mockReset();
         updateUser.mockReset();
-        deAuthenticateUser.mockReset();
         signInWithEmail.mockReset();
         signInWithGoogle.mockReset();
     });
@@ -247,23 +247,21 @@ describe("Landing", () => {
             expect(screen.queryByText("Create profile page")).toBeNull();
         });
 
-        it("shows an error and keeps the auth account when addNewUser resolves false", async () => {
+        it("shows an error when addNewUser resolves false", async () => {
             addNewUser.mockResolvedValue(false);
             setAuthUser(PASSWORD_USER);
             renderLanding({allUsers: {}});
 
             expect(await screen.findByText(/couldn't finish setting up your account/i)).toBeTruthy();
-            expect(deAuthenticateUser).not.toHaveBeenCalled();
             expect(screen.queryByText("Create profile page")).toBeNull();
         });
 
-        it("shows an error and keeps the auth account when addNewUser rejects", async () => {
+        it("shows an error when addNewUser rejects", async () => {
             addNewUser.mockRejectedValue(new Error("network down"));
             setAuthUser(PASSWORD_USER);
             renderLanding({allUsers: {}});
 
             expect(await screen.findByText(/couldn't finish setting up your account/i)).toBeTruthy();
-            expect(deAuthenticateUser).not.toHaveBeenCalled();
             expect(screen.queryByText("Create profile page")).toBeNull();
         });
 
@@ -372,7 +370,6 @@ describe("Landing", () => {
 
             expect(await screen.findByText(/new sign-in provider/i)).toBeTruthy();
             expect(screen.queryByText("Home page")).toBeNull();
-            expect(deAuthenticateUser).not.toHaveBeenCalled();
 
             fireEvent.click(screen.getByRole("button", {name: "Continue to Kidsync"}));
 

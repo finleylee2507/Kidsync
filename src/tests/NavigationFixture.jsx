@@ -1,9 +1,4 @@
-import React, {useState} from "react";
-import {Navigate} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 
-// Mirror the route owner's declarative navigation, including initially-ready sessions.
-export const NavigationFixture = ({renderPage}) => {
-    const [destination, setDestination] = useState(null);
-
-    return destination ? <Navigate to={destination}/> : renderPage(setDestination);
-};
+// Give component event handlers the same navigation function their page uses.
+export const NavigationFixture = ({renderPage}) => renderPage(useNavigate());

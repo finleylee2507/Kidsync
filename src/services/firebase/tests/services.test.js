@@ -41,7 +41,7 @@ beforeEach(() => {
     storage.getDownloadURL.mockReset().mockResolvedValue("http://localhost/demo.txt");
 });
 
-describe("Firebase compatibility contracts", () => {
+describe("Firebase service contracts", () => {
     test("writes a profile and its email index at the existing paths", async () => {
         const record = {id: "owner", displayName: "Demo"};
         expect(await service.addNewUser(record, "email-hash", "owner")).toBe(true);

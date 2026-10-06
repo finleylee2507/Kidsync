@@ -5,7 +5,7 @@ import {Link, MemoryRouter, Route, Routes} from "react-router-dom";
 import {ToastContainer, toast} from "react-toastify";
 import GrantAccessDialog from "../GrantAccessDialog";
 import {NavigationFixture} from "../../../../tests/NavigationFixture";
-const NewAccessModal = (props) => <NavigationFixture renderPage={(navigate) => <GrantAccessDialog {...props}
+const GrantAccessRoute = (props) => <NavigationFixture renderPage={(navigate) => <GrantAccessDialog {...props}
     handleModalState={(open) => {
         props.handleModalState(open);
         if (!open) {
@@ -20,7 +20,6 @@ vi.mock("../../../../services/firebase/accounts", async () => (await import("../
 vi.mock("../../../../services/firebase/dependents", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/sharing", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/storage", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
-vi.mock("../../../../hooks/useAuthState", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 
 const originalFetch = globalThis.fetch;
@@ -38,7 +37,7 @@ const renderShare = async ({
             <Link to="/elsewhere">Leave sharing</Link>
             <Routes>
                 <Route path="/share" element={
-                    <NewAccessModal user={{uid: owner.id}}
+                    <GrantAccessRoute user={{uid: owner.id}}
                         allUsers={{[owner.id]: owner, [caretaker.id]: caretakerRecord}}
                         allDependents={{[dependent.id]: dependentRecord}}
                         emailToIDMapping={{
@@ -118,7 +117,7 @@ describe("profile sharing", () => {
         expect(screen.getByRole("heading", {name: "Chosen page"})).toBeDefined();
     });
 
-    test("shares by email without requiring a hidden name, phone, or SMS", async () => {
+    test("grants access using email and relationship", async () => {
         await renderShare();
         fillShare();
         fireEvent.click(screen.getByRole("button", {name: "Grant Access"}));

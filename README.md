@@ -20,7 +20,7 @@ npm test
 npm run test:integration
 ```
 
-`npm test` uses mocked cloud boundaries and does not require running emulators. Integration tests use fictional accounts/files, clean up their own fixtures, and restore local rules. The baseline fixtures deliberately reproduce current rule weaknesses and blocked database writes; they are **not production authorization rules**. The positive compatibility test temporarily uses writable local-only rules.
+`npm test` uses mocked cloud boundaries and does not require running emulators. Integration tests use fictional accounts/files, clean up their own fixtures, and restore local rules. The baseline fixtures deliberately reproduce current rule weaknesses and blocked database writes; they are **not production authorization rules**. The positive service integration test temporarily uses writable local-only rules.
 
 Do not deploy these fixtures, use real personal data, or run against the old shared project. Deployment configuration is unchanged. Live mode requires explicit opt-in and validated portfolio configuration; it is not exercised by these tests. The current React refactor separates session/routing, route pages and feature UI. Further design work is planned; server authorization and scoped data access remain separate work.
 
@@ -37,9 +37,9 @@ Do not deploy these fixtures, use real personal data, or run against the old sha
 - `src/config`: validated Firebase environment/emulator configuration.
 - `src/assets` and `src/styles`: original images and global styles; component CSS stays with its owner.
 
-`src/main.jsx` starts the app. `App.jsx` composes the session, router and one notification host. There are no old component forwarding files or Firebase utility facade. Tests live in a `tests/` folder beside their owners, with shared test-only fixtures in `src/tests`.
+`src/main.jsx` starts the app. `App.jsx` composes the session, router and one notification host. Tests live in a `tests/` folder beside their owners, with shared test-only fixtures in `src/tests`.
 
-Profiles can be opened directly at `/dependents/:dependentId`, edited at `/dependents/:dependentId/edit`, and viewed by caretakers at `/clients/:dependentId`. These pages resolve current records and grants; old snapshot links redirect to ID routes. UI permission checks are not server authorization.
+Profiles can be opened directly at `/dependents/:dependentId`, edited at `/dependents/:dependentId/edit`, and viewed by caretakers at `/clients/:dependentId`. These pages resolve current records and grants. UI permission checks are not server authorization.
 
 For portfolio changes, finish the feature, verify the flow in Playwright, then add focused tests. Browser probes use fictional data with external requests blocked. Mocked browser checks do not prove real-provider behavior or database persistence.
 

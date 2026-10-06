@@ -1,9 +1,8 @@
 import React from "react";
-import {Navigate, Route, Routes, useLocation} from "react-router-dom";
+import {Route, Routes} from "react-router-dom";
 import AppLayout from "../components/layout/AppLayout";
 import ProtectedRoute from "./ProtectedRoute";
-import {paths, profileUnavailableState} from "./paths";
-import {isDependentRecord} from "../features/dependents/model/record";
+import {paths} from "./paths";
 import SignInPage from "../pages/SignInPage";
 import SignUpPage from "../pages/SignUpPage";
 import ResetPasswordPage from "../pages/ResetPasswordPage";
@@ -17,27 +16,6 @@ import EditDependentPage from "../pages/EditDependentPage";
 import DependentDetailsPage from "../pages/DependentDetailsPage";
 import ClientDetailsPage from "../pages/ClientDetailsPage";
 import NotFoundPage from "../pages/NotFoundPage";
-
-// Old URLs are routing behavior, not an old component/import layer.
-const LegacyProfileRedirect = ({kind}) => {
-    const {state} = useLocation();
-    const clientView = kind === "client";
-    const record = clientView ? state?.client : state;
-    const validPermissions = !clientView || Array.isArray(state?.permissions ?? []);
-    if (!isDependentRecord(record) || !validPermissions) {
-        return <Navigate to={clientView ? paths.clients : paths.dependents}
-            replace state={profileUnavailableState}/>;
-    }
-
-    let destination = clientView ? paths.client(record.id) : paths.dependent(record.id);
-    if (kind === "edit") {
-        destination = paths.editDependent(record.id);
-    } else if (clientView && state.showEmergency) {
-        destination += "?view=emergency";
-    }
-
-    return <Navigate to={destination} replace/>;
-};
 
 const AppRoutes = () => (
     <Routes>
@@ -57,9 +35,6 @@ const AppRoutes = () => (
                 <Route path="/dependents/:dependentId" element={<DependentDetailsPage/>}/>
                 <Route path="/dependents/:dependentId/edit" element={<EditDependentPage/>}/>
                 <Route path="/clients/:dependentId" element={<ClientDetailsPage/>}/>
-                <Route path="/view-dependent" element={<LegacyProfileRedirect kind="owner"/>}/>
-                <Route path="/view-information" element={<LegacyProfileRedirect kind="client"/>}/>
-                <Route path="/edit-dependents-profile" element={<LegacyProfileRedirect kind="edit"/>}/>
             </Route>
         </Route>
         <Route path="*" element={<NotFoundPage/>}/>

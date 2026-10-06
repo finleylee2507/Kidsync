@@ -1,18 +1,13 @@
-import React from "react";
 import {vi} from "vitest";
 
 // One test-only external boundary, shared by mocks of the direct owning modules.
-// Production has no aggregate Firebase facade.
+// The fake auth listener reports the current user immediately, like Firebase.
 let authUser;
 const listeners = new Set();
-const subscribe = (listener) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-};
 
 export const __setAuthUser = (nextUser) => {
     authUser = nextUser;
-    listeners.forEach((listener) => listener());
+    listeners.forEach((listener) => listener(authUser));
 };
 export const __resetAuthUser = () => {
     authUser = undefined;
@@ -21,7 +16,11 @@ export const __resetAuthUser = () => {
 export const firebaseMock = {
     __setAuthUser,
     __resetAuthUser,
-    useAuthState: vi.fn(() => React.useSyncExternalStore(subscribe, () => authUser)),
+    subscribeToAuth: vi.fn((listener) => {
+        listeners.add(listener);
+        listener(authUser);
+        return () => listeners.delete(listener);
+    }),
     useDbData: vi.fn(),
     signOut: vi.fn(),
     signInWithEmail: vi.fn(),
@@ -36,8 +35,6 @@ export const firebaseMock = {
     getNewDependentKey: vi.fn(),
     addNewClient: vi.fn(),
     uploadFile: vi.fn(),
-    // Legacy negative-deletion assertions remain test-only; no production deletion export exists.
-    deAuthenticateUser: vi.fn(),
     isAuthenticatedThroughThirdParty: vi.fn((user) =>
         (user.providerData || []).some((provider) => provider.providerId !== "password")),
 };

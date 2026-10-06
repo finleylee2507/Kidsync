@@ -127,5 +127,3 @@ export const normalizeDependentRecord = (record) => {
 
     return Object.keys(changes).length === 0 ? record : {...record, ...changes};
 };
-
-export const isDependentRecord = (record) => normalizeDependentRecord(record) !== null;

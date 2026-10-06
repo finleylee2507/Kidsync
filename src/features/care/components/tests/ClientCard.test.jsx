@@ -3,7 +3,7 @@ import {afterEach, describe, expect, test, vi} from "vitest";
 import {fireEvent, render, screen} from "@testing-library/react";
 import {MemoryRouter, Route, Routes, useParams, useSearchParams} from "react-router-dom";
 import ClientCard from "../ClientCard";
-import {useAuthState} from "../../../../hooks/useAuthState";
+import {__setAuthUser} from "../../../../tests/firebaseMock";
 import {caretaker, dependent} from "../../../../tests/fixtures";
 
 vi.mock("../../../../services/firebase/auth", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
@@ -11,7 +11,6 @@ vi.mock("../../../../services/firebase/accounts", async () => (await import("../
 vi.mock("../../../../services/firebase/dependents", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/sharing", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/storage", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
-vi.mock("../../../../hooks/useAuthState", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 
 const originalFetch = globalThis.fetch;
@@ -26,7 +25,7 @@ describe("caretaker emergency information", () => {
         const report = vi.spyOn(console, "error").mockImplementation((...args) => {
             errors.push(args.map(String).join(" "));
         });
-        useAuthState.mockReturnValue({uid: caretaker.id});
+        __setAuthUser({uid: caretaker.id});
         try {
             render(
                 <MemoryRouter>
@@ -40,11 +39,11 @@ describe("caretaker emergency information", () => {
         }
     });
 
-    test("opens emergency details without sending a text", async () => {
-        // The legacy SMS code performs fetch; this boundary must not be called.
+    test("opens emergency details without a network request", async () => {
+        // Opening information only changes the route.
         const network = vi.fn().mockResolvedValue({ok: true, json: async () => ({})});
         vi.stubGlobal("fetch", network);
-        useAuthState.mockReturnValue({uid: caretaker.id});
+        __setAuthUser({uid: caretaker.id});
 
         render(
             <MemoryRouter initialEntries={["/clients"]}>
@@ -75,7 +74,7 @@ const InformationPage = () => {
 };
 
 const renderClientRoutes = () => {
-    useAuthState.mockReturnValue({uid: caretaker.id});
+    __setAuthUser({uid: caretaker.id});
 
     render(
         <MemoryRouter initialEntries={["/clients"]}>

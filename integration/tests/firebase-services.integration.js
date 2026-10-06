@@ -110,7 +110,7 @@ test("preserves denied-write booleans without deleting existing records", async 
 });
 
 test("preserves positive profile/dependent/grant flows under local-only writable rules", async () => {
-    // Compatibility probe only, not production authorization policy.
+    // Local service check only, not production authorization policy.
     expect(firebase.options.projectId).toBe("demo-kidsync");
     const response = await fetch(`${localDatabase}/.settings/rules.json?ns=${project}`, {
         method: "PUT", headers: {Authorization: "Bearer owner", "Content-Type": "application/json"},

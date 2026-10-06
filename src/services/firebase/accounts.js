@@ -1,7 +1,7 @@
 import {ref, set, update} from "firebase/database";
 import {database} from "./client";
 
-// Preserve the legacy two-write contract; atomic profile/index creation is separate work.
+// Create the user record and its email lookup entry.
 export const addNewUser = async (newUser, emailHash, uid) => {
     let profileWritten = false;
     let indexWritten = false;

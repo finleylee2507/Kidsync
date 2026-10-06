@@ -3,13 +3,7 @@ import {afterEach, beforeEach, describe, expect, test, vi} from "vitest";
 import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import {toast, ToastContainer} from "react-toastify";
-import {EditorFixture as CreateDependentProfileForm, EditorFixture as EditDependentProfileForm,
-    ReviewFixture} from "../../../../../tests/DependentFixtures";
-const ReviewPage = (props) => <ReviewFixture forms={{basic: props.basicFormData, emergency: props.emergencyFormData,
-    education: props.educationFormData, generalCare: props.generalCareFormData, documents: props.documentsFormData,
-    reminders: props.reminderFormData}} previous={props.isEditMode ? {...dependent, id: props.dependentId,
-    basic: props.oldBasicFormData, documents: props.oldDocumentsFormData} : null}
-    user={props.user} allUsers={props.allUsers} prevStep={props.prevStep}/>;
+import {EditorFixture, ReviewFixture} from "../../../../../tests/DependentFixtures";
 import {addNewDependent, getNewDependentKey, updateDependent} from "../../../../../services/firebase/dependents";
 import {uploadFile} from "../../../../../services/firebase/storage";
 import {dependent, owner} from "../../../../../tests/fixtures";
@@ -19,7 +13,6 @@ vi.mock("../../../../../services/firebase/accounts", async () => (await import("
 vi.mock("../../../../../services/firebase/dependents", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../services/firebase/sharing", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../services/firebase/storage", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
-vi.mock("../../../../../hooks/useAuthState", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../hooks/useDbData", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 
 const DEPENDENTS_PAGE = "Dependents page";
@@ -45,9 +38,9 @@ const waitForToastContainer = async () => {
     });
 };
 
-const renderRoute = async (element, state = null) => {
+const renderRoute = async (element) => {
     const view = render(
-        <MemoryRouter initialEntries={[{pathname: "/wizard", state}]}>
+        <MemoryRouter initialEntries={["/wizard"]}>
             <ToastContainer/>
             <Routes>
                 <Route path="/wizard" element={element}/>
@@ -72,10 +65,8 @@ const clickSubmit = async () => {
     });
 };
 
-// Router state is also supplied so the same test exercises the legacy snapshot path.
 const renderEdit = () => renderRoute(
-    <EditDependentProfileForm user={user} allUsers={allUsers} dependent={dependent}/>,
-    dependent
+    <EditorFixture user={user} allUsers={allUsers} dependent={dependent}/>
 );
 
 // Six valid "Next" clicks move a prefilled edit wizard from Basic to Review.
@@ -89,34 +80,34 @@ const goToReview = async () => {
 
 // Review-step form state shaped like the wizard keeps it (strings, Date, File or null).
 const reviewForms = (overrides = {}) => ({
-    basicFormData: {
+    basic: {
         ...dependent.basic,
         birthday: new Date(dependent.basic.birthday),
         phoneNumber: "",
         profilePic: null,
     },
-    emergencyFormData: {...dependent.emergency},
-    educationFormData: {
+    emergency: {...dependent.emergency},
+    education: {
         ...dependent.education,
         startTime: "",
         endTime: "",
         busNumber: "",
         busTime: "",
     },
-    generalCareFormData: {
+    generalCare: {
         ...dependent.generalCare,
         bedTime: "",
         medicationSchedule: "",
         allergies: "Peanuts",
         currentMedications: "Inhaler",
     },
-    documentsFormData: {
+    documents: {
         immunizationFile: null,
         insuranceCard: null,
         esaDocuments: null,
         fsaDocuments: null,
     },
-    reminderFormData: {reminders: []},
+    reminders: {reminders: []},
     ...overrides,
 });
 
@@ -146,7 +137,7 @@ describe("dependent wizard: create/edit/review flows", () => {
     test("create retry after Back to reminders preserves the original record key", async () => {
         getNewDependentKey.mockReturnValueOnce("key-1").mockReturnValueOnce("key-2");
         addNewDependent.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-        await renderRoute(<CreateDependentProfileForm user={user} allUsers={allUsers}/>);
+        await renderRoute(<EditorFixture user={user} allUsers={allUsers}/>);
         fireEvent.change(screen.getByLabelText(/First Name/), {target: {value: "Robin"}});
         fireEvent.change(screen.getByLabelText(/Last Name/), {target: {value: "Demo"}});
         const birthday = screen.getByLabelText(/Birthday/);
@@ -176,8 +167,8 @@ describe("dependent wizard: create/edit/review flows", () => {
         expect(getNewDependentKey).toHaveBeenCalledTimes(1);
     });
 
-    test("create wrapper starts empty at step 0 and Return asks before leaving", async () => {
-        await renderRoute(<CreateDependentProfileForm user={user} allUsers={allUsers}/>);
+    test("create editor starts empty at step 0 and Return asks before leaving", async () => {
+        await renderRoute(<EditorFixture user={user} allUsers={allUsers}/>);
 
         expect(screen.getByRole("textbox", {name: /First Name/}).value).toBe("");
         expect(screen.getByText("0/6")).toBeTruthy();
@@ -189,20 +180,10 @@ describe("dependent wizard: create/edit/review flows", () => {
     });
 
     test("editor prefills the resolved record supplied by its page", async () => {
-        await renderRoute(<EditDependentProfileForm user={user} allUsers={allUsers} dependent={dependent}/>);
+        await renderEdit();
 
         expect(screen.getByRole("textbox", {name: /First Name/}).value).toBe("Sam");
         expect(screen.getByRole("textbox", {name: "Phone Number"}).value).toBe("");
-    });
-
-    test("edit wrapper prefers an explicit dependent prop (ID route) over router state", async () => {
-        const fromRoute = {...dependent, basic: {...dependent.basic, firstName: "Stale"}};
-        await renderRoute(
-            <EditDependentProfileForm user={user} allUsers={allUsers} dependent={dependent}/>,
-            fromRoute
-        );
-
-        expect(screen.getByRole("textbox", {name: /First Name/}).value).toBe("Sam");
     });
 
     test("Back keeps unsaved edits from the current step", async () => {
@@ -230,7 +211,7 @@ describe("dependent wizard: create/edit/review flows", () => {
                 <ToastContainer/>
                 <Routes>
                     <Route path="/wizard"
-                        element={<EditDependentProfileForm user={user} allUsers={allUsers} dependent={liveCopy}/>}/>
+                        element={<EditorFixture user={user} allUsers={allUsers} dependent={liveCopy}/>}/>
                 </Routes>
             </MemoryRouter>
         );
@@ -311,8 +292,8 @@ describe("dependent wizard: create/edit/review flows", () => {
         getNewDependentKey.mockReturnValue("new-id");
         addNewDependent.mockResolvedValue(true);
         const keyedUsers = {[owner.id]: {...owner, dependents: {a: "old-id"}}};
-        await renderRoute(<ReviewPage {...reviewForms()} prevStep={vi.fn()} user={user}
-            allUsers={keyedUsers} oldDocumentsFormData={null} dependentId={null} isEditMode={false}/>);
+        await renderRoute(<ReviewFixture forms={reviewForms()} prevStep={vi.fn()} user={user}
+            allUsers={keyedUsers}/>);
         await clickSubmit();
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
@@ -326,8 +307,8 @@ describe("dependent wizard: create/edit/review flows", () => {
     test("create save works when the owner has no dependents list yet", async () => {
         getNewDependentKey.mockReturnValue("new-id");
         addNewDependent.mockResolvedValue(true);
-        await renderRoute(<ReviewPage {...reviewForms()} prevStep={vi.fn()} user={user}
-            allUsers={{}} oldDocumentsFormData={null} dependentId={null} isEditMode={false}/>);
+        await renderRoute(<ReviewFixture forms={reviewForms()} prevStep={vi.fn()} user={user}
+            allUsers={{}}/>);
         await clickSubmit();
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
@@ -337,8 +318,8 @@ describe("dependent wizard: create/edit/review flows", () => {
     test("create retry after a false write reuses the same new record key", async () => {
         getNewDependentKey.mockReturnValueOnce("key-1").mockReturnValueOnce("key-2");
         addNewDependent.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-        await renderRoute(<ReviewPage {...reviewForms()} prevStep={vi.fn()} user={user}
-            allUsers={allUsers} oldDocumentsFormData={null} dependentId={null} isEditMode={false}/>);
+        await renderRoute(<ReviewFixture forms={reviewForms()} prevStep={vi.fn()} user={user}
+            allUsers={allUsers}/>);
         await clickSubmit();
         expect(await screen.findByText(ERROR_TOAST)).toBeTruthy();
         await clickSubmit();
@@ -352,10 +333,9 @@ describe("dependent wizard: create/edit/review flows", () => {
         addNewDependent.mockResolvedValue(true);
         uploadFile.mockRejectedValue(new Error("storage down"));
         const file = new File(["x"], "shots.pdf", {type: "application/pdf"});
-        await renderRoute(<ReviewPage {...reviewForms({documentsFormData: {
+        await renderRoute(<ReviewFixture forms={reviewForms({documents: {
             immunizationFile: file, insuranceCard: null, esaDocuments: null, fsaDocuments: null,
-        }})} prevStep={vi.fn()} user={user} allUsers={allUsers}
-            oldDocumentsFormData={null} dependentId={null} isEditMode={false}/>);
+        }})} prevStep={vi.fn()} user={user} allUsers={allUsers}/>);
         await clickSubmit();
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
@@ -366,12 +346,12 @@ describe("dependent wizard: create/edit/review flows", () => {
         updateDependent.mockResolvedValue(true);
         uploadFile.mockResolvedValue([false, ""]);
         const stored = {fileName: "card.png", fileLink: "https://files.example.test/card.png"};
-        const oldDocuments = {...dependent.documents, insuranceCard: stored};
+        const storedDocuments = {...dependent.documents, insuranceCard: stored};
         const file = new File(["x"], "new-card.png", {type: "image/png"});
-        await renderRoute(<ReviewPage {...reviewForms({documentsFormData: {
+        await renderRoute(<ReviewFixture forms={reviewForms({documents: {
             immunizationFile: null, insuranceCard: file, esaDocuments: null, fsaDocuments: null,
-        }})} prevStep={vi.fn()} user={user} allUsers={allUsers} oldDocumentsFormData={oldDocuments}
-            oldBasicFormData={dependent.basic} dependentId="child-id" isEditMode={true}/>);
+        }})} prevStep={vi.fn()} user={user} allUsers={allUsers}
+            previous={{...dependent, documents: storedDocuments}}/>);
         await clickSubmit();
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
@@ -380,10 +360,9 @@ describe("dependent wizard: create/edit/review flows", () => {
 
     test("review shows the general-care medications and revokes preview URLs on unmount", async () => {
         const file = new File(["x"], "shots.pdf", {type: "application/pdf"});
-        const view = await renderRoute(<ReviewPage {...reviewForms({documentsFormData: {
+        const view = await renderRoute(<ReviewFixture forms={reviewForms({documents: {
             immunizationFile: file, insuranceCard: null, esaDocuments: null, fsaDocuments: null,
-        }})} prevStep={vi.fn()} user={user} allUsers={allUsers}
-            oldDocumentsFormData={null} dependentId={null} isEditMode={false}/>);
+        }})} prevStep={vi.fn()} user={user} allUsers={allUsers}/>);
 
         expect(screen.getByText("Inhaler")).toBeTruthy();
         await waitFor(() => {

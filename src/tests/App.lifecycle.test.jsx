@@ -6,7 +6,7 @@ import App from "../App";
 import {addNewClient} from "../services/firebase/sharing";
 import {updateDependent} from "../services/firebase/dependents";
 import {updateUser} from "../services/firebase/accounts";
-import {useAuthState} from "../hooks/useAuthState";
+import {__setAuthUser} from "./firebaseMock";
 import {useDbData} from "../hooks/useDbData";
 import {dependent, owner} from "./fixtures";
 
@@ -15,7 +15,6 @@ vi.mock("../services/firebase/accounts", async () => (await import("./firebaseMo
 vi.mock("../services/firebase/dependents", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/sharing", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/storage", async () => (await import("./firebaseMock")).firebaseMock);
-vi.mock("../hooks/useAuthState", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../hooks/useDbData", async () => (await import("./firebaseMock")).firebaseMock);
 
 const deferred = () => {
@@ -38,7 +37,7 @@ beforeEach(() => {
         "/dependents": {[dependent.id]: dependent},
         "/emailToID": {},
     };
-    useAuthState.mockReturnValue({uid: owner.id, email: owner.email});
+    __setAuthUser({uid: owner.id, email: owner.email});
     useDbData.mockImplementation((path) => [records[path], null]);
 });
 

@@ -1,5 +1,4 @@
 import {describe, expect, test} from "vitest";
-import {isDependentRecord} from "../../features/dependents/model/record";
 import {resolveClientAccess} from "../../features/sharing/model/access";
 import {resolveOwnedDependent} from "../../features/dependents/model/selectors";
 import {caretaker, dependent, owner} from "../../tests/fixtures";
@@ -49,10 +48,4 @@ describe("durable record resolution", () => {
             .permissions).toEqual([]);
     });
 
-    test("snapshot check accepts repairable records and rejects malformed ones", () => {
-        expect(isDependentRecord(dependent)).toBe(true);
-        expect(isDependentRecord(bare)).toBe(true);
-        expect(isDependentRecord({id: dependent.id, basic: {}})).toBe(false);
-        expect(isDependentRecord({...dependent, reminders: [null]})).toBe(false);
-    });
 });

@@ -4,16 +4,14 @@ import {fireEvent, render, screen} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import ClientProfile from "../ClientProfile";
 import {NavigationFixture} from "../../../../tests/NavigationFixture";
-const ViewInformation = (props) => <NavigationFixture renderPage={(navigate) =>
+const ClientProfileRoute = (props) => <NavigationFixture renderPage={(navigate) =>
     <ClientProfile {...props} onBack={() => navigate("/clients")}/>}/>;
 import {dependent} from "../../../../tests/fixtures";
 
 const renderInformation = (permissions, showEmergency) => {
     render(
-        <MemoryRouter initialEntries={[{pathname: "/view-information", state: {
-            client: dependent, permissions, showEmergency,
-        }}]}>
-            <ViewInformation client={dependent} permissions={permissions} showEmergency={showEmergency}/>
+        <MemoryRouter initialEntries={["/clients/child-id"]}>
+            <ClientProfileRoute client={dependent} permissions={permissions} showEmergency={showEmergency}/>
         </MemoryRouter>
     );
 };
@@ -56,11 +54,11 @@ describe("emergency-information navigation", () => {
     });
 });
 
-const renderWithProps = (props, state = null) => {
+const renderWithProps = (props) => {
     const ui = (nextProps) => (
-        <MemoryRouter initialEntries={[{pathname: "/view-information", state}]}>
+        <MemoryRouter initialEntries={["/clients/child-id"]}>
             <Routes>
-                <Route path="/view-information" element={<ViewInformation {...nextProps}/>}/>
+                <Route path="/clients/child-id" element={<ClientProfileRoute {...nextProps}/>}/>
                 <Route path="/clients" element={<p>Clients page</p>}/>
             </Routes>
         </MemoryRouter>
@@ -73,12 +71,9 @@ const renderWithProps = (props, state = null) => {
 const restrictedText = "You do not have access to this information.";
 
 describe("caretaker information with explicit props", () => {
-    test("uses explicit client and permissions instead of router state", () => {
-        const explicitClient = {...dependent, basic: {...dependent.basic, firstName: "Robin"}};
-        renderWithProps(
-            {client: explicitClient, permissions: ["basic"], showEmergency: false},
-            {client: dependent, permissions: [], showEmergency: false},
-        );
+    test("shows the supplied client's granted information", () => {
+        const client = {...dependent, basic: {...dependent.basic, firstName: "Robin"}};
+        renderWithProps({client, permissions: ["basic"], showEmergency: false});
 
         expect(screen.queryByRole("status")).toBeNull();
         fireEvent.click(screen.getByRole("button", {name: "Basic Information"}));
@@ -86,7 +81,7 @@ describe("caretaker information with explicit props", () => {
     });
 
     test("treats an explicit client without permissions as no access", () => {
-        renderWithProps({client: dependent}, {client: dependent, permissions: ["basic"], showEmergency: false});
+        renderWithProps({client: dependent});
 
         expect(screen.getByRole("status").textContent).toMatch(/no profile information/i);
         expect(screen.queryByRole("button", {name: "Basic Information"})).toBeNull();

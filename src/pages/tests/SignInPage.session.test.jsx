@@ -5,11 +5,12 @@ import {MemoryRouter, Route, Routes} from "react-router-dom";
 import SignInPage from "../SignInPage";
 import {SessionContext} from "../../context/SessionProvider";
 import {addNewUser, updateUser} from "../../services/firebase/accounts";
-import {useAuthState} from "../../hooks/useAuthState";
+import {subscribeToAuth} from "../../services/firebase/auth";
+import {__setAuthUser} from "../../tests/firebaseMock";
 
 // The supplied session must not open another auth subscription.
+vi.mock("../../services/firebase/auth", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
-vi.mock("../../hooks/useAuthState", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
 const Landing = ({sessionUser, allUsers, dataError}) => (
     <SessionContext.Provider value={{user: sessionUser, allUsers, usersError: dataError}}>
@@ -85,8 +86,8 @@ const renderLanding = (props) => {
 
 describe("Landing with a supplied session user", () => {
     beforeEach(() => {
-        useAuthState.mockReset();
-        useAuthState.mockReturnValue(HOOK_USER);
+        subscribeToAuth.mockClear();
+        __setAuthUser(HOOK_USER);
         addNewUser.mockReset();
         updateUser.mockReset();
     });
@@ -106,14 +107,14 @@ describe("Landing with a supplied session user", () => {
         });
 
         expect(await screen.findByText("Home page")).toBeTruthy();
-        expect(useAuthState).not.toHaveBeenCalled();
+        expect(subscribeToAuth).not.toHaveBeenCalled();
     });
 
     it("treats an explicit null session as signed out, even if the auth hook has a user", async () => {
         renderLanding({sessionUser: null, allUsers: {}});
         await flushAsync();
 
-        expect(useAuthState).not.toHaveBeenCalled();
+        expect(subscribeToAuth).not.toHaveBeenCalled();
         expect(addNewUser).not.toHaveBeenCalled();
         expect(screen.getByRole("heading", {name: "Sign In"})).toBeTruthy();
     });
@@ -129,7 +130,7 @@ describe("Landing with a supplied session user", () => {
 
         expect(await screen.findByText("Create profile page")).toBeTruthy();
         expect(addNewUser).toHaveBeenCalledTimes(1);
-        expect(useAuthState).not.toHaveBeenCalled();
+        expect(subscribeToAuth).not.toHaveBeenCalled();
     });
 
     it("ignores a provision that finishes after the supplied session signs out", async () => {

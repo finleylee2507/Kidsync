@@ -4,8 +4,8 @@ import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {toast} from "react-toastify";
 import App from "../App";
 import {addNewUser, updateUser} from "../services/firebase/accounts";
-import {deAuthenticateUser} from "../services/firebase/auth";
-import {useAuthState} from "../hooks/useAuthState";
+import {subscribeToAuth} from "../services/firebase/auth";
+import {__setAuthUser} from "./firebaseMock";
 import {useDbData} from "../hooks/useDbData";
 import {caretaker, dependent, owner} from "./fixtures";
 
@@ -15,7 +15,6 @@ vi.mock("../services/firebase/accounts", async () => (await import("./firebaseMo
 vi.mock("../services/firebase/dependents", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/sharing", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/storage", async () => (await import("./firebaseMock")).firebaseMock);
-vi.mock("../hooks/useAuthState", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../hooks/useDbData", async () => (await import("./firebaseMock")).firebaseMock);
 
 let tables;
@@ -28,7 +27,7 @@ beforeEach(() => {
         "/emailToID": {},
     };
     window.history.replaceState({}, "", "/home");
-    useAuthState.mockReturnValue({uid: owner.id, email: owner.email});
+    __setAuthUser({uid: owner.id, email: owner.email});
     useDbData.mockImplementation((path) => [tables[path], null]);
 });
 
@@ -69,7 +68,7 @@ describe("Kidsync application", () => {
         render(<App/>);
 
         expect(screen.getByRole("button", {name: "Drop Off"})).toBeDefined();
-        expect(useAuthState).toHaveBeenCalledTimes(1);
+        expect(subscribeToAuth).toHaveBeenCalledTimes(1);
     });
 
     test("keeps the notification host mounted when navigating from Home to clients", () => {
@@ -84,10 +83,10 @@ describe("Kidsync application", () => {
 
     test.each([
         "/home", "/dependents", "/clients", "/create-profile", "/profile-settings",
-        "/view-dependent", "/view-information", "/create-dependents-profile",
-        "/edit-dependents-profile",
+        "/dependents/child-id", "/clients/child-id", "/create-dependents-profile",
+        "/dependents/child-id/edit",
     ])("redirects a signed-out visitor away from %s", async (path) => {
-        useAuthState.mockReturnValue(null);
+        __setAuthUser(null);
         window.history.replaceState({}, "", path);
         render(<App/>);
 
@@ -95,11 +94,10 @@ describe("Kidsync application", () => {
         expect(window.location.pathname).toBe("/");
         expect(screen.queryByText("Sam Demo")).toBeNull();
         expect(addNewUser).not.toHaveBeenCalled();
-        expect(deAuthenticateUser).not.toHaveBeenCalled();
     });
 
     test("waits for authentication before mounting protected content", () => {
-        useAuthState.mockReturnValue(undefined);
+        __setAuthUser(undefined);
         render(<App/>);
 
         expect(screen.getByRole("status").textContent).toMatch(/sign.in/i);
@@ -155,14 +153,13 @@ describe("Kidsync application", () => {
         expect(screen.queryByRole("status")).toBeNull();
     });
 
-    test("returns a missing account record to sign-in without deleting the auth account", async () => {
+    test("returns a missing account record to sign-in and shows provisioning failure", async () => {
         tables["/users"] = {};
         addNewUser.mockResolvedValue(false);
         render(<App/>);
 
         expect(await screen.findByText(/couldn't finish setting up your account/i)).toBeDefined();
         expect(window.location.pathname).toBe("/");
-        expect(deAuthenticateUser).not.toHaveBeenCalled();
     });
 
     test("waits for the email lookup before mounting profile sharing", () => {
@@ -194,52 +191,14 @@ describe("Kidsync application", () => {
         expect(screen.queryByText("Sam Demo")).toBeNull();
     });
 
-    test.each([
-        ["/view-dependent", "/dependents"],
-        ["/edit-dependents-profile", "/dependents"],
-        ["/view-information", "/clients"],
-    ])("returns a direct %s link to %s when its state is missing", async (path, fallback) => {
-        window.history.replaceState({}, "", path);
-        render(<App/>);
-
-        await waitFor(() => expect(window.location.pathname).toBe(fallback));
-        expect(screen.queryByText(/Oops! Something went wrong/)).toBeNull();
-    });
-
-    test("opens a legacy caretaker link with missing current permissions as no access", () => {
-        useAuthState.mockReturnValue({uid: caretaker.id});
+    test("shows no client sections when current permissions are missing", () => {
+        __setAuthUser({uid: caretaker.id});
         tables["/users"][caretaker.id] = {...caretaker, clients: [{id: dependent.id}]};
-        window.history.replaceState({usr: {client: dependent, showEmergency: false}}, "", "/view-information");
+        window.history.replaceState({}, "", "/clients/child-id");
         render(<App/>);
 
         expect(screen.getByRole("status").textContent).toMatch(/no profile information/i);
-        expect(window.location.pathname).toBe("/clients/child-id");
         expect(screen.queryByRole("button", {name: "Basic Information"})).toBeNull();
-    });
-
-    test("explains a malformed caretaker snapshot after returning to the list", async () => {
-        window.history.replaceState({usr: {client: dependent, permissions: "basic"}}, "", "/view-information");
-        render(<App/>);
-
-        await waitFor(() => expect(window.location.pathname).toBe("/clients"));
-        expect(screen.getByRole("alert").textContent).toMatch(/profile could not be opened/i);
-    });
-
-    test("keeps a valid dependent navigation state working", () => {
-        window.history.replaceState({usr: dependent}, "", "/view-dependent");
-        render(<App/>);
-
-        expect(screen.getByRole("button", {name: "Emergency Information"})).toBeDefined();
-        expect(window.location.pathname).toBe("/dependents/child-id");
-    });
-
-    test("rejects malformed dependent state before the detail page can crash", async () => {
-        window.history.replaceState({usr: {id: "child-id", basic: {}}}, "", "/view-dependent");
-        render(<App/>);
-
-        await waitFor(() => expect(window.location.pathname).toBe("/dependents"));
-        expect(screen.getByRole("alert").textContent).toMatch(/profile could not be opened/i);
-        expect(screen.queryByText(/Oops! Something went wrong/)).toBeNull();
     });
 
     test("shows a useful page for an unknown URL", () => {
@@ -293,20 +252,20 @@ describe("Kidsync application", () => {
         expect(screen.getByLabelText(/first name/i).value).toBe("Sam");
     });
 
-    test("waits for a durable profile record rather than using a supplied snapshot", () => {
+    test("waits for the requested profile record to load", () => {
         tables["/dependents"] = undefined;
-        window.history.replaceState({usr: dependent}, "", "/dependents/child-id");
+        window.history.replaceState({}, "", "/dependents/child-id");
         render(<App/>);
 
         expect(screen.getByRole("status").textContent).toMatch(/care information/i);
         expect(screen.queryByRole("button", {name: "Emergency Information"})).toBeNull();
     });
 
-    test("shows a durable profile read error without exposing its snapshot", () => {
+    test("shows a profile read error without rendering its sections", () => {
         useDbData.mockImplementation((path) => [tables[path],
             path === "/dependents" ? new Error("Offline") : null,
         ]);
-        window.history.replaceState({usr: dependent}, "", "/dependents/child-id");
+        window.history.replaceState({}, "", "/dependents/child-id");
         render(<App/>);
 
         expect(screen.getByRole("alert").textContent).toMatch(/could not load/i);
@@ -324,7 +283,7 @@ describe("Kidsync application", () => {
             } else {
                 tables["/dependents"][dependent.id] = {...dependent, reminders: [null]};
             }
-            window.history.replaceState({usr: dependent}, "", "/dependents/child-id");
+            window.history.replaceState({}, "", "/dependents/child-id");
             render(<App/>);
 
             await waitFor(() => expect(window.location.pathname).toBe("/dependents"));
@@ -332,11 +291,10 @@ describe("Kidsync application", () => {
         }
     );
 
-    test("opens emergency-only client access from current grants, not router state", () => {
+    test("opens emergency-only client access from current grants", () => {
         tables["/users"][caretaker.id] = caretaker;
-        useAuthState.mockReturnValue({uid: caretaker.id});
-        window.history.replaceState({usr: {client: dependent, permissions: ["basic"]}}, "",
-            "/clients/child-id?view=emergency");
+        __setAuthUser({uid: caretaker.id});
+        window.history.replaceState({}, "", "/clients/child-id?view=emergency");
         render(<App/>);
 
         expect(screen.getByRole("button", {name: "Emergency Information"})).toBeDefined();
@@ -350,7 +308,7 @@ describe("Kidsync application", () => {
         tables["/users"][caretaker.id] = {...caretaker,
             clients: [{id: dependent.id, permissions: ["basic"]}],
         };
-        useAuthState.mockReturnValue({uid: caretaker.id});
+        __setAuthUser({uid: caretaker.id});
         window.history.replaceState({}, "", "/clients/child-id");
         const {rerender} = render(<App/>);
         expect(screen.getByRole("button", {name: "Basic Information"})).toBeDefined();
@@ -364,11 +322,10 @@ describe("Kidsync application", () => {
         expect(screen.getByRole("status").textContent).toMatch(/no profile information/i);
     });
 
-    test("rejects a revoked client link even when navigation supplies full permissions", async () => {
+    test("rejects a revoked client link", async () => {
         tables["/users"][caretaker.id] = {...caretaker, clients: []};
-        useAuthState.mockReturnValue({uid: caretaker.id});
-        window.history.replaceState({usr: {client: dependent, permissions: ["basic"]}}, "",
-            "/clients/child-id");
+        __setAuthUser({uid: caretaker.id});
+        window.history.replaceState({}, "", "/clients/child-id");
         render(<App/>);
 
         await waitFor(() => expect(window.location.pathname).toBe("/clients"));

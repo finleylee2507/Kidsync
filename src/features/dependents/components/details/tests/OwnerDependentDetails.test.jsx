@@ -4,7 +4,7 @@ import {fireEvent, render, screen, within} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import OwnerDependentDetails from "../OwnerDependentDetails";
 import {NavigationFixture} from "../../../../../tests/NavigationFixture";
-const ViewDependent = (props) => <NavigationFixture renderPage={(navigate) =>
+const OwnerDetailsRoute = (props) => <NavigationFixture renderPage={(navigate) =>
     <OwnerDependentDetails {...props} onBack={() => navigate("/home")}/>}/>;
 import {dependent} from "../../../../../tests/fixtures";
 import {normalizeDependentRecord} from "../../../model/record";
@@ -36,17 +36,17 @@ const detailedDependent = {
     },
     reminders: [
         {taskName: "Water plants", time: "09:00", schedule: {scheduleType: "recurring", weekdays: ["Mon", "Wed"]}},
-        {taskName: "Dentist", time: "bad", schedule: {scheduleType: "once", eventDate: "2024-03-02T12:00:00.000Z"}},
+        {taskName: "Dentist", time: "bad", schedule: {scheduleType: "oneTime", eventDate: "2024-03-02T12:00:00.000Z"}},
     ],
 };
 
-const renderOwnerView = ({state, props} = {}) => {
-    // The real route resolves and normalizes a stored record before rendering its details.
-    const record = normalizeDependentRecord(props?.dependent || state);
+const renderOwnerView = (dependentRecord = dependent) => {
+    // Match the normalized record supplied by the current profile route.
+    const record = normalizeDependentRecord(dependentRecord);
     render(
-        <MemoryRouter initialEntries={[{pathname: "/view-dependent", state}]}>
+        <MemoryRouter initialEntries={["/dependents/child-id"]}>
             <Routes>
-                <Route path="/view-dependent" element={<ViewDependent {...props} dependent={record}/>}/>
+                <Route path="/dependents/child-id" element={<OwnerDetailsRoute dependent={record}/>}/>
                 <Route path="/home" element={<p>Home page</p>}/>
             </Routes>
         </MemoryRouter>
@@ -62,8 +62,8 @@ const openSection = (name) => {
 };
 
 describe("owner dependent details", () => {
-    test("renders the legacy router-state record with every section heading", () => {
-        renderOwnerView({state: dependent});
+    test("renders the dependent with every section heading", () => {
+        renderOwnerView();
 
         expect(screen.getByText("Dependent")).toBeDefined();
         expect(screen.getAllByText("Sam Demo").length).toBeGreaterThan(0);
@@ -82,16 +82,16 @@ describe("owner dependent details", () => {
         }
     });
 
-    test("prefers an explicit dependent prop over router state", () => {
+    test("shows the supplied dependent's name", () => {
         const other = {...dependent, basic: {...dependent.basic, firstName: "Robin"}};
-        renderOwnerView({state: dependent, props: {dependent: other}});
+        renderOwnerView(other);
 
         expect(screen.getAllByText("Robin Demo").length).toBeGreaterThan(0);
         expect(screen.queryByText("Sam Demo")).toBeNull();
     });
 
     test("shows labeled fields, formatted times and missing values", () => {
-        renderOwnerView({props: {dependent: detailedDependent}});
+        renderOwnerView(detailedDependent);
 
         openSection("Education Information");
         expect(screen.getByText("School Name")).toBeDefined();
@@ -109,10 +109,10 @@ describe("owner dependent details", () => {
     });
 
     test("shows a missing birthday and unset times as their stored placeholders", () => {
-        renderOwnerView({props: {dependent: {
+        renderOwnerView({
             ...dependent,
             basic: {...dependent.basic, birthday: "N/A"},
-        }}});
+        });
 
         const education = openSection("Education Information");
         expect(within(education).getAllByText("Not set")).toHaveLength(3);
@@ -123,7 +123,7 @@ describe("owner dependent details", () => {
     });
 
     test("links uploaded documents and flags missing ones", async () => {
-        renderOwnerView({props: {dependent: detailedDependent}});
+        renderOwnerView(detailedDependent);
         openSection("Documents Upload");
 
         const immunization = await screen.findByRole("link", {name: "shots.pdf"});
@@ -134,7 +134,7 @@ describe("owner dependent details", () => {
     });
 
     test("lists reminders with formatted time and schedule", async () => {
-        renderOwnerView({props: {dependent: detailedDependent}});
+        renderOwnerView(detailedDependent);
         openSection("Reminders for Caretakers");
 
         const rows = await screen.findAllByRole("row");
@@ -148,7 +148,7 @@ describe("owner dependent details", () => {
 
     test("tolerates reminders and documents missing from the stored record", () => {
         const {reminders, documents, ...withoutLists} = dependent;
-        renderOwnerView({props: {dependent: withoutLists}});
+        renderOwnerView(withoutLists);
 
         const reminderPanel = openSection("Reminders for Caretakers");
         expect(within(reminderPanel).queryByRole("table", {hidden: true})).toBeNull();
@@ -159,17 +159,17 @@ describe("owner dependent details", () => {
     });
 
     test("reads keyed reminder lists the database may return", () => {
-        renderOwnerView({props: {dependent: {
+        renderOwnerView({
             ...detailedDependent,
             reminders: {a: detailedDependent.reminders[0]},
-        }}});
+        });
         openSection("Reminders for Caretakers");
 
         expect(screen.getByText("Water plants")).toBeDefined();
     });
 
     test("returns home from the back button", () => {
-        renderOwnerView({props: {dependent}});
+        renderOwnerView();
         fireEvent.click(screen.getByRole("button", {name: "Back"}));
 
         expect(screen.getByText("Home page")).toBeDefined();
