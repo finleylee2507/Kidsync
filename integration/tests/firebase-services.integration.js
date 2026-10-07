@@ -4,7 +4,7 @@ import {deleteApp} from "firebase/app";
 import {deleteUser} from "firebase/auth";
 import {get, goOffline, ref} from "firebase/database";
 import {deleteObject, getMetadata, ref as storageRef} from "firebase/storage";
-import {auth, database, firebase, storage} from "../../src/services/firebase/client";
+import {auth, database, storage} from "../../src/services/firebase/client";
 import {createUserAccountWithEmail, signInWithEmail, signOut} from "../../src/services/firebase/auth";
 import {addNewUser, updateUser} from "../../src/services/firebase/accounts";
 import {addNewDependent, updateDependent, deleteDependent, getNewDependentKey} from "../../src/services/firebase/dependents";
@@ -33,7 +33,7 @@ const seed = async (path, body) => {
 
 beforeAll(async () => {
     // Fail before operations if configuration accidentally targets a live project.
-    expect(firebase.options.projectId).toBe(project);
+    expect(auth.app.options.projectId).toBe(project);
     expect(auth.emulatorConfig.host).toBe("127.0.0.1");
     const existing = await fetch(`${localDatabase}/.settings/rules.json?ns=${project}`, {
         headers: {Authorization: "Bearer owner"},
@@ -87,7 +87,7 @@ afterAll(async () => {
             }
         } finally {
             goOffline(database);
-            await deleteApp(firebase);
+            await deleteApp(auth.app);
             delete globalThis[Symbol.for("kidsync.firebase.clients")];
         }
     }
@@ -111,7 +111,7 @@ test("preserves denied-write booleans without deleting existing records", async 
 
 test("preserves positive profile/dependent/grant flows under local-only writable rules", async () => {
     // Local service check only, not production authorization policy.
-    expect(firebase.options.projectId).toBe("demo-kidsync");
+    expect(auth.app.options.projectId).toBe("demo-kidsync");
     const response = await fetch(`${localDatabase}/.settings/rules.json?ns=${project}`, {
         method: "PUT", headers: {Authorization: "Bearer owner", "Content-Type": "application/json"},
         body: JSON.stringify({rules: {".read": "auth != null", ".write": "auth != null"}}),

@@ -117,3 +117,6 @@ $RECYCLE.BIN/
 
 dist/
 .playwright-mcp/
+
+# Local emulator data (npm run emulators with --export-on-exit)
+local/data/

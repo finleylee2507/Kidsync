@@ -4,6 +4,7 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
+    "emulators": "npx --yes --registry=https://registry.npmjs.org firebase-tools@13.35.1 emulators:start --project demo-kidsync --only auth,database,storage --config firebase.local.json",
     "build": "vite build",
     "serve": "vite preview",
     "test": "vitest run",
