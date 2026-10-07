@@ -3,13 +3,12 @@ import {toast} from "react-toastify";
 import {updateDependent} from "../../../services/firebase/dependents";
 import {updateUser} from "../../../services/firebase/accounts";
 import {toList} from "../../../utils/list";
+import {useSession} from "../../../hooks/useSession";
 
-const FAILURE = "Hmm...Something went wrong. Please try again or contact the dev team.";
-
-const useManageAccess = ({dependent, caretaker, allUsers}) => {
+const useManageAccess = ({dependent, caretaker}) => {
+    const {allUsers} = useSession();
     const [operation, setOperation] = useState(null);
 
-    // Each write returns true/false; the caretaker and child records are written one after the other.
     const run = async (name, write, successMessage) => {
         setOperation(name);
         const succeeded = await write();
@@ -18,7 +17,7 @@ const useManageAccess = ({dependent, caretaker, allUsers}) => {
         if (succeeded) {
             toast.success(successMessage);
         } else {
-            toast.error(FAILURE);
+            toast.error("Hmm...Something went wrong. Please try again or contact the dev team.");
         }
 
         return succeeded;

@@ -1,7 +1,6 @@
 import React from "react";
-import {SessionContext} from "../context/SessionProvider";
 import {useDbData} from "../hooks/useDbData";
-import {firebaseMock} from "./firebaseMock";
+import {SessionFixture} from "./SessionFixture";
 
 // Route tests supply ready session data and controlled subscription snapshots.
 export const PageFixture = ({Page, user, allUsers, allDependents, emailToIDMapping = {}}) => {
@@ -9,9 +8,8 @@ export const PageFixture = ({Page, user, allUsers, allDependents, emailToIDMappi
         : path === "/emailToID" ? emailToIDMapping : allUsers, null]);
 
     return (
-        <SessionContext.Provider value={{user, allUsers, profile: allUsers?.[user?.uid],
-            usersError: null, signOut: firebaseMock.signOut}}>
+        <SessionFixture user={user} allUsers={allUsers}>
             <Page/>
-        </SessionContext.Provider>
+        </SessionFixture>
     );
 };

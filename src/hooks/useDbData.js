@@ -10,22 +10,13 @@ export const useDbData = (path) => {
             return;
         }
 
-        let active = true;
-        const unsubscribe = subscribeToData(path, (data) => {
-            if (active) {
-                setState({path, data, error: null});
-            }
-        }, (error) => {
-            if (active) {
-                setState({path, data: undefined, error});
-            }
-        });
-        return () => {
-            active = false;
-            unsubscribe();
-        };
+        return subscribeToData(
+            path,
+            (data) => setState({path, data, error: null}),
+            (error) => setState({path, data: undefined, error})
+        );
     }, [path]);
 
-    // Do not show the previous user's record in the render before effects run.
+    // Right after the path changes, don't return data from the old path.
     return state.path === path ? [state.data, state.error] : [undefined, null];
 };

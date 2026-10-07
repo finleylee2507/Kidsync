@@ -5,63 +5,40 @@ import {useMediaQuery} from "@mantine/hooks";
 import {faCirclePlus} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import ReminderRow from "./reminders/ReminderRow";
-import {createEmptyReminder, rowsNeedingSchedule, validateReminders} from "./reminders/reminderRules";
+import {createEmptyReminder, validateReminders} from "./reminders/reminderRules";
 import styles from "./DependentForm.module.css";
 
-// Reminder step: owns the form, validation, adding/removing rows and Next/Back.
-// Row and schedule UI live in ./reminders.
 const ReminderForm = ({formData, nextStep, prevStep, setFormData}) => {
     const isMobile = useMediaQuery("(max-width:1000px)");
-
-    // Which rows have their schedule editor open (by row index).
-    const [openSchedules, setOpenSchedules] = useState([]);
-
+    const [openScheduleRow, setOpenScheduleRow] = useState(null);
     const form = useForm({
         initialValues: formData,
+        validate: (values) => validateReminders(values.reminders),
     });
-
-    const setScheduleOpen = (index, isOpen) => {
-        setOpenSchedules((current) => {
-            const next = [...current];
-            next[index] = isOpen;
-            return next;
-        });
-    };
 
     const handleAddItem = () => {
         form.insertListItem("reminders", createEmptyReminder());
-        setOpenSchedules((current) => [...current, false]);
     };
 
     const handleRemoveItem = (index) => {
         form.removeListItem("reminders", index);
-        setOpenSchedules((current) => [...current.slice(0, index), ...current.slice(index + 1)]);
+        setOpenScheduleRow(null);
     };
 
-    // Show every row error and open the schedule editors that hold schedule errors.
-    const showErrors = (errors) => {
-        for (const [path, error] of Object.entries(errors)) {
-            form.setFieldError(path, error.message);
-        }
+    // Schedule errors are inside the popover, so open it for the first row that has one.
+    const showScheduleError = (errors) => {
+        const schedulePath = Object.keys(errors).find((path) => path.includes(".schedule."));
 
-        rowsNeedingSchedule(errors).forEach((index) => {
-            setScheduleOpen(index, true);
-        });
+        if (schedulePath) {
+            setOpenScheduleRow(Number(schedulePath.split(".")[1]));
+        }
     };
 
     const handleSubmit = form.onSubmit((values) => {
-        const errors = validateReminders(values.reminders);
-
-        if (Object.keys(errors).length > 0) {
-            showErrors(errors);
-            return;
-        }
-
         setFormData(values);
         nextStep();
-    });
+    }, showScheduleError);
 
-    // Keep unsaved edits from this step when going back.
     const handleBack = () => {
         setFormData(form.values);
         prevStep();
@@ -87,8 +64,9 @@ const ReminderForm = ({formData, nextStep, prevStep, setFormData}) => {
                         key={index}
                         form={form}
                         index={index}
-                        isScheduleOpen={openSchedules[index]}
-                        onScheduleOpenChange={setScheduleOpen}
+                        isScheduleOpen={openScheduleRow === index}
+                        onScheduleOpen={() => setOpenScheduleRow(index)}
+                        onScheduleClose={() => setOpenScheduleRow(null)}
                         onRemove={handleRemoveItem}
                         isMobile={isMobile}
                     />

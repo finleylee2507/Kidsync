@@ -4,9 +4,7 @@ import {useMediaQuery} from "@mantine/hooks";
 import DependentCard from "./DependentCard";
 import emptyState from "../../../assets/images/empty_state1.png";
 
-// Rendering only. The page selects records and coordinates sharing/delete actions.
-const DependentsList = ({dependents, hrefFor, editHrefFor,
-    onRequestShare, onRequestManageAccess, onRequestDelete}) => {
+const DependentsList = ({dependents, onRequestShare, onRequestManageAccess, onRequestDelete}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
 
     if (dependents.length === 0) {
@@ -26,9 +24,12 @@ const DependentsList = ({dependents, hrefFor, editHrefFor,
             <Grid>
                 {dependents.map((dependent) => (
                     <Grid.Col span={isMobile ? 12 : 6} key={dependent.id}>
-                        <DependentCard dependent={dependent} href={hrefFor(dependent.id)}
-                            editHref={editHrefFor(dependent.id)} onRequestShare={onRequestShare}
-                            onRequestManageAccess={onRequestManageAccess} onRequestDelete={onRequestDelete}/>
+                        <DependentCard
+                            dependent={dependent}
+                            onRequestShare={onRequestShare}
+                            onRequestManageAccess={onRequestManageAccess}
+                            onRequestDelete={onRequestDelete}
+                        />
                     </Grid.Col>
                 ))}
             </Grid>

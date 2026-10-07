@@ -22,7 +22,7 @@ class ErrorBoundary extends Component {
                     sx={{
                         backgroundColor: "#EEE1C4",
                         height: "100%",
-                        minHeight: "calc(100vh - 0px)",
+                        minHeight: "100vh",
                     }}
                 >
                     <Flex direction="column" justify="center" align="center">

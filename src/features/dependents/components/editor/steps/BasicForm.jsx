@@ -1,31 +1,20 @@
 import React, {useId} from "react";
-import {Button, FileInput, Group, Input, Select, Text, TextInput,} from "@mantine/core";
+import {Button, FileInput, Group, Input, Select, Text, TextInput} from "@mantine/core";
 import InputMask from "react-input-mask";
 import {useForm} from "@mantine/form";
 import {DateInput} from "@mantine/dates";
 import RecentUpload from "./RecentUpload";
+import {optionalPhone} from "../../../../../utils/validation";
 import styles from "./DependentForm.module.css";
 
-const BasicForm = ({
-                       formData,
-                       nextStep,
-                       setFormData,
-                       isEditMode,
-                       oldFormData,
-                   }) => {
+const BasicForm = ({formData, nextStep, setFormData, savedPicture}) => {
     const phoneInputId = useId();
     const form = useForm({
         initialValues: formData,
         validate: {
             birthday: (value) => (!value ? "Please enter a birthday" : null),
             sex: (value) => (!value ? "Please select sex" : null),
-            phoneNumber: (value) => {
-                if (value && !/^\+1 \(\d{3}\) \d{3}-\d{4}$/.test(value)) {
-                    return "Invalid phone number";
-                } else {
-                    return null;
-                }
-            },
+            phoneNumber: optionalPhone,
         },
     });
 
@@ -66,12 +55,7 @@ const BasicForm = ({
                     radius="md"
                 />
 
-                {isEditMode && (
-                    <RecentUpload
-                        storedFile={oldFormData?.profilePic}
-                        hasNewFile={Boolean(form.values.profilePic)}
-                    />
-                )}
+                <RecentUpload storedFile={savedPicture} hasNewFile={Boolean(form.values.profilePic)}/>
 
                 <DateInput
                     label="Birthday"

@@ -49,10 +49,10 @@ describe("Firebase service contracts", () => {
         expect(db.set).toHaveBeenNthCalledWith(2, {path: "emailToID/email-hash"}, "owner");
     });
 
-    test("reports partial profile/index failure as false", async () => {
+    test("reports a failed profile write as false and skips the index", async () => {
         db.set.mockRejectedValueOnce(new Error("Denied"));
         expect(await service.addNewUser({id: "owner"}, "hash", "owner")).toBe(false);
-        expect(db.set).toHaveBeenCalledTimes(2);
+        expect(db.set).toHaveBeenCalledTimes(1);
     });
 
     test("updates the existing user path", async () => {

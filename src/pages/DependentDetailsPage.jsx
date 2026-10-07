@@ -10,9 +10,9 @@ import {paths, profileUnavailableState} from "../routes/paths";
 const DependentDetailsPage = () => {
     const {dependentId} = useParams();
     const navigate = useNavigate();
-    const {user, profile} = useSession();
+    const {profile} = useSession();
     const {records, loading, error} = useDependentRecords();
-    const dependent = resolveOwnedDependent({id: dependentId, user, profile, records});
+    const dependent = resolveOwnedDependent({id: dependentId, profile, records});
 
     return (
         <AsyncContent loading={loading} error={error}>

@@ -1,19 +1,22 @@
 import {useState} from "react";
 import {toast} from "react-toastify";
+import {useSession} from "../../../hooks/useSession";
 import {deleteDependent} from "../../../services/firebase/dependents";
 import {updateUser} from "../../../services/firebase/accounts";
 import {toList} from "../../../utils/list";
 
-const useDeleteDependent = ({user, allUsers, allDependents}) => {
+const useDeleteDependent = () => {
+    const {user, allUsers} = useSession();
     const [isDeleting, setIsDeleting] = useState(false);
 
-    // Writes run one by one and stop at the first failure; the delete is not atomic.
-    const removeLinksAndRecord = async (id) => {
-        for (const link of toList(allDependents[id].caretakers)) {
+    // Unlink the child from each caretaker, delete the record, then unlink it from the owner.
+    // Stops at the first failed write.
+    const removeLinksAndRecord = async (dependent) => {
+        for (const link of toList(dependent.caretakers)) {
             const caretaker = allUsers[link.id];
             const patch = {
-                clients: toList(caretaker.clients).filter((client) => client.id !== id),
-                currentlyInCare: toList(caretaker.currentlyInCare).filter((childId) => childId !== id),
+                clients: toList(caretaker.clients).filter((client) => client.id !== dependent.id),
+                currentlyInCare: toList(caretaker.currentlyInCare).filter((id) => id !== dependent.id),
             };
 
             if (!await updateUser(patch, link.id)) {
@@ -21,17 +24,17 @@ const useDeleteDependent = ({user, allUsers, allDependents}) => {
             }
         }
 
-        if (!await deleteDependent(id)) {
+        if (!await deleteDependent(dependent.id)) {
             return false;
         }
 
-        const dependents = toList(allUsers[user.uid].dependents).filter((childId) => childId !== id);
+        const dependents = toList(allUsers[user.uid].dependents).filter((id) => id !== dependent.id);
         return updateUser({dependents}, user.uid);
     };
 
-    const deleteById = async (id) => {
+    const remove = async (dependent) => {
         setIsDeleting(true);
-        const succeeded = await removeLinksAndRecord(id);
+        const succeeded = await removeLinksAndRecord(dependent);
         setIsDeleting(false);
 
         if (succeeded) {
@@ -43,7 +46,7 @@ const useDeleteDependent = ({user, allUsers, allDependents}) => {
         return succeeded;
     };
 
-    return {deleteById, isDeleting};
+    return {remove, isDeleting};
 };
 
 export default useDeleteDependent;

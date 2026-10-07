@@ -1,10 +1,9 @@
 import React, {createContext, useEffect, useState} from "react";
 import {useDbData} from "../hooks/useDbData";
-import {signOut, subscribeToAuth} from "../services/firebase/auth";
+import {subscribeToAuth} from "../services/firebase/auth";
 
 export const SessionContext = createContext(null);
 
-// Owns auth/account readiness. Care data belongs to the route that needs it.
 export const SessionProvider = ({children}) => {
     // undefined = still checking, null = signed out.
     const [user, setUser] = useState();
@@ -14,7 +13,7 @@ export const SessionProvider = ({children}) => {
     const profile = allUsers?.[user?.uid];
 
     return (
-        <SessionContext.Provider value={{user, allUsers, profile, usersError, signOut}}>
+        <SessionContext.Provider value={{user, allUsers, profile, usersError}}>
             {children}
         </SessionContext.Provider>
     );

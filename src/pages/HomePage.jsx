@@ -6,7 +6,6 @@ import OwnedDependentsSection from "../features/dependents/components/OwnedDepen
 import InCareSection from "../features/care/components/InCareSection";
 import {useDependentRecords} from "../features/dependents/hooks/useDependentRecords";
 import {useSession} from "../hooks/useSession";
-import {paths} from "../routes/paths";
 
 const useHomeCardSpan = () => {
     const small = useMediaQuery("(max-width:700px)");
@@ -33,8 +32,7 @@ const HomePage = () => {
     return (
         <AsyncContent loading={loading} error={error}>
             <Container fluid sx={{backgroundColor: "#e7e5f4", height: "100%", minHeight: "100vh"}}>
-                <OwnedDependentsSection profile={profile} records={records} cardSpan={cardSpan}
-                    hrefFor={paths.dependent}/>
+                <OwnedDependentsSection profile={profile} records={records} cardSpan={cardSpan}/>
                 <InCareSection profile={profile} records={records} cardSpan={cardSpan}/>
             </Container>
         </AsyncContent>

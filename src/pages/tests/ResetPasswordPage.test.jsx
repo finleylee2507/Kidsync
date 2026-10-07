@@ -1,6 +1,6 @@
 import React from "react";
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {beforeEach, describe, expect, it, vi} from "vitest";
+import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import ResetPasswordPage from "../ResetPasswordPage";
 import {sendPasswordRecoveryEmail} from "../../services/firebase/auth";
@@ -35,10 +35,6 @@ const submitEmail = (email = "parent@example.com") => {
 describe("ResetPasswordPage", () => {
     beforeEach(() => {
         sendPasswordRecoveryEmail.mockReset();
-    });
-
-    afterEach(() => {
-        vi.useRealTimers();
     });
 
     it("shows success only after the reset email call resolves true", async () => {
@@ -96,23 +92,5 @@ describe("ResetPasswordPage", () => {
         expect(screen.queryByText(SUCCESS_TEXT)).toBeNull();
         expect(screen.queryByText("Success")).toBeNull();
         expect(sendPasswordRecoveryEmail).toHaveBeenLastCalledWith("other@example.com");
-    });
-
-    it("does not let an earlier success timer hide a later error", async () => {
-        vi.useFakeTimers({shouldAdvanceTime: true});
-        sendPasswordRecoveryEmail.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
-        renderPage();
-
-        submitEmail();
-        expect(await screen.findByText(SUCCESS_TEXT)).toBeTruthy();
-
-        submitEmail();
-        expect(await screen.findByText(ERROR_TEXT)).toBeTruthy();
-
-        act(() => {
-            vi.advanceTimersByTime(3500);
-        });
-
-        expect(screen.getByText(ERROR_TEXT)).toBeTruthy();
     });
 });

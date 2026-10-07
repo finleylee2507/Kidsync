@@ -1,23 +1,14 @@
 import {ref, set, update} from "firebase/database";
 import {database} from "./client";
 
-// Create the user record and its email lookup entry.
 export const addNewUser = async (newUser, emailHash, uid) => {
-    let profileWritten = false;
-    let indexWritten = false;
     try {
         await set(ref(database, `users/${uid}`), newUser);
-        profileWritten = true;
-    } catch {
-        profileWritten = false;
-    }
-    try {
         await set(ref(database, `emailToID/${emailHash}`), uid);
-        indexWritten = true;
+        return true;
     } catch {
-        indexWritten = false;
+        return false;
     }
-    return profileWritten && indexWritten;
 };
 
 export const updateUser = async (newUser, uid) => {

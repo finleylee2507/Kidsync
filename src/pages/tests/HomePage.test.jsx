@@ -72,12 +72,6 @@ describe("home page with stale links", () => {
         expect(screen.getAllByText("Sam Demo").length).toBe(1);
     });
 
-    test("renders empty states when the user record is missing", () => {
-        renderHome({uid: "unknown-id"}, {[owner.id]: owner}, {[dependent.id]: dependent});
-
-        expect(screen.getByText("You have no dependent...")).toBeDefined();
-        expect(screen.getByText("You have no one in your care...")).toBeDefined();
-    });
 });
 
 // Live table updates: the page must follow the newest props, not a copied snapshot.

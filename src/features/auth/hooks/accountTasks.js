@@ -1,11 +1,9 @@
 import {addNewUser, updateUser} from "../../../services/firebase/accounts";
 import {isAuthenticatedThroughThirdParty} from "../../../services/firebase/auth";
-import {fromEmailToDbString} from "../../account/model/emailLookup";
+import {hashEmail} from "../../account/model/emailLookup";
 
-// One account write (profile add or provider update) per UID at a time.
-// It lives at module level, outside any component, so StrictMode double
-// effects and real remounts reuse the same write. Callers check
-// getAccountTask(uid) first.
+// Account writes in progress, by uid. Kept outside React so a remount
+// (or StrictMode's double effect) doesn't start the same write twice.
 const accountTasks = new Map();
 
 export const getAccountTask = (uid) => {
@@ -13,7 +11,6 @@ export const getAccountTask = (uid) => {
 };
 
 export const startAccountTask = (uid, kind, runTask) => {
-    // The promise always settles to true/false, so callers never see a rejection.
     const promise = Promise.resolve()
         .then(runTask)
         .then((result) => result === true)
@@ -28,11 +25,10 @@ export const startAccountTask = (uid, kind, runTask) => {
     return entry;
 };
 
-// Create the first users/emailToID record for a newly signed-in account.
 export const provisionProfile = async (user) => {
     const isThirdParty = isAuthenticatedThroughThirdParty(user);
     const newUser = {
-        displayName: isThirdParty ? user.displayName : "",
+        displayName: isThirdParty ? user.displayName || "" : "",
         email: user.email,
         providerPhotoURL: isThirdParty ? user.photoURL : "",
         phoneNumber: "",
@@ -40,12 +36,12 @@ export const provisionProfile = async (user) => {
         isThirdParty: isThirdParty,
     };
 
-    const dbString = await fromEmailToDbString(user.email);
+    const emailHash = await hashEmail(user.email);
 
-    return addNewUser(newUser, dbString, user.uid);
+    return addNewUser(newUser, emailHash, user.uid);
 };
 
-// The user signed in with a new provider (for example Google) using an email we already know.
+// Existing email/password user signing in with Google for the first time.
 export const recordThirdPartyProvider = (user, record) => {
     const updatedUser = {
         ...record,

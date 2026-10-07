@@ -1,9 +1,6 @@
 import React from "react";
 import {Accordion, Text} from "@mantine/core";
 
-const RESTRICTED_MESSAGE = "You do not have access to this information.";
-
-// One accordion section. Without access, the body explains the restriction.
 const DetailSection = ({value, title, hasAccess = true, children}) => {
     return (
         <Accordion.Item value={value}>
@@ -13,7 +10,7 @@ const DetailSection = ({value, title, hasAccess = true, children}) => {
                     children
                 ) : (
                     <Text fz="xl" fw="700">
-                        {RESTRICTED_MESSAGE}
+                        You do not have access to this information.
                     </Text>
                 )}
             </Accordion.Panel>

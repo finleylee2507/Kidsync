@@ -1,8 +1,7 @@
 import {useEffect, useState} from "react";
 
-// Temporary preview links for picked files. Links are revoked when the files change or the
-// component unmounts, so previews do not leak browser memory.
-// Callers must pass the same keys on every render (the values may be null).
+// Preview URLs for picked files, e.g. {profilePic: file} -> {profilePic: "blob:..."}.
+// Old URLs are revoked when the files change.
 export const useObjectUrls = (namedFiles) => {
     const [urls, setUrls] = useState({});
     const names = Object.keys(namedFiles);

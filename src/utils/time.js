@@ -1,10 +1,11 @@
-export const convertTo12HourFormat = (timeString) => {
-    if (typeof timeString !== "string" || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(timeString)) {
+// "14:05" -> "2:05 PM". Blank times are saved as "N/A".
+export const convertTo12HourFormat = (time) => {
+    if (!time || time === "N/A") {
         return "Not set";
     }
 
-    const [hours, minutes] = timeString.split(":").map(Number);
-    const period = hours >= 12 ? " PM" : " AM";
+    const [hours, minutes] = time.split(":").map(Number);
+    const period = hours >= 12 ? "PM" : "AM";
 
-    return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")}${period}`;
+    return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${period}`;
 };

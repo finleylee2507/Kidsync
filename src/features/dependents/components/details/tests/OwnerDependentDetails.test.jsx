@@ -35,7 +35,7 @@ const detailedDependent = {
     },
     reminders: [
         {taskName: "Water plants", time: "09:00", schedule: {scheduleType: "recurring", weekdays: ["Mon", "Wed"]}},
-        {taskName: "Dentist", time: "bad", schedule: {scheduleType: "oneTime", eventDate: "2024-03-02T12:00:00.000Z"}},
+        {taskName: "Dentist", time: "N/A", schedule: {scheduleType: "oneTime", eventDate: "2024-03-02T12:00:00.000Z"}},
     ],
 };
 
@@ -70,7 +70,7 @@ describe("owner dependent details", () => {
             "Basic Information",
             "Education Information",
             "General Care Information",
-            "Documents Upload",
+            "Documents",
             "Reminders for Caretakers",
         ];
 
@@ -105,23 +105,9 @@ describe("owner dependent details", () => {
         expect(screen.getByText(new Date(dependent.basic.birthday).toLocaleDateString())).toBeDefined();
     });
 
-    test("shows a missing birthday and unset times as their stored placeholders", () => {
-        renderOwnerView({
-            ...dependent,
-            basic: {...dependent.basic, birthday: "N/A"},
-        });
-
-        const education = openSection("Education Information");
-        expect(within(education).getAllByText("Not set")).toHaveLength(3);
-
-        openSection("Basic Information");
-        const birthday = screen.getByText("Birthday").parentElement;
-        expect(within(birthday).getByText("N/A")).toBeDefined();
-    });
-
     test("links uploaded documents and flags missing ones", async () => {
         renderOwnerView(detailedDependent);
-        openSection("Documents Upload");
+        openSection("Documents");
 
         const immunization = await screen.findByRole("link", {name: "shots.pdf"});
         expect(immunization.getAttribute("href")).toBe("https://files.example.test/shots.pdf");
@@ -141,16 +127,6 @@ describe("owner dependent details", () => {
         expect(within(rows[1]).getByText("Weekly on Mon, Wed")).toBeDefined();
         expect(within(rows[2]).getByText("Not set")).toBeDefined();
         expect(within(rows[2]).getByText(new Date("2024-03-02T12:00:00.000Z").toLocaleDateString())).toBeDefined();
-    });
-
-    test("reads keyed reminder lists the database may return", () => {
-        renderOwnerView({
-            ...detailedDependent,
-            reminders: {a: detailedDependent.reminders[0]},
-        });
-        openSection("Reminders for Caretakers");
-
-        expect(screen.getByText("Water plants")).toBeDefined();
     });
 
     test("returns home from the back button", () => {

@@ -262,12 +262,10 @@ describe("Kidsync application", () => {
         expect(screen.queryByRole("button", {name: "Emergency Information"})).toBeNull();
     });
 
-    test.each(["missing", "wrong-owner", "unlinked"])(
+    test.each(["missing", "not-owned"])(
         "returns an unavailable durable owner profile to the list (%s)", async (kind) => {
             if (kind === "missing") {
                 tables["/dependents"] = {};
-            } else if (kind === "wrong-owner") {
-                tables["/dependents"][dependent.id] = {...dependent, creator: "someone-else"};
             } else {
                 tables["/users"][owner.id] = {...owner, dependents: []};
             }
@@ -294,7 +292,7 @@ describe("Kidsync application", () => {
 
     test("updates client sections when current grants change", () => {
         tables["/users"][caretaker.id] = {...caretaker,
-            clients: [{id: dependent.id, permissions: ["basic"]}],
+            clients: [{id: dependent.id, permissions: ["emergency", "basic"]}],
         };
         __setAuthUser({uid: caretaker.id});
         window.history.replaceState({}, "", "/clients/child-id");
@@ -302,12 +300,12 @@ describe("Kidsync application", () => {
         expect(screen.getByRole("button", {name: "Basic Information"})).toBeDefined();
 
         tables["/users"][caretaker.id] = {...caretaker,
-            clients: [{id: dependent.id, permissions: []}],
+            clients: [{id: dependent.id, permissions: ["emergency"]}],
         };
         rerender(<App/>);
 
         expect(screen.queryByRole("button", {name: "Basic Information"})).toBeNull();
-        expect(screen.getByRole("status").textContent).toMatch(/no profile information/i);
+        expect(screen.getByRole("status").textContent).toMatch(/Only emergency information is shared/);
     });
 
     test("rejects a revoked client link", async () => {

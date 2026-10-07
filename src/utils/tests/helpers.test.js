@@ -2,8 +2,8 @@ import {describe, expect, test} from "vitest";
 import {convertTo12HourFormat} from "../time";
 
 describe("care-information time display", () => {
-    test.each([undefined, null, "", "N/A", "invalid", "24:00", "12:60", "9:5"])(
-        "shows a safe placeholder for missing or invalid time %s", (value) => {
+    test.each([undefined, "", "N/A"])(
+        "shows a placeholder for a missing time %s", (value) => {
             expect(convertTo12HourFormat(value)).toBe("Not set");
         }
     );

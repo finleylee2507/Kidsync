@@ -7,15 +7,13 @@ const PLACEHOLDER_PHOTO =
 
 const MS_PER_YEAR = 1000 * 60 * 60 * 24 * 365;
 
-// On Home, cards are 20rem wide with 2rem margins. On narrow phones the side
-// margins shrink first, then the card.
+// On narrow phones the side margins shrink first, then the card.
 const HOME_CARD_STYLE = {
     width: "20rem",
     maxWidth: "100%",
     margin: "2rem clamp(0px, calc((100% - 20rem) / 2), 2rem)",
 };
 
-// On the list pages, cards grow up to 25rem and stay centered.
 const LIST_CARD_STYLE = {
     maxWidth: "25rem",
     margin: "0 auto",
@@ -47,11 +45,7 @@ const useStyles = createStyles((theme) => {
     };
 });
 
-// The photo card shared by the owner's dependents and a caretaker's clients.
-// Clicking the card opens `href`.
-// - photoAction: an optional control drawn on top of the photo
-// - badge: an optional label next to the name
-// - children: optional buttons for the bottom of the card
+// Shared by the dependent and client cards. `children` are the buttons at the bottom.
 const ChildCard = ({child, href, isOnHomePage, photoAction, badge, children}) => {
     const {classes} = useStyles();
     const navigate = useNavigate();
@@ -62,7 +56,6 @@ const ChildCard = ({child, href, isOnHomePage, photoAction, badge, children}) =>
         <div style={isOnHomePage ? HOME_CARD_STYLE : LIST_CARD_STYLE}>
             <Card withBorder radius="md" className={classes.card} onClick={() => navigate(href)}>
                 <Card.Section className={classes.photo}>
-                    {/* A saved picture is an object with a fileLink; otherwise it is "N/A". */}
                     <Image
                         src={profilePic?.fileLink || PLACEHOLDER_PHOTO}
                         alt="Kid's image"
@@ -74,7 +67,6 @@ const ChildCard = ({child, href, isOnHomePage, photoAction, badge, children}) =>
 
                 <Group position="apart" mt="md">
                     <div>
-                        {/* A real link, so keyboard users can open the profile too. */}
                         <Text
                             component={Link}
                             to={href}
@@ -90,7 +82,7 @@ const ChildCard = ({child, href, isOnHomePage, photoAction, badge, children}) =>
                     {badge}
                 </Group>
 
-                {/* Clicks on the buttons should not also open the card. */}
+                {/* Don't open the card when a button is clicked. */}
                 {children && (
                     <Card.Section className={classes.buttons} onClick={(event) => event.stopPropagation()}>
                         {children}

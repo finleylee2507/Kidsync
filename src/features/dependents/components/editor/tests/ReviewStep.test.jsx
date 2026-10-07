@@ -96,11 +96,10 @@ describe("ReviewStep save flow (create)", () => {
         expect(await screen.findByText("Dependents page")).toBeTruthy();
     });
 
-    test.each(["success", "failure"])("leaving during an upload quietly cancels the save after upload %s", async (outcome) => {
+    test.each(["success", "failure"])("leaving during an upload skips the write after upload %s", async (outcome) => {
         const upload = createDeferred();
         uploadFile.mockReturnValue(upload.promise);
         const dismiss = vi.spyOn(toast, "dismiss");
-        const error = vi.spyOn(toast, "error");
         const update = vi.spyOn(toast, "update");
         const onSaved = vi.fn();
         const forms = hydrateForms(dependent);
@@ -112,7 +111,6 @@ describe("ReviewStep save flow (create)", () => {
             saving = result.current.save(forms);
         });
         unmount();
-        expect(dismiss).toHaveBeenCalled();
 
         await act(async () => {
             if (outcome === "success") {
@@ -123,9 +121,10 @@ describe("ReviewStep save flow (create)", () => {
             await saving;
         });
 
+        // The saving toast is dismissed only once the upload settles.
+        expect(dismiss).toHaveBeenCalled();
         expect(addNewDependent).not.toHaveBeenCalled();
         expect(onSaved).not.toHaveBeenCalled();
-        expect(error).not.toHaveBeenCalled();
         expect(update).not.toHaveBeenCalled();
     });
 

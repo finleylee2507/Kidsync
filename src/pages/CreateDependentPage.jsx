@@ -8,7 +8,7 @@ const CreateDependentPage = () => {
     const {user, allUsers} = useSession();
     const navigate = useNavigate();
 
-    return <DependentProfileEditor key={user.uid} user={user} allUsers={allUsers}
+    return <DependentProfileEditor user={user} allUsers={allUsers}
         onSaved={() => navigate(paths.dependents)} onReturn={() => navigate(paths.dependents)}/>;
 };
 

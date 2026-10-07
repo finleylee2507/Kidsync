@@ -306,7 +306,7 @@ describe("dependent wizard: create/edit/review flows", () => {
         getNewDependentKey.mockReturnValue("new-id");
         addNewDependent.mockResolvedValue(true);
         await renderRoute(<ReviewFixture forms={reviewForms()} prevStep={vi.fn()} user={user}
-            allUsers={{}}/>);
+            allUsers={{[owner.id]: {...owner, dependents: undefined}}}/>);
         await clickSubmit();
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();

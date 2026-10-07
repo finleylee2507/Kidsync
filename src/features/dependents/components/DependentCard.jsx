@@ -5,6 +5,7 @@ import {faAngleDown} from "@fortawesome/free-solid-svg-icons";
 import {faTrashCan} from "@fortawesome/free-regular-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import ChildCard from "../../../components/ChildCard";
+import {paths} from "../../../routes/paths";
 
 const PURPLE = "#6147FF";
 
@@ -31,18 +32,11 @@ const useStyles = createStyles((theme) => ({
     },
 }));
 
-// Home shows just the photo card. The Dependents page adds delete, edit and sharing controls.
-const DependentCard = ({
-    dependent,
-    isOnHomePage,
-    href,
-    editHref,
-    onRequestShare,
-    onRequestManageAccess,
-    onRequestDelete,
-}) => {
+// On Home this is just the photo card. The Dependents page adds delete, edit and sharing.
+const DependentCard = ({dependent, isOnHomePage, onRequestShare, onRequestManageAccess, onRequestDelete}) => {
     const {classes} = useStyles();
     const navigate = useNavigate();
+    const href = paths.dependent(dependent.id);
     const fullName = `${dependent.basic.firstName} ${dependent.basic.lastName}`;
 
     const badge = (
@@ -61,7 +55,6 @@ const DependentCard = ({
             className={classes.trashIcon}
             variant="transparent"
             onClick={(event) => {
-                // Deleting should not also open the card.
                 event.stopPropagation();
                 onRequestDelete(dependent.id);
             }}
@@ -76,7 +69,7 @@ const DependentCard = ({
                 <Button
                     variant="outline"
                     classNames={{root: classes.updateInfoButton}}
-                    onClick={() => navigate(editHref)}
+                    onClick={() => navigate(paths.editDependent(dependent.id))}
                 >
                     Update Info
                 </Button>

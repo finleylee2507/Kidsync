@@ -31,7 +31,7 @@ export const signInWithEmail = async (email, password) => {
 };
 
 export const isAuthenticatedThroughThirdParty = (user) => {
-    return (user.providerData ?? []).some((provider) => provider.providerId !== "password");
+    return user.providerData.some((provider) => provider.providerId !== "password");
 };
 
 export const signOut = () => sdkSignOut(auth);

@@ -10,9 +10,7 @@ const useCareActions = ({clientId, profile}) => {
 
     const save = async (pickup) => {
         setPending(true);
-        const next = pickup ? [...new Set([...inCare, clientId])] : inCare.filter((id) => id !== clientId);
-
-        // The service returns false on failure and patches only this field.
+        const next = pickup ? [...inCare, clientId] : inCare.filter((id) => id !== clientId);
         const succeeded = await updateUser({currentlyInCare: next}, profile.id);
         setPending(false);
 
@@ -25,6 +23,7 @@ const useCareActions = ({clientId, profile}) => {
             type = pickup ? toast.TYPE.SUCCESS : toast.TYPE.WARNING;
         }
 
+        // Reuse the toast so a retry doesn't leave the old error on screen.
         if (toast.isActive(toastId)) {
             toast.update(toastId, {render: message, type, autoClose: 2000});
         } else {

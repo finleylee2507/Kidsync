@@ -1,6 +1,7 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, {useState} from "react";
 import {toast} from "react-toastify";
-import {useMountedRef} from "../../hooks/useMountedRef";
+import {useSession} from "../../hooks/useSession";
+import {signOut} from "../../services/firebase/auth";
 import {
     Anchor,
     Avatar,
@@ -87,7 +88,7 @@ const MOBILE_LINKS = [
     {label: "Profile Settings", link: paths.profileSettings},
 ];
 
-// A main menu link, underlined while it (or one of its sub-pages) is open.
+// Underlined while its page (or a sub-page) is open.
 const HeaderLink = ({item, onClick, pl}) => {
     const {classes, cx} = useStyles();
     const {pathname} = useLocation();
@@ -107,8 +108,7 @@ const HeaderLink = ({item, onClick, pl}) => {
     );
 };
 
-// Avatar, name and email of the signed-in user.
-// Uses the saved Kidsync profile, not the sign-in provider's name and photo.
+// Uses the Kidsync profile, not the Google name and photo.
 const ProfileSummary = ({profile, children}) => {
     const picture = profile.profilePic !== "N/A" ? profile.profilePic : null;
 
@@ -128,38 +128,22 @@ const ProfileSummary = ({profile, children}) => {
     );
 };
 
-export const Navbar = ({profile, onSignOut}) => {
+export const Navbar = () => {
+    const {profile} = useSession();
     const [drawerOpened, {toggle: toggleDrawer, close: closeDrawer}] =
         useDisclosure(false);
     const {classes, theme} = useStyles();
-    const {pathname} = useLocation();
     const navigate = useNavigate();
-    const mounted = useMountedRef();
     const [isSigningOut, setIsSigningOut] = useState(false);
-    const feedbackContext = useRef(null);
 
-    useEffect(() => {
-        feedbackContext.current = {profileId: profile.id, pathname};
-    }, [profile.id, pathname]);
-
-    useEffect(() => {
-        closeDrawer();
-    }, [pathname, closeDrawer]);
-
+    // On success the auth listener sends the user to the sign-in page.
     const signOutUser = async () => {
         setIsSigningOut(true);
-        const context = feedbackContext.current;
-
         try {
-            // ProtectedRoute redirects when the auth listener actually reports signed out.
-            await onSignOut();
+            await signOut();
         } catch {
-            // Show the error only if the user is still on the same page and account.
-            if (mounted.current && feedbackContext.current === context) {
-                toast.error("Couldn't sign out. Please try again.");
-            }
+            toast.error("Couldn't sign out. Please try again.");
         }
-
         setIsSigningOut(false);
     };
 

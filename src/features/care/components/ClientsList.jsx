@@ -6,42 +6,16 @@ import RouteNotice from "../../../components/RouteNotice";
 import emptyState from "../../../assets/images/empty_state3.png";
 import {selectVisibleClientLinks} from "../model/selectors";
 
-// Caretaker view: every child the user has been given access to.
-// Derived from the newest props on every render (no copied state).
 const ClientsList = ({profile, records, notice}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
+    const clients = selectVisibleClientLinks(profile, records);
 
-    const visibleClients = selectVisibleClientLinks(profile, records);
-
-    if (visibleClients.length === 0) {
-        return (
-            <Container
-                fluid
-                sx={{
-                    backgroundColor: "#e7e5f4",
-                    height: "100%",
-                    minHeight: "calc(100vh - 0px)",
-                }}
-            >
-                <RouteNotice message={notice}/>
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "center",
-                        alignItems: "center",
-                    }}
-                >
-                    <Image
-                        src={emptyState}
-                        height={300}
-                        width={300}
-                        fit="contain"
-                        alt="No client"
-                        sx={{
-                            opacity: 0.8,
-                        }}
-                    />
+    return (
+        <Container fluid sx={{backgroundColor: clients.length ? "#EEE1C4" : "#e7e5f4", height: "100%", minHeight: "100vh"}}>
+            <RouteNotice message={notice}/>
+            {clients.length === 0 ? (
+                <Box sx={{display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center"}}>
+                    <Image src={emptyState} height={300} width={300} fit="contain" alt="No client" sx={{opacity: 0.8}}/>
                     <Text fz="xl" fw={500} mt={20}>
                         No client...
                     </Text>
@@ -50,29 +24,17 @@ const ClientsList = ({profile, records, notice}) => {
                         show up here.
                     </Text>
                 </Box>
-            </Container>
-        );
-    }
-
-    return (
-        <Container
-            fluid
-            sx={{
-                backgroundColor: "#EEE1C4",
-                height: "100%",
-                minHeight: "calc(100vh - 0px)",
-            }}
-        >
-            <RouteNotice message={notice}/>
-            <Container py="xl">
-                <Grid>
-                    {visibleClients.map((client) => (
-                        <Grid.Col span={isMobile ? 12 : 6} key={client.id}>
-                            <ClientCard client={records[client.id]} profile={profile}/>
-                        </Grid.Col>
-                    ))}
-                </Grid>
-            </Container>
+            ) : (
+                <Container py="xl">
+                    <Grid>
+                        {clients.map((client) => (
+                            <Grid.Col span={isMobile ? 12 : 6} key={client.id}>
+                                <ClientCard client={records[client.id]} profile={profile}/>
+                            </Grid.Col>
+                        ))}
+                    </Grid>
+                </Container>
+            )}
         </Container>
     );
 };

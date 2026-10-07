@@ -13,8 +13,9 @@ export const EditorFixture = (props) => {
 
 export const ReviewFixture = ({forms, previous = null, user, allUsers, prevStep}) => {
     const navigate = useNavigate();
-    const controller = useDependentSave({user, allUsers, dependent: previous,
+    const {save, isSaving} = useDependentSave({user, allUsers, dependent: previous,
         onSaved: () => navigate("/dependents")});
 
-    return <ReviewStep forms={forms} previous={previous} prevStep={prevStep} controller={controller}/>;
+    return <ReviewStep forms={forms} previous={previous} isSaving={isSaving}
+        onSubmit={() => save(forms)} prevStep={prevStep}/>;
 };

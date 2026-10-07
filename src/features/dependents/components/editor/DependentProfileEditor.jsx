@@ -12,12 +12,9 @@ import {useDependentSave} from "../../hooks/useDependentSave";
 
 const LAST_STEP = 6;
 
-// Seven-step create/edit flow. `dependent` (stored record) switches to edit mode.
-// The draft is hydrated once; later live updates of the same record do not reset it.
-// Give the component a `key` of the record ID so a different record starts a fresh draft.
+// Pass `dependent` to edit an existing record, leave it out to create one.
 const DependentProfileEditor = ({user, allUsers, dependent = null, onSaved, onReturn}) => {
-    const isEditMode = Boolean(dependent);
-    const saveController = useDependentSave({user, allUsers, dependent, onSaved});
+    const {save, isSaving} = useDependentSave({user, allUsers, dependent, onSaved});
     const [forms, setForms] = useState(() => (dependent ? hydrateForms(dependent) : createEmptyForms()));
     const [step, setStep] = useState(0);
 
@@ -26,11 +23,11 @@ const DependentProfileEditor = ({user, allUsers, dependent = null, onSaved, onRe
     };
 
     const nextStep = () => {
-        setStep((current) => Math.min(current + 1, LAST_STEP));
+        setStep(step + 1);
     };
 
     const prevStep = () => {
-        setStep((current) => Math.max(current - 1, 0));
+        setStep(step - 1);
     };
 
     const stepNavigation = {nextStep, prevStep};
@@ -40,8 +37,7 @@ const DependentProfileEditor = ({user, allUsers, dependent = null, onSaved, onRe
             formData={forms.basic}
             setFormData={saveSection("basic")}
             nextStep={nextStep}
-            isEditMode={isEditMode}
-            oldFormData={dependent?.basic ?? null}
+            savedPicture={dependent?.basic.profilePic}
         />,
         <EmergencyForm formData={forms.emergency} setFormData={saveSection("emergency")} {...stepNavigation}/>,
         <EducationForm formData={forms.education} setFormData={saveSection("education")} {...stepNavigation}/>,
@@ -50,11 +46,16 @@ const DependentProfileEditor = ({user, allUsers, dependent = null, onSaved, onRe
             formData={forms.documents}
             setFormData={saveSection("documents")}
             {...stepNavigation}
-            isEditMode={isEditMode}
-            oldFormData={dependent?.documents ?? null}
+            savedDocuments={dependent?.documents}
         />,
         <ReminderForm formData={forms.reminders} setFormData={saveSection("reminders")} {...stepNavigation}/>,
-        <ReviewStep forms={forms} previous={dependent} controller={saveController} prevStep={prevStep}/>,
+        <ReviewStep
+            forms={forms}
+            previous={dependent}
+            isSaving={isSaving}
+            onSubmit={() => save(forms)}
+            prevStep={prevStep}
+        />,
     ];
 
     return (

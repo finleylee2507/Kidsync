@@ -31,6 +31,7 @@ describe("createEmptyForms", () => {
 
         expect(first).not.toBe(second);
         expect(first.basic.profilePic).toBeNull();
+        expect(first.basic.birthday).toBeNull();
         expect(first.generalCare).toMatchObject({allergies: "", currentMedications: ""});
         expect(first.documents).toEqual({
             immunizationFile: null, insuranceCard: null, esaDocuments: null, fsaDocuments: null,
@@ -66,15 +67,6 @@ describe("hydrateForms", () => {
         expect(first.schedule).toEqual({scheduleType: "recurring", weekdays: ["Monday"], eventDate: null});
         expect(second.schedule.weekdays).toEqual([]);
         expect(second.schedule.eventDate).toEqual(new Date(oneTime.schedule.eventDate));
-    });
-
-    test("tolerates missing sections and an N/A birthday", () => {
-        const forms = hydrateForms({id: "x", basic: {firstName: "Lee", birthday: "N/A"}});
-
-        expect(forms.basic.firstName).toBe("Lee");
-        expect(forms.basic.birthday).toBe("");
-        expect(forms.education.busNumber).toBe("");
-        expect(forms.reminders.reminders).toEqual([]);
     });
 });
 

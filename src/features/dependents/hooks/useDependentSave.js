@@ -1,15 +1,11 @@
-import {useEffect, useId, useRef, useState} from "react";
+import {useId, useRef, useState} from "react";
 import {toast} from "react-toastify";
 import {addNewDependent, getNewDependentKey, updateDependent} from "../../../services/firebase/dependents";
 import {uploadFile} from "../../../services/firebase/storage";
-import {appendDependentId, buildDependentRecord, DOCUMENT_FIELDS} from "../model/profileForm";
+import {appendDependentId, buildDependentRecord, DOCUMENTS} from "../model/profileForm";
 import {useMountedRef} from "../../../hooks/useMountedRef";
 import {finishSavingToast, showSavingToast} from "../../../utils/savingToast";
 
-const PROFILE_PIC_TYPES = ["image/gif", "image/jpeg", "image/png"];
-const SAVE_CANCELLED = Symbol("save-cancelled");
-
-// Toast text and timing are unchanged from the original create/edit review pages.
 const MESSAGES = {
     create: {
         loading: "Creating dependent profile...",
@@ -25,78 +21,52 @@ const MESSAGES = {
     },
 };
 
-// Owns upload + write for the review step. The disabled Submit button blocks repeat submits;
-// a failed write shows an error and leaves the form ready to retry.
-export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) => {
+export const useDependentSave = ({user, allUsers, dependent, onSaved}) => {
     const mounted = useMountedRef();
     const [isSaving, setIsSaving] = useState(false);
     const toastId = useId();
-    const activeSave = useRef(null);
 
-    // When the user leaves the page: a save that is still uploading files is abandoned,
-    // so its loading toast goes away. A record write already sent cannot be cancelled.
-    useEffect(() => {
-        return () => {
-            const operation = activeSave.current;
+    // Kept across retries so a retry doesn't create a second record or re-upload files.
+    const newId = useRef(null);
+    const uploadedFiles = useRef(new Map());
 
-            if (operation && !operation.writeStarted) {
-                toast.dismiss(toastId);
-            }
-        };
-    }, []);
-
-    // Retries of a new profile reuse one key, so a partial earlier write is overwritten, not orphaned.
-    const newIdRef = useRef(null);
-
-    // Successful uploads are reused on retry instead of uploading the same file again.
-    const uploadsRef = useRef(new WeakMap());
-
-    // Returns {fileName, fileLink}, or null after showing the original "proceeding" error.
-    const uploadOnce = async (file, directory, errorText) => {
-        const cached = uploadsRef.current.get(file);
-
-        if (cached) {
-            return cached;
+    const upload = async (file, folder, errorMessage) => {
+        if (uploadedFiles.current.has(file)) {
+            return uploadedFiles.current.get(file);
         }
 
-        const [isSuccessful, fileLink] = await uploadFile(file, directory);
+        const [uploaded, fileLink] = await uploadFile(file, folder);
 
-        if (isSuccessful) {
-            const stored = {fileName: file.name, fileLink};
-            uploadsRef.current.set(file, stored);
-            return stored;
+        if (!uploaded) {
+            toast.error(errorMessage);
+            return null;
         }
 
-        if (mounted.current) {
-            toast.error(errorText);
-        }
-        return null;
+        const savedFile = {fileName: file.name, fileLink};
+        uploadedFiles.current.set(file, savedFile);
+        return savedFile;
     };
 
-    const uploadAll = async (forms) => {
+    const uploadFiles = async (forms) => {
         const uploads = {profilePic: null, documents: {}};
-        const profilePic = forms.basic.profilePic;
+        const picture = forms.basic.profilePic;
 
-        if (profilePic && PROFILE_PIC_TYPES.includes(profilePic.type)) {
-            uploads.profilePic = await uploadOnce(
-                profilePic,
+        if (picture) {
+            uploads.profilePic = await upload(
+                picture,
                 "dependent-profile-pictures",
-                "Error uploading profile picture. Proceeding without failing."
+                "Couldn't upload the profile picture. Saving without it."
             );
         }
 
-        for (const field of DOCUMENT_FIELDS) {
-            // The user left the page, so stop uploading the remaining files.
-            if (!mounted.current) {
-                break;
-            }
+        for (const {field} of DOCUMENTS) {
             const file = forms.documents[field];
 
             if (file) {
-                uploads.documents[field] = await uploadOnce(
+                uploads.documents[field] = await upload(
                     file,
                     "dependent-files",
-                    `Error uploading ${file.name}. Proceeding without failing.`
+                    `Couldn't upload ${file.name}. Saving without it.`
                 );
             }
         }
@@ -104,63 +74,51 @@ export const useDependentSave = ({user, allUsers, dependent = null, onSaved}) =>
         return uploads;
     };
 
-    const writeRecord = async (forms, operation) => {
-        const uploads = await uploadAll(forms);
-
-        // The user left during the uploads, so the record is not written.
-        if (!mounted.current) {
-            return SAVE_CANCELLED;
-        }
-
+    const writeRecord = (forms, uploads) => {
         if (dependent) {
             const record = buildDependentRecord({
                 forms, id: dependent.id, creatorId: user.uid, uploads, previous: dependent,
             });
-            operation.writeStarted = true;
             return updateDependent(record, dependent.id);
         }
 
-        if (!newIdRef.current) {
-            newIdRef.current = getNewDependentKey();
+        if (!newId.current) {
+            newId.current = getNewDependentKey();
         }
 
-        const id = newIdRef.current;
+        const id = newId.current;
         const record = buildDependentRecord({forms, id, creatorId: user.uid, uploads, previous: null});
-        const ownerUpdate = {dependents: appendDependentId(allUsers?.[user.uid]?.dependents, id)};
+        const ownerUpdate = {dependents: appendDependentId(allUsers[user.uid].dependents, id)};
 
-        operation.writeStarted = true;
         return addNewDependent(record, ownerUpdate, id, user.uid);
     };
 
     const save = async (forms) => {
-        setIsSaving(true);
-
         const messages = dependent ? MESSAGES.edit : MESSAGES.create;
+        setIsSaving(true);
         showSavingToast(toastId, messages.loading);
 
-        const operation = {writeStarted: false};
-        activeSave.current = operation;
+        const uploads = await uploadFiles(forms);
 
-        const isSaved = await writeRecord(forms, operation);
-        activeSave.current = null;
-
-        // The user left before the record write started, so there is nothing to report.
-        if (isSaved === SAVE_CANCELLED) {
+        // The user left the page while files were uploading, so don't save.
+        if (!mounted.current) {
             toast.dismiss(toastId);
             return;
         }
 
-        if (isSaved) {
-            // Stay "saving" while leaving the page so nothing can submit again.
-            finishSavingToast(toastId, messages.success, toast.TYPE.SUCCESS, messages.autoClose);
-            if (mounted.current) {
-                onSaved();
-            }
+        const saved = await writeRecord(forms, uploads);
+
+        if (!saved) {
+            finishSavingToast(toastId, messages.error, toast.TYPE.ERROR, messages.autoClose);
+            setIsSaving(false);
             return;
         }
 
-        finishSavingToast(toastId, messages.error, toast.TYPE.ERROR, messages.autoClose);
-        setIsSaving(false);
+        // isSaving stays true so Submit stays disabled while we leave the page.
+        finishSavingToast(toastId, messages.success, toast.TYPE.SUCCESS, messages.autoClose);
+        if (mounted.current) {
+            onSaved();
+        }
     };
 
     return {save, isSaving};

@@ -1,8 +1,5 @@
-export const fromEmailToDbString = async (email) => {
-    if (!email) {
-        throw new Error("Email cannot be empty");
-    }
-
+// Emails are stored hashed in the emailToID lookup table.
+export const hashEmail = async (email) => {
     const data = new TextEncoder().encode(email);
     const hash = await crypto.subtle.digest("SHA-256", data);
 

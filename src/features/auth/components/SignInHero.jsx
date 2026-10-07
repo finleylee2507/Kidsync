@@ -2,7 +2,6 @@ import React from "react";
 import styles from "./Auth.module.css";
 import landingImage from "../../../assets/images/Group6195.png";
 
-// Left half of the sign-in page: illustration and product pitch.
 const SignInHero = () => {
     return (
         <div className={styles.leftContainer}>

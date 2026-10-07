@@ -2,7 +2,8 @@ import React from "react";
 import {describe, expect, test, vi} from "vitest";
 import {render, screen} from "@testing-library/react";
 import ExistingAccessModal from "../ManageAccessDialog";
-import {caretaker, dependent} from "../../../../tests/fixtures";
+import {caretaker, dependent, owner} from "../../../../tests/fixtures";
+import {SessionFixture} from "../../../../tests/SessionFixture";
 
 vi.mock("../../../../services/firebase/auth", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
@@ -13,8 +14,9 @@ vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../te
 
 const renderModal = (dependentRecord, allUsers = {[caretaker.id]: caretaker}) => {
     render(
-        <ExistingAccessModal allUsers={allUsers} isOpen handleModalState={vi.fn()}
-            dependent={dependentRecord}/>
+        <SessionFixture user={{uid: owner.id}} allUsers={allUsers}>
+            <ExistingAccessModal opened onClose={vi.fn()} dependent={dependentRecord}/>
+        </SessionFixture>
     );
 };
 

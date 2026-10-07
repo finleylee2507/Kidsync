@@ -9,38 +9,33 @@ import {useMountedRef} from "../hooks/useMountedRef";
 import {splitDisplayName} from "../features/account/model/profileName";
 import {toUserUpdate, uploadProfilePicture} from "../features/account/model/profileSave";
 import {updateUser} from "../services/firebase/accounts";
+import {requiredPhone} from "../utils/validation";
 import {finishSavingToast, showSavingToast} from "../utils/savingToast";
 import {paths} from "../routes/paths";
 import styles from "./AccountSetupPage.module.css";
 
-const AccountSetupForm = ({user, profile}) => {
+const AccountSetupPage = () => {
+    const {user, profile} = useSession();
     const navigate = useNavigate();
     const mounted = useMountedRef();
     const toastId = useId();
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const name = profile.isThirdParty ? splitDisplayName(user.displayName) : {firstName: "", lastName: ""};
+    // Google sign-ins already have a name; email sign-ups start blank.
+    const {firstName, lastName} = splitDisplayName(profile.displayName);
     const form = useForm({
-        initialValues: {...name, email: user.email, phoneNumber: "", profilePic: null},
-        validate: {
-            email: (value) => /^\S+@\S+$/.test(value) ? null : "Invalid email",
-            phoneNumber: (value) => {
-                if (!value) {
-                    return "Please enter a phone number";
-                }
-                return /^\+1 \(\d{3}\) \d{3}-\d{4}$/.test(value) ? null : "Invalid phone number";
-            },
-        },
+        initialValues: {firstName, lastName, email: profile.email, phoneNumber: "", profilePic: null},
+        validate: {phoneNumber: requiredPhone},
     });
 
     const createProfile = async (values) => {
         setIsSubmitting(true);
         showSavingToast(toastId, "We're creating your profile... Please wait.");
 
-        // Without a new picture, use the sign-in provider's picture (Google etc.) if there is one.
+        // Fall back to the Google profile picture, if there is one.
         const providerPicture = user.photoURL || "N/A";
         const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, providerPicture);
 
-        // Leaving during upload cancels the profile write that has not started yet.
+        // The user left while the picture was uploading, so don't save.
         if (!mounted.current) {
             toast.dismiss(toastId);
             return;
@@ -66,7 +61,7 @@ const AccountSetupForm = ({user, profile}) => {
             finishSavingToast(toastId, "Successfully created profile! Welcome to Kidsync! 😊", toast.TYPE.SUCCESS);
         }
 
-        // A background save must not pull the user away from their new page.
+        // Don't navigate if the user has already moved to another page.
         if (mounted.current) {
             navigate(paths.home);
         }
@@ -104,11 +99,6 @@ const AccountSetupForm = ({user, profile}) => {
             </div>
         </Container>
     );
-};
-
-const AccountSetupPage = () => {
-    const {user, profile} = useSession();
-    return <AccountSetupForm key={user.uid} user={user} profile={profile}/>;
 };
 
 export default AccountSetupPage;

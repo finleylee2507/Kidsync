@@ -5,15 +5,15 @@ import {MemoryRouter, Route, Routes} from "react-router-dom";
 import {ToastContainer, toast} from "react-toastify";
 import GrantAccessDialog from "../GrantAccessDialog";
 import {NavigationFixture} from "../../../../tests/NavigationFixture";
-const GrantAccessRoute = (props) => <NavigationFixture renderPage={(navigate) => <GrantAccessDialog {...props}
-    handleModalState={(open) => {
-        props.handleModalState(open);
-        if (!open) {
-            navigate("/dependents");
-        }
-    }}/>}/>;
+import {SessionFixture} from "../../../../tests/SessionFixture";
 import {addNewClient} from "../../../../services/firebase/sharing";
 import {caretaker, dependent, owner} from "../../../../tests/fixtures";
+
+const GrantAccessRoute = (props) => <NavigationFixture renderPage={(navigate) => <GrantAccessDialog {...props}
+    onClose={() => {
+        props.onClose();
+        navigate("/dependents");
+    }}/>}/>;
 
 vi.mock("../../../../services/firebase/auth", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
@@ -32,22 +32,21 @@ const renderShare = async ({
 } = {}) => {
     closeModal = vi.fn();
     render(
-        <MemoryRouter initialEntries={["/share"]}>
-            <ToastContainer/>
-            <Routes>
-                <Route path="/share" element={
-                    <GrantAccessRoute user={{uid: owner.id}}
-                        allUsers={{[owner.id]: owner, [caretaker.id]: caretakerRecord}}
-                        allDependents={{[dependent.id]: dependentRecord}}
-                        emailToIDMapping={{
-                            "82a430687bf78d6812c1fb0c12180dbdb9f4e3ff537dba38e0895c47ea93622d": caretaker.id,
-                        }}
-                        isOpen handleModalState={closeModal}
-                        dependentName="Sam Demo" dependentID={dependent.id}/>
-                }/>
-                <Route path="/dependents" element={<h1>Shared profiles</h1>}/>
-            </Routes>
-        </MemoryRouter>
+        <SessionFixture user={{uid: owner.id}} allUsers={{[owner.id]: owner, [caretaker.id]: caretakerRecord}}>
+            <MemoryRouter initialEntries={["/share"]}>
+                <ToastContainer/>
+                <Routes>
+                    <Route path="/share" element={
+                        <GrantAccessRoute dependent={dependentRecord}
+                            emailToID={{
+                                "82a430687bf78d6812c1fb0c12180dbdb9f4e3ff537dba38e0895c47ea93622d": caretaker.id,
+                            }}
+                            opened onClose={closeModal}/>
+                    }/>
+                    <Route path="/dependents" element={<h1>Shared profiles</h1>}/>
+                </Routes>
+            </MemoryRouter>
+        </SessionFixture>
     );
     await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -116,7 +115,7 @@ describe("profile sharing", () => {
             caretaker.id,
             dependent.id
         );
-        expect(closeModal).toHaveBeenCalledWith(false);
+        expect(closeModal).toHaveBeenCalledTimes(1);
         expect(network.mock.calls.length).toBe(0);
     });
 

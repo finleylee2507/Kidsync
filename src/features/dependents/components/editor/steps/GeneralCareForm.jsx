@@ -9,7 +9,6 @@ const GeneralCareForm = ({formData, nextStep, prevStep, setFormData}) => {
         initialValues: formData,
     });
 
-    // Keep unsaved edits from this step when going back.
     const handleBack = () => {
         setFormData(form.values);
         prevStep();
@@ -62,7 +61,6 @@ const GeneralCareForm = ({formData, nextStep, prevStep, setFormData}) => {
 
                 <TimeInput
                     label="Bed Time"
-                    format="12"
                     {...form.getInputProps("bedTime")}
                     size="lg"
                     radius="md"

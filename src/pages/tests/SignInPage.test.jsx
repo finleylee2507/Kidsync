@@ -7,7 +7,7 @@ import {SessionContext} from "../../context/SessionProvider";
 import {__resetAuthUser, __setAuthUser} from "../../tests/firebaseMock";
 import {addNewUser, updateUser} from "../../services/firebase/accounts";
 import {signInWithEmail, signInWithGoogle, subscribeToAuth} from "../../services/firebase/auth";
-import {fromEmailToDbString} from "../../features/account/model/emailLookup";
+import {hashEmail} from "../../features/account/model/emailLookup";
 
 // Only the Firebase boundary is faked. The page, Router, and email hash are real.
 vi.mock("../../services/firebase/auth", async () => (await import("../../tests/firebaseMock")).firebaseMock);
@@ -68,12 +68,15 @@ const createDeferred = () => {
     return deferred;
 };
 
+// Inside act because a still-mounted page re-renders when a write settles.
 const settleOpenDeferreds = async () => {
-    while (openDeferreds.length > 0) {
-        openDeferreds.pop().resolve(false);
-    }
+    await act(async () => {
+        while (openDeferreds.length > 0) {
+            openDeferreds.pop().resolve(false);
+        }
 
-    await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+    });
 };
 
 const landingTree = (props, {strict = false} = {}) => {
@@ -187,7 +190,7 @@ describe("Landing", () => {
             expect(await screen.findByText("Create profile page")).toBeTruthy();
             expect(addNewUser).toHaveBeenCalledTimes(1);
 
-            const expectedHash = await fromEmailToDbString(PASSWORD_USER.email);
+            const expectedHash = await hashEmail(PASSWORD_USER.email);
             expect(addNewUser).toHaveBeenCalledWith(
                 {
                     displayName: "",

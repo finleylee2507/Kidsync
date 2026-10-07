@@ -1,4 +1,4 @@
-// RTDB lists may be arrays, keyed objects or absent after the last item is removed.
+// Firebase can return a list as an array, an object, or nothing at all.
 export const toList = (value) => {
     if (Array.isArray(value)) {
         return value;

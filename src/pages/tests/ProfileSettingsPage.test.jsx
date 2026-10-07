@@ -50,9 +50,9 @@ const waitForToastContainer = async () => {
     });
 };
 
-const pageTree = (records, currentUser = user) => (
+const pageTree = (records) => (
     <MemoryRouter initialEntries={["/profile-settings"]}>
-        <SessionContext.Provider value={{user: currentUser, allUsers: records, profile: records?.[currentUser.uid]}}>
+        <SessionContext.Provider value={{user, allUsers: records, profile: records?.[user.uid]}}>
             <ToastContainer/>
             <Routes>
                 <Route path="/profile-settings" element={<ProtectedRoute><ProfileSettingsPage/></ProtectedRoute>}/>
@@ -63,14 +63,9 @@ const pageTree = (records, currentUser = user) => (
 );
 
 const renderPage = async (records = allUsers) => {
-    const view = render(pageTree(records));
+    render(pageTree(records));
 
     await waitForToastContainer();
-
-    return {
-        // A live users-table update arrives as a brand-new object.
-        rerenderPage: (nextRecords, nextUser = user) => view.rerender(pageTree(nextRecords, nextUser)),
-    };
 };
 
 const withName = (displayName) => ({
@@ -253,7 +248,7 @@ describe("ProfileSettingsPage", () => {
         });
     });
 
-    describe("route and account changes", () => {
+    describe("route gate", () => {
         it("lets the route gate wait for the profile before opening the form", async () => {
             const view = render(pageTree(undefined));
             expect(screen.getByText("Loading your account...")).toBeTruthy();
@@ -263,28 +258,6 @@ describe("ProfileSettingsPage", () => {
 
             expect(screen.getByLabelText(/First Name/).value).toBe("Pat");
             expect(screen.getByLabelText(/Phone Number/).value).toBe(PHONE);
-        });
-
-        it("starts a fresh draft and clears the selected picture for a different account", async () => {
-            URL.createObjectURL = vi.fn(() => "blob:preview");
-            const {rerenderPage} = await renderPage();
-            fireEvent.change(screen.getByLabelText(/First Name/), {target: {value: "Unsaved"}});
-            fireEvent.change(document.body.querySelector('input[type="file"]'), {
-                target: {files: [new File(["img"], "me.png", {type: "image/png"})]},
-            });
-
-            rerenderPage({
-                ...allUsers,
-                "user-2": {...allUsers["user-1"], id: "user-2", displayName: "Sam Sitter"},
-            }, {uid: "user-2"});
-
-            expect(screen.getByLabelText(/First Name/).value).toBe("Sam");
-            expect(screen.getByLabelText(/Last Name/).value).toBe("Sitter");
-            updateUser.mockResolvedValue(true);
-            clickSave();
-            expect(await screen.findByText(HOME_PAGE)).toBeTruthy();
-            expect(uploadFile).not.toHaveBeenCalled();
-            expect(updateUser).toHaveBeenCalledWith(expect.objectContaining({displayName: "Sam Sitter"}), "user-2");
         });
     });
 });

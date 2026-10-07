@@ -12,7 +12,6 @@ const contentClassFor = (step) => {
     return step === REMINDER_STEP ? styles.reminderContent : styles.reviewContent;
 };
 
-// Page frame shared by create and edit: Return confirmation, progress bar and step content.
 const WizardShell = ({step, lastStep, children, onReturn}) => {
     const [isOpenModal, setIsOpenModal] = useState(false);
 
@@ -27,7 +26,7 @@ const WizardShell = ({step, lastStep, children, onReturn}) => {
             sx={{
                 backgroundColor: "#E7E5F4",
                 height: "100%",
-                minHeight: "calc(100vh - 0px)",
+                minHeight: "100vh",
             }}
         >
             <Modal

@@ -1,34 +1,14 @@
-// Pure reminder-row helpers shared by the reminder step components.
-
-const SCHEDULE_MESSAGES = {
-    typeRequired: "Schedule type is required",
-    weekdayRequired: "Please select at least one weekday",
-    dateRequired: "Event date is required",
-};
-
-const SCHEDULE_ERROR_TEXT = Object.values(SCHEDULE_MESSAGES);
-
-// A brand-new, empty reminder row.
 export const createEmptyReminder = () => ({
-    time: null,
+    time: "",
     taskName: "",
     schedule: {scheduleType: "", eventDate: null, weekdays: []},
 });
 
-// True when the row has picked weekdays or a date (drives "Add" vs "Edit Schedule").
 export const hasSchedule = (schedule) => {
     return schedule.weekdays.length > 0 || Boolean(schedule.eventDate);
 };
 
-// The trigger button looks "filled" once a matching schedule has been picked.
-export const isScheduleButtonFilled = (schedule) => {
-    const isEmpty = schedule.weekdays.length === 0
-        && (schedule.scheduleType !== "oneTime" || !schedule.eventDate);
-
-    return !isEmpty;
-};
-
-// Field errors keyed by Mantine form path, e.g. {"reminders.0.time": {message, index}}.
+// Errors are keyed by form path, e.g. {"reminders.0.time": "Time is required"}.
 export const validateReminders = (reminders) => {
     const errors = {};
 
@@ -37,30 +17,21 @@ export const validateReminders = (reminders) => {
         const {schedule} = reminder;
 
         if (!reminder.time) {
-            errors[`${path}.time`] = {message: "Time is required", index};
+            errors[`${path}.time`] = "Time is required";
         }
 
         if (!reminder.taskName) {
-            errors[`${path}.taskName`] = {message: "Task name is required", index};
+            errors[`${path}.taskName`] = "Task name is required";
         }
 
         if (!schedule.scheduleType) {
-            errors[`${path}.schedule.scheduleType`] = {message: SCHEDULE_MESSAGES.typeRequired, index};
+            errors[`${path}.schedule.scheduleType`] = "Schedule type is required";
         } else if (schedule.scheduleType === "recurring" && schedule.weekdays.length === 0) {
-            errors[`${path}.schedule.weekdays`] = {message: SCHEDULE_MESSAGES.weekdayRequired, index};
+            errors[`${path}.schedule.weekdays`] = "Please select at least one weekday";
         } else if (schedule.scheduleType === "oneTime" && !schedule.eventDate) {
-            errors[`${path}.schedule.eventDate`] = {message: SCHEDULE_MESSAGES.dateRequired, index};
+            errors[`${path}.schedule.eventDate`] = "Event date is required";
         }
     });
 
     return errors;
-};
-
-// Row indexes whose schedule editor must open so the user can see the schedule error.
-export const rowsNeedingSchedule = (errors) => {
-    const indexes = Object.values(errors)
-        .filter((error) => SCHEDULE_ERROR_TEXT.includes(error.message))
-        .map((error) => error.index);
-
-    return [...new Set(indexes)];
 };

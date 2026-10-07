@@ -35,4 +35,4 @@ export const getFirebaseClients = (env = import.meta.env ?? {}) => {
     return clients;
 };
 
-export const {firebase, auth, database, storage} = getFirebaseClients();
+export const {auth, database, storage} = getFirebaseClients();

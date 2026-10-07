@@ -2,29 +2,14 @@ import React from "react";
 import {Button, FileInput, Group, Text} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import RecentUpload from "./RecentUpload";
+import {DOCUMENTS} from "../../../model/profileForm";
 import styles from "./DependentForm.module.css";
 
-// Upload fields in display order; labels are unchanged from the original form.
-const DOCUMENT_INPUTS = [
-    {field: "immunizationFile", label: "Immunization Records"},
-    {field: "insuranceCard", label: "Insurance Card"},
-    {field: "esaDocuments", label: "ESA Documents"},
-    {field: "fsaDocuments", label: "FSA Documents"},
-];
-
-const DocumentsForm = ({
-                           formData,
-                           nextStep,
-                           prevStep,
-                           setFormData,
-                           isEditMode,
-                           oldFormData,
-                       }) => {
+const DocumentsForm = ({formData, nextStep, prevStep, setFormData, savedDocuments}) => {
     const form = useForm({
         initialValues: formData,
     });
 
-    // Keep unsaved edits from this step when going back.
     const handleBack = () => {
         setFormData(form.values);
         prevStep();
@@ -41,7 +26,7 @@ const DocumentsForm = ({
                     nextStep();
                 })}
             >
-                {DOCUMENT_INPUTS.map(({field, label}) => (
+                {DOCUMENTS.map(({field, label}) => (
                     <React.Fragment key={field}>
                         <FileInput
                             label={label}
@@ -49,12 +34,10 @@ const DocumentsForm = ({
                             size="lg"
                             radius="md"
                         />
-                        {isEditMode && (
-                            <RecentUpload
-                                storedFile={oldFormData?.[field]}
-                                hasNewFile={Boolean(form.values[field])}
-                            />
-                        )}
+                        <RecentUpload
+                            storedFile={savedDocuments?.[field]}
+                            hasNewFile={Boolean(form.values[field])}
+                        />
                     </React.Fragment>
                 ))}
 

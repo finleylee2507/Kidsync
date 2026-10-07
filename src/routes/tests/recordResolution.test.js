@@ -3,8 +3,8 @@ import {resolveClientAccess} from "../../features/sharing/model/access";
 import {resolveOwnedDependent} from "../../features/dependents/model/selectors";
 import {caretaker, dependent, owner} from "../../tests/fixtures";
 
-const ownerArgs = (record) => ({
-    id: dependent.id, user: {uid: owner.id}, profile: owner, records: {[dependent.id]: record},
+const ownerArgs = (record, profile = owner) => ({
+    id: dependent.id, profile, records: {[dependent.id]: record},
 });
 const clientArgs = (record, permissions = ["basic"]) => ({
     id: dependent.id,
@@ -19,7 +19,7 @@ describe("durable record resolution", () => {
 
     test("rejects missing and unowned records", () => {
         expect(resolveOwnedDependent(ownerArgs(undefined))).toBeNull();
-        expect(resolveOwnedDependent(ownerArgs({...dependent, creator: "someone-else"}))).toBeNull();
+        expect(resolveOwnedDependent(ownerArgs(dependent, {...owner, dependents: []}))).toBeNull();
     });
 
     test("returns the child with the caretaker's current permissions", () => {

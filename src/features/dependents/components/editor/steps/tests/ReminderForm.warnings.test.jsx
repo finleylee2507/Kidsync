@@ -19,7 +19,7 @@ const addRow = async () => {
 };
 
 describe("ReminderForm input warnings", () => {
-    test("adding and typing in a new row logs no React input warnings and keeps null time unsaved", async () => {
+    test("adding and typing in a new row logs no React input warnings and keeps a blank time unsaved", async () => {
         const errors = vi.spyOn(console, "error").mockImplementation(() => {});
 
         try {
@@ -29,7 +29,7 @@ describe("ReminderForm input warnings", () => {
             expect(screen.getByLabelText("Time for reminder 1").value).toBe("");
             fireEvent.change(screen.getByLabelText("Task for reminder 1"), {target: {value: "Nap"}});
             fireEvent.click(screen.getByRole("button", {name: "Back"}));
-            expect(setFormData.mock.calls[0][0].reminders[0]).toMatchObject({time: null, taskName: "Nap"});
+            expect(setFormData.mock.calls[0][0].reminders[0]).toMatchObject({time: "", taskName: "Nap"});
 
             fireEvent.change(screen.getByLabelText("Time for reminder 1"), {target: {value: "13:00"}});
             expect(screen.getByLabelText("Time for reminder 1").value).toBe("13:00");

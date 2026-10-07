@@ -1,6 +1,6 @@
 import {useEffect, useRef} from "react";
 
-// Async form results may finish after navigation. Do not move an inactive screen.
+// For async handlers that shouldn't navigate or toast after the user has left the page.
 export const useMountedRef = () => {
     const mounted = useRef(false);
 

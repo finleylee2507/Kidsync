@@ -12,12 +12,12 @@ const EditDependentPage = () => {
     const navigate = useNavigate();
     const {user, profile, allUsers} = useSession();
     const {records, loading, error} = useDependentRecords();
-    const dependent = resolveOwnedDependent({id: dependentId, user, profile, records});
+    const dependent = resolveOwnedDependent({id: dependentId, profile, records});
     const returnToList = () => navigate(paths.dependents);
 
     return (
         <AsyncContent loading={loading} error={error}>
-            {dependent ? <DependentProfileEditor key={`${user.uid}:${dependentId}`} dependent={dependent}
+            {dependent ? <DependentProfileEditor key={dependentId} dependent={dependent}
                 user={user} allUsers={allUsers} onSaved={returnToList} onReturn={returnToList}/>
                 : <Navigate to={paths.dependents} replace state={profileUnavailableState}/>}
         </AsyncContent>

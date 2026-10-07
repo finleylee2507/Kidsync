@@ -5,7 +5,8 @@ import {ToastContainer, toast} from "react-toastify";
 import ExistingAccessRow from "../AccessRow";
 import {updateDependent} from "../../../../services/firebase/dependents";
 import {updateUser} from "../../../../services/firebase/accounts";
-import {caretaker, dependent} from "../../../../tests/fixtures";
+import {caretaker, dependent, owner} from "../../../../tests/fixtures";
+import {SessionFixture} from "../../../../tests/SessionFixture";
 
 vi.mock("../../../../services/firebase/auth", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
@@ -16,12 +17,10 @@ vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../te
 
 const renderAccess = (userRecord = caretaker, record = dependent) => {
     const close = vi.fn();
-    render(<>
+    render(<SessionFixture user={{uid: owner.id}} allUsers={{[caretaker.id]: userRecord}}>
         <ToastContainer/>
-        <ExistingAccessRow allUsers={{[caretaker.id]: userRecord}}
-            caretaker={dependent.caretakers[0]} dependent={record}
-            handleModalState={close}/>
-    </>);
+        <ExistingAccessRow caretaker={dependent.caretakers[0]} dependent={record} onRevoked={close}/>
+    </SessionFixture>);
     return close;
 };
 
@@ -66,7 +65,7 @@ describe("caretaker access termination", () => {
         expect(updateDependent).toHaveBeenCalledWith(
             expect.objectContaining({caretakers: []}), dependent.id
         );
-        expect(close).toHaveBeenCalledWith(false);
+        expect(close).toHaveBeenCalledTimes(1);
     });
 
     test("preserves care and client links for other children", async () => {

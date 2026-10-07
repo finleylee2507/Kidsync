@@ -1,5 +1,7 @@
 import {useEffect, useState} from "react";
+import {useSession} from "../../../hooks/useSession";
 import {isAuthenticatedThroughThirdParty} from "../../../services/firebase/auth";
+import {paths} from "../../../routes/paths";
 import {getAccountTask, provisionProfile, recordThirdPartyProvider, startAccountTask} from "./accountTasks";
 import {attemptEmailSignIn, attemptGoogleSignIn} from "./signInAttempts";
 
@@ -10,37 +12,35 @@ const NO_EMAIL_MESSAGE =
 const PROVIDER_UPDATE_FAILED_MESSAGE =
     "We couldn't save your new sign-in provider. Your account is fine and you can keep using Kidsync.";
 
-// Button requests and account setup have separate jobs. Neither one navigates;
-// the page chooses its destination from the current session and account result.
-const useSignInController = ({user, allUsers, dataError = null}) => {
+// Handles the sign-in buttons and, once signed in, creates or updates the users record.
+// The page redirects when `destination` is set.
+const useSignInController = () => {
+    const {user, allUsers, usersError} = useSession();
     const [signIn, setSignIn] = useState({method: null, error: ""});
     const [account, setAccount] = useState(null);
     const record = allUsers?.[user?.uid];
-    const ready = Boolean(user) && allUsers !== undefined && !dataError;
+    const ready = Boolean(user) && allUsers !== undefined && !usersError;
     const accountForUser = account?.user === user ? account : null;
     const needsProviderUpdate = ready && record?.isProfileCompleted
         && isAuthenticatedThroughThirdParty(user) && !record.isThirdParty;
 
-    // A remounted page can join a write that the previous page already started.
+    // Pick up a write that's already running (e.g. after a remount).
     const sharedTask = ready ? getAccountTask(user.uid) : null;
     const pendingTask = accountForUser?.status === "pending" ? accountForUser.task : sharedTask;
 
     useEffect(() => {
-        // Signing out clears this screen's result, not the shared in-flight write.
         if (!user) {
             setAccount(null);
             return;
         }
-        // Wait for account data. Keep this attempt's result until the user retries.
         if (!ready || accountForUser) {
             return;
         }
 
-        // Recheck shared work here: React may replay the effect without another render.
+        // StrictMode can run this twice, so check for a running write again.
         let task = getAccountTask(user.uid);
         if (!task) {
             if (!record) {
-                // A profile cannot be created without its email-directory entry.
                 if (!user.email) {
                     setAccount({user, status: "missing-email"});
                     return;
@@ -56,7 +56,7 @@ const useSignInController = ({user, allUsers, dataError = null}) => {
         setAccount({user, task, status: "pending"});
         task.promise.then((succeeded) => {
             setAccount((current) => {
-                // A late result must not replace another user's or a newer attempt's result.
+                // Ignore results from an older attempt.
                 if (current?.user !== user || current.task !== task) {
                     return current;
                 }
@@ -70,16 +70,19 @@ const useSignInController = ({user, allUsers, dataError = null}) => {
         const message = await attempt();
         setSignIn({method: null, error: message || ""});
 
-        // Only a successful sign-in retries account work; closing Google's popup does not.
+        // A new successful sign-in retries a failed setup.
         if (message === null) {
-            setAccount((current) => current?.status === "failed" || current?.status === "missing-email"
-                ? null : current);
+            setAccount((current) => {
+                if (current?.status === "failed" || current?.status === "missing-email") {
+                    return null;
+                }
+                return current;
+            });
         }
     };
 
     let accountError = "";
     let providerNotice = "";
-    // Dismissing an error hides its message but does not restart a failed write.
     if (accountForUser?.status === "missing-email" && !accountForUser.dismissed) {
         accountError = NO_EMAIL_MESSAGE;
     }
@@ -95,22 +98,21 @@ const useSignInController = ({user, allUsers, dataError = null}) => {
     if (pendingTask) {
         statusMessage = pendingTask.kind === "provision"
             ? "Setting up your account..." : "Saving your sign-in details...";
-    } else if (user && allUsers === undefined && !dataError) {
+    } else if (user && allUsers === undefined && !usersError) {
         statusMessage = "Loading your account...";
     }
 
     let destination = null;
-    // A read error pauses navigation, but the completed write remains in account state.
     if (ready && !pendingTask) {
         if (accountForUser?.status === "success") {
-            destination = accountForUser.task.kind === "provision" ? "setup" : "home";
+            destination = accountForUser.task.kind === "provision" ? paths.accountSetup : paths.home;
         } else if (accountForUser?.continued) {
-            destination = "home";
+            destination = paths.home;
         } else if (!accountForUser && record) {
             if (!record.isProfileCompleted) {
-                destination = "setup";
+                destination = paths.accountSetup;
             } else if (!needsProviderUpdate) {
-                destination = "home";
+                destination = paths.home;
             }
         }
     }
@@ -119,7 +121,7 @@ const useSignInController = ({user, allUsers, dataError = null}) => {
         destination,
         pendingSignIn: signIn.method,
         isBusy: signIn.method !== null || Boolean(pendingTask),
-        hasDataError: Boolean(dataError),
+        hasDataError: Boolean(usersError),
         alertMessage: signIn.error || accountError,
         providerNotice,
         statusMessage,
@@ -127,7 +129,7 @@ const useSignInController = ({user, allUsers, dataError = null}) => {
         signInWithGoogle: () => runSignIn("google", attemptGoogleSignIn),
         dismissAlert: () => {
             setSignIn((current) => ({...current, error: ""}));
-            setAccount((current) => current ? {...current, dismissed: true} : current);
+            setAccount((current) => (current ? {...current, dismissed: true} : current));
         },
         continueToKidsync: () => setAccount((current) => ({...current, continued: true})),
     };

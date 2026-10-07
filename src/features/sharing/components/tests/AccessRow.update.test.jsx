@@ -5,7 +5,8 @@ import {toast} from "react-toastify";
 import ExistingAccessRow from "../AccessRow";
 import {updateDependent} from "../../../../services/firebase/dependents";
 import {updateUser} from "../../../../services/firebase/accounts";
-import {caretaker, dependent} from "../../../../tests/fixtures";
+import {caretaker, dependent, owner} from "../../../../tests/fixtures";
+import {SessionFixture} from "../../../../tests/SessionFixture";
 
 vi.mock("../../../../services/firebase/auth", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
@@ -15,8 +16,9 @@ vi.mock("../../../../services/firebase/storage", async () => (await import("../.
 vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 
 const renderRow = (user = caretaker, child = dependent) => render(
-    <ExistingAccessRow allUsers={{[caretaker.id]: user}} dependent={child}
-        caretaker={dependent.caretakers[0]} handleModalState={vi.fn()}/>
+    <SessionFixture user={{uid: owner.id}} allUsers={{[caretaker.id]: user}}>
+        <ExistingAccessRow dependent={child} caretaker={dependent.caretakers[0]} onRevoked={vi.fn()}/>
+    </SessionFixture>
 );
 
 beforeEach(() => {

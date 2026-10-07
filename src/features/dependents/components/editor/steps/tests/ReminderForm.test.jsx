@@ -184,7 +184,7 @@ describe("ReminderForm", () => {
         expect(draft.reminders).toHaveLength(3);
         expect(draft.reminders[0].taskName).toBe("Late breakfast");
         expect(draft.reminders[2]).toEqual({
-            time: null, taskName: "", schedule: {scheduleType: "", eventDate: null, weekdays: []},
+            time: "", taskName: "", schedule: {scheduleType: "", eventDate: null, weekdays: []},
         });
         expect(prevStep).toHaveBeenCalledTimes(1);
         expect(nextStep).not.toHaveBeenCalled();

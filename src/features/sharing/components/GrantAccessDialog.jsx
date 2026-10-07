@@ -5,39 +5,38 @@ import {useMediaQuery} from "@mantine/hooks";
 import useGrantAccess from "../hooks/useGrantAccess";
 import styles from "./GrantAccessDialog.module.css";
 
-const GrantAccessDialog = ({user, allUsers, allDependents, emailToIDMapping,
-    isOpen, handleModalState, dependentName, dependentID}) => {
+const GrantAccessDialog = ({dependent, emailToID, opened, onClose}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
-    const {grant, isSubmitting} = useGrantAccess({user, allUsers, allDependents,
-        emailToIDMapping, dependentId: dependentID});
-    const form = useForm({initialValues: {
-        email: "", accessGranted: ["emergency"], relationship: "", otherRelationship: "",
-    }});
+    const {grant, isSubmitting} = useGrantAccess({dependent, emailToID});
+    const form = useForm({
+        initialValues: {email: "", accessGranted: ["emergency"], relationship: "", otherRelationship: ""},
+    });
+
     const close = () => {
-        if (!isSubmitting) {
-            form.reset();
-            handleModalState(false);
-        }
+        form.reset();
+        onClose();
     };
+
     const submit = async (values) => {
         const result = await grant(values);
-
-        // No result means the user left the page before the grant was written.
-        if (!result) {
-            return;
-        }
-
         form.setErrors(result.fieldErrors);
+
         if (result.success) {
-            form.reset();
-            handleModalState(false);
+            close();
         }
     };
 
     return (
-        <Modal opened={isOpen} onClose={close} closeOnEscape={!isSubmitting}
-            withCloseButton={!isSubmitting} closeOnClickOutside={false} fullScreen={isMobile}
-            title={`Share ${dependentName}'s Profile With`} size="xl">
+        <Modal
+            opened={opened}
+            onClose={close}
+            closeOnEscape={!isSubmitting}
+            withCloseButton={!isSubmitting}
+            closeOnClickOutside={false}
+            fullScreen={isMobile}
+            title={`Share ${dependent.basic.firstName} ${dependent.basic.lastName}'s Profile With`}
+            size="xl"
+        >
             <form onSubmit={form.onSubmit(submit)}>
                 <Grid gutter="xl" justify="center">
                     <Grid.Col span={6}>
@@ -64,7 +63,7 @@ const GrantAccessDialog = ({user, allUsers, allDependents, emailToIDMapping,
                                 <Checkbox value="basic" label="Basic" color="indigo"/>
                                 <Checkbox value="reminders" label="Reminders" color="indigo"/>
                                 <Checkbox value="generalCare" label="General Care" color="indigo"/>
-                                <Checkbox value="emergency" label="Emergency" checked disabled/>
+                                <Checkbox value="emergency" label="Emergency" disabled/>
                                 <Checkbox value="education" label="Education" color="indigo"/>
                                 <Checkbox value="documents" label="Documents" color="indigo"/>
                             </Group>

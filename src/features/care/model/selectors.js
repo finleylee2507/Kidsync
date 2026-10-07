@@ -1,6 +1,6 @@
 import {toList} from "../../../utils/list";
 
-export const selectClientLinks = (profile) => toList(profile?.clients);
+export const selectClientLinks = (profile) => toList(profile.clients);
 
 // Client links whose child record still exists.
 export const selectVisibleClientLinks = (profile, records) =>
@@ -9,7 +9,7 @@ export const selectVisibleClientLinks = (profile, records) =>
 export const selectInCareIDs = (profile, records) => {
     const links = selectClientLinks(profile);
 
-    return toList(profile?.currentlyInCare).filter((id) =>
+    return toList(profile.currentlyInCare).filter((id) =>
         Boolean(records?.[id]) && links.some((client) => client.id === id)
     );
 };

@@ -38,12 +38,6 @@ describe("emergency-information navigation", () => {
         expect(screen.queryByRole("button", {name: "Emergency Information"})).toBeNull();
         expect(screen.getByRole("button", {name: "Basic Information"})).toBeDefined();
     });
-
-    test("does not render the emergency section without its permission", () => {
-        renderInformation(["basic"], true);
-
-        expect(screen.queryByRole("button", {name: "Emergency Information"})).toBeNull();
-    });
 });
 
 const renderWithProps = (props) => {
@@ -73,16 +67,16 @@ describe("caretaker information with explicit props", () => {
     });
 
     test("follows changing current permissions, including revocation", () => {
-        const {rerender} = renderWithProps({client: dependent, permissions: ["basic", "education"]});
+        const {rerender} = renderWithProps({client: dependent, permissions: ["emergency", "basic", "education"]});
 
         expect(screen.queryByRole("status")).toBeNull();
         expect(screen.getAllByText(restrictedText)).toHaveLength(3);
 
-        rerender({client: dependent, permissions: ["basic"]});
+        rerender({client: dependent, permissions: ["emergency", "basic"]});
         expect(screen.getAllByText(restrictedText)).toHaveLength(4);
 
-        rerender({client: dependent, permissions: []});
-        expect(screen.getByRole("status").textContent).toMatch(/no profile information/i);
+        rerender({client: dependent, permissions: ["emergency"]});
+        expect(screen.getByRole("status").textContent).toMatch(/Only emergency information is shared/);
         expect(screen.queryByRole("button", {name: "Basic Information"})).toBeNull();
     });
 

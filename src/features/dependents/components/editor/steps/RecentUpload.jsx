@@ -2,7 +2,7 @@ import React from "react";
 import {Anchor, Text} from "@mantine/core";
 import {isStoredFile} from "../../../model/profileForm";
 
-// Edit mode: link to the file saved earlier, shown until the user picks a replacement.
+// When editing, links to the saved file until a new one is picked.
 const RecentUpload = ({storedFile, hasNewFile}) => {
     if (hasNewFile || !isStoredFile(storedFile)) {
         return null;

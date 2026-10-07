@@ -1,19 +1,20 @@
 import {toList} from "../../../utils/list";
 
-// Pure conversions between a stored dependent record and the wizard's step form state.
-// The stored schema is unchanged: blank optional values are saved as "N/A", dates as UTC strings,
-// and medications/allergies live in generalCare.
+// Converts between a saved dependent record and the editor's form state.
+// Blank optional fields are saved as "N/A" and dates as UTC strings.
 
-export const NOT_AVAILABLE = "N/A";
+export const DOCUMENTS = [
+    {field: "immunizationFile", label: "Immunization Records"},
+    {field: "insuranceCard", label: "Insurance Card"},
+    {field: "esaDocuments", label: "ESA Documents"},
+    {field: "fsaDocuments", label: "FSA Documents"},
+];
 
-export const DOCUMENT_FIELDS = ["immunizationFile", "insuranceCard", "esaDocuments", "fsaDocuments"];
-
-// Fresh empty state for every wizard step (a new object each call).
 export const createEmptyForms = () => ({
     basic: {
         firstName: "",
         lastName: "",
-        birthday: "",
+        birthday: null,
         relationship: "",
         preferredPronouns: "",
         sex: "",
@@ -52,92 +53,69 @@ export const createEmptyForms = () => ({
     reminders: {reminders: []},
 });
 
-// True only for an uploaded file reference written by a previous save.
 export const isStoredFile = (value) => {
-    return Boolean(value && typeof value === "object" && value.fileLink);
+    return Boolean(value?.fileLink);
 };
 
-const inputValue = (value) => {
-    return value === NOT_AVAILABLE || value === undefined || value === null ? "" : value;
+const blankIfNA = (value) => {
+    return value === "N/A" ? "" : value;
 };
 
-const toDateOrEmpty = (value) => {
-    const date = new Date(value);
-
-    if (!value || value === NOT_AVAILABLE || Number.isNaN(date.getTime())) {
-        return "";
-    }
-
-    return date;
-};
-
-const hydrateReminder = (reminder) => {
-    const schedule = reminder.schedule ?? {};
-    const eventDate = toDateOrEmpty(schedule.eventDate);
+const toReminderRow = (reminder) => {
+    const {weekdays, eventDate} = reminder.schedule;
 
     return {
         ...reminder,
         schedule: {
-            ...schedule,
-            weekdays: toList(schedule.weekdays),
-            eventDate: eventDate === "" ? null : eventDate,
+            ...reminder.schedule,
+            weekdays: toList(weekdays),
+            eventDate: eventDate === "N/A" ? null : new Date(eventDate),
         },
     };
 };
 
-// Stored record -> prefilled step state. New-upload fields always start empty;
-// previously stored files are shown from the record itself.
 export const hydrateForms = (dependent) => {
-    const empty = createEmptyForms();
-    const basic = dependent?.basic ?? {};
-    const education = dependent?.education ?? {};
-    const generalCare = dependent?.generalCare ?? {};
+    const {basic, emergency, education, generalCare, reminders} = dependent;
 
     return {
         basic: {
-            ...empty.basic,
             ...basic,
-            birthday: toDateOrEmpty(basic.birthday),
-            phoneNumber: inputValue(basic.phoneNumber),
+            birthday: new Date(basic.birthday),
+            phoneNumber: blankIfNA(basic.phoneNumber),
             profilePic: null,
         },
-        emergency: {...empty.emergency, ...(dependent?.emergency ?? {})},
+        emergency: {...emergency},
         education: {
-            ...empty.education,
             ...education,
-            startTime: inputValue(education.startTime),
-            endTime: inputValue(education.endTime),
-            busTime: inputValue(education.busTime),
+            startTime: blankIfNA(education.startTime),
+            endTime: blankIfNA(education.endTime),
+            busTime: blankIfNA(education.busTime),
         },
         generalCare: {
-            ...empty.generalCare,
             ...generalCare,
-            bedTime: inputValue(generalCare.bedTime),
+            bedTime: blankIfNA(generalCare.bedTime),
         },
-        documents: empty.documents,
-        reminders: {reminders: toList(dependent?.reminders).map(hydrateReminder)},
+        documents: createEmptyForms().documents,
+        reminders: {reminders: toList(reminders).map(toReminderRow)},
     };
 };
 
-// Trimmed text, or "N/A" when blank.
 const textOrNA = (value) => {
-    return typeof value === "string" && value.trim() ? value : NOT_AVAILABLE;
+    return value.trim() ? value : "N/A";
 };
 
-// Any non-empty value (times, phone), or "N/A".
 const valueOrNA = (value) => {
-    return value ? value : NOT_AVAILABLE;
+    return value ? value : "N/A";
 };
 
-// Reminder form rows -> stored list, or "N/A" when there are none.
 export const serializeReminders = (reminders) => {
-    if (!reminders || reminders.length === 0) {
-        return NOT_AVAILABLE;
+    if (reminders.length === 0) {
+        return "N/A";
     }
 
     return reminders.map((item) => {
-        const eventDate = item.schedule.eventDate ? item.schedule.eventDate.toUTCString() : NOT_AVAILABLE;
-        const weekdays = item.schedule.weekdays.length === 0 ? NOT_AVAILABLE : item.schedule.weekdays;
+        const eventDate = item.schedule.eventDate ? item.schedule.eventDate.toUTCString() : "N/A";
+        const weekdays = item.schedule.weekdays.length === 0 ? "N/A" : item.schedule.weekdays;
 
         return {
             ...item,
@@ -146,24 +124,21 @@ export const serializeReminders = (reminders) => {
     });
 };
 
-// A new upload wins; otherwise keep the previously stored file; otherwise "N/A".
-const pickFile = (uploaded, previous) => {
+const pickFile = (uploaded, saved) => {
     if (uploaded) {
         return uploaded;
     }
 
-    return isStoredFile(previous) ? previous : NOT_AVAILABLE;
+    return isStoredFile(saved) ? saved : "N/A";
 };
 
-// Step state + upload results -> record for addNewDependent/updateDependent.
-// Care/access links (caretakers) are deliberately absent so an update() never overwrites them.
-export const buildDependentRecord = ({forms, id, creatorId, uploads = {}, previous = null}) => {
+// Leaves out `caretakers` so an update doesn't wipe the sharing info.
+export const buildDependentRecord = ({forms, id, creatorId, uploads, previous}) => {
     const {basic, emergency, education, generalCare} = forms;
-    const uploadedDocuments = uploads.documents ?? {};
     const documents = {};
 
-    for (const field of DOCUMENT_FIELDS) {
-        documents[field] = pickFile(uploadedDocuments[field], previous?.documents?.[field]);
+    for (const {field} of DOCUMENTS) {
+        documents[field] = pickFile(uploads.documents[field], previous?.documents[field]);
     }
 
     return {
@@ -172,13 +147,13 @@ export const buildDependentRecord = ({forms, id, creatorId, uploads = {}, previo
         basic: {
             firstName: basic.firstName,
             lastName: basic.lastName,
-            birthday: basic.birthday ? basic.birthday.toUTCString() : NOT_AVAILABLE,
+            birthday: basic.birthday.toUTCString(),
             relationship: textOrNA(basic.relationship),
             preferredPronouns: textOrNA(basic.preferredPronouns),
             sex: basic.sex,
             address: textOrNA(basic.address),
             phoneNumber: valueOrNA(basic.phoneNumber),
-            profilePic: pickFile(uploads.profilePic, previous?.basic?.profilePic),
+            profilePic: pickFile(uploads.profilePic, previous?.basic.profilePic),
         },
         emergency: {
             emergencyContactName: emergency.emergencyContactName,
@@ -207,7 +182,7 @@ export const buildDependentRecord = ({forms, id, creatorId, uploads = {}, previo
     };
 };
 
-// Owner's dependent links (missing, array or keyed object) plus the new ID, without duplicates.
+// A retried save can already have the new id in the owner's list.
 export const appendDependentId = (existing, id) => {
     const ids = toList(existing);
 

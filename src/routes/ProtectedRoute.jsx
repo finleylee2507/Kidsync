@@ -5,7 +5,6 @@ import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
 import {paths} from "./paths";
 
-// UI readiness only; Firebase rules remain responsible for server authorization.
 const ProtectedRoute = ({allowIncompleteProfile = false, children}) => {
     const {user, profile, allUsers, usersError} = useSession();
 

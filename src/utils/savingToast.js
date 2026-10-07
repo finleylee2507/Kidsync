@@ -1,7 +1,6 @@
 import {toast} from "react-toastify";
 
-// A form keeps one toast for its save. A retry turns the old result back into
-// "loading" instead of adding a second toast next to it.
+// Reuses the same toast on retry so an old error doesn't stay next to the new result.
 export const showSavingToast = (toastId, message) => {
     if (toast.isActive(toastId)) {
         toast.update(toastId, {

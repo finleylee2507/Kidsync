@@ -20,22 +20,10 @@ const GOOGLE_ERROR_MESSAGES = {
 };
 const GOOGLE_FALLBACK_MESSAGE = "We couldn't sign you in with Google. Please try again.";
 
-// The user closed or replaced the popup. That is a choice, not an error.
+// The user closed the popup, so there's nothing to show.
 const GOOGLE_CANCEL_CODES = ["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"];
 
-const getErrorCode = (error) => {
-    if (error && typeof error.code === "string") {
-        return error.code;
-    }
-
-    return "";
-};
-
-const emailErrorMessage = (error) => {
-    return EMAIL_ERROR_MESSAGES[getErrorCode(error)] || EMAIL_FALLBACK_MESSAGE;
-};
-
-// Returns null on success, or the text to show.
+// Returns null on success, otherwise the error message.
 export const attemptEmailSignIn = async ({email, password}) => {
     const [isSignedIn, error] = await signInWithEmail(email, password);
 
@@ -43,20 +31,19 @@ export const attemptEmailSignIn = async ({email, password}) => {
         return null;
     }
 
-    return emailErrorMessage(error);
+    return EMAIL_ERROR_MESSAGES[error.code] || EMAIL_FALLBACK_MESSAGE;
 };
 
-// Returns null on success, "" when the user cancelled, or the text to show.
+// Returns null on success, "" if the user closed the popup, otherwise the error message.
 export const attemptGoogleSignIn = async () => {
     try {
         await signInWithGoogle();
         return null;
     } catch (error) {
-        const code = getErrorCode(error);
-        if (GOOGLE_CANCEL_CODES.includes(code)) {
+        if (GOOGLE_CANCEL_CODES.includes(error.code)) {
             return "";
         }
 
-        return GOOGLE_ERROR_MESSAGES[code] || GOOGLE_FALLBACK_MESSAGE;
+        return GOOGLE_ERROR_MESSAGES[error.code] || GOOGLE_FALLBACK_MESSAGE;
     }
 };

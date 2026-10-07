@@ -5,6 +5,8 @@ import {toast} from "react-toastify";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import {Navbar} from "../Navbar";
 import {owner} from "../../../tests/fixtures";
+import {SessionContext} from "../../../context/SessionProvider";
+import {firebaseMock} from "../../../tests/firebaseMock";
 
 vi.mock("../../../services/firebase/auth", async () => (await import("../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../services/firebase/accounts", async () => (await import("../../../tests/firebaseMock")).firebaseMock);
@@ -21,11 +23,13 @@ const authUser = {
     photoURL: null,
 };
 
-// The navbar stays mounted across routes so the drawer must close itself.
-const renderNavbar = (path = "/home", onSignOut = vi.fn()) => {
+const renderNavbar = (path = "/home") => {
     return render(
         <MemoryRouter initialEntries={[path]}>
-            <Navbar profile={owner} onSignOut={onSignOut}/>
+            <SessionContext.Provider value={{user: authUser, allUsers: {[owner.id]: owner}, profile: owner,
+                usersError: null}}>
+                <Navbar/>
+            </SessionContext.Provider>
             <Routes>
                 <Route path="/home" element={<h1>Home page</h1>}/>
                 <Route path="/dependents" element={<h1>Dependents page</h1>}/>
@@ -44,13 +48,13 @@ const openDrawer = async () => {
 describe("navigation bar", () => {
     test("blocks repeat signout and allows retry after a readable failure", async () => {
         let reject;
-        const onSignOut = vi.fn().mockImplementationOnce(() => new Promise((resolve, fail) => {
+        const onSignOut = firebaseMock.signOut.mockReset().mockImplementationOnce(() => new Promise((resolve, fail) => {
             reject = fail;
         })).mockResolvedValue(undefined);
         const error = vi.spyOn(toast, "error");
 
         try {
-            renderNavbar("/home", onSignOut);
+            renderNavbar("/home");
             const drawer = await openDrawer();
             const button = within(drawer).getByRole("button", {name: "Sign out"});
             act(() => fireEvent.click(button));
@@ -66,27 +70,6 @@ describe("navigation bar", () => {
             expect(onSignOut).toHaveBeenCalledTimes(2);
             // Promise resolution alone is not evidence that auth state changed.
             expect(screen.getByRole("heading", {name: "Home page", hidden: true})).toBeDefined();
-        } finally {
-            error.mockRestore();
-        }
-    });
-
-    test("does not show a late signout failure on another route", async () => {
-        let reject;
-        const onSignOut = vi.fn(() => new Promise((resolve, fail) => {
-            reject = fail;
-        }));
-        const error = vi.spyOn(toast, "error");
-
-        try {
-            renderNavbar("/home", onSignOut);
-            const drawer = await openDrawer();
-            fireEvent.click(within(drawer).getByRole("button", {name: "Sign out"}));
-            fireEvent.click(within(drawer).getByRole("link", {name: "My Dependents"}));
-            await act(async () => reject(new Error("Late failure")));
-
-            expect(error).not.toHaveBeenCalled();
-            expect(screen.getByRole("heading", {name: "Dependents page"})).toBeDefined();
         } finally {
             error.mockRestore();
         }

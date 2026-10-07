@@ -2,7 +2,6 @@ import React from "react";
 import {Checkbox, Group} from "@mantine/core";
 import {LetterF, LetterM, LetterS, LetterT, LetterW} from "tabler-icons-react";
 
-// Mantine checkbox icon showing one bold letter (same icon whether checked or not).
 const letterIcon = (Letter) => {
     const LetterIcon = ({className}) => <Letter className={className} strokeWidth={3}/>;
     return LetterIcon;
@@ -20,7 +19,6 @@ const WEEKDAYS = [
 
 const CHECKED_STYLES = {input: {"&:checked": {backgroundColor: "#6147FF"}}};
 
-// "Repeating on:" weekday picker for a recurring reminder.
 const WeekdayCheckboxes = (inputProps) => (
     <Checkbox.Group label="Repeating on:" {...inputProps} size="sm">
         <Group>

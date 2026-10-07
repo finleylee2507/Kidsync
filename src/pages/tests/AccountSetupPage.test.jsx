@@ -23,8 +23,13 @@ const user = {
     photoURL: "https://example.com/provider.png",
 };
 
+// Shaped like the record sign-in provisioning writes.
+const providerRecord = (displayName = user.displayName) => ({
+    id: "user-1", displayName, email: user.email, isThirdParty: true,
+});
+
 const allUsers = {
-    "user-1": {isThirdParty: true},
+    "user-1": providerRecord(),
 };
 
 const createDeferred = () => {
@@ -70,8 +75,6 @@ const renderPage = async ({sessionUser = user, records = allUsers} = {}) => {
         rerenderPage: (nextRecords) => view.rerender(pageTree(sessionUser, nextRecords)),
     };
 };
-
-const providerUser = (displayName) => ({...user, displayName});
 
 const fillPhoneNumber = () => {
     fireEvent.change(screen.getByLabelText(/Phone Number/), {
@@ -198,10 +201,10 @@ describe("AccountSetupPage", () => {
         );
     });
 
-    describe("names from the sign-in provider", () => {
+    describe("names from the saved users record", () => {
         it("keeps a one-word provider name and leaves the last name empty", async () => {
             updateUser.mockResolvedValue(true);
-            await renderPage({sessionUser: providerUser("Cher")});
+            await renderPage({records: {"user-1": providerRecord("Cher")}});
 
             expect(screen.getByLabelText(/First Name/).value).toBe("Cher");
             expect(screen.getByLabelText(/Last Name/).value).toBe("");
@@ -218,7 +221,7 @@ describe("AccountSetupPage", () => {
 
         it("keeps every part of a multipart provider name", async () => {
             updateUser.mockResolvedValue(true);
-            await renderPage({sessionUser: providerUser("Mary Ann van der Berg")});
+            await renderPage({records: {"user-1": providerRecord("Mary Ann van der Berg")}});
 
             expect(screen.getByLabelText(/First Name/).value).toBe("Mary");
             expect(screen.getByLabelText(/Last Name/).value).toBe("Ann van der Berg");
@@ -234,7 +237,7 @@ describe("AccountSetupPage", () => {
         });
 
         it("leaves names empty for an email/password account", async () => {
-            await renderPage({records: {"user-1": {isThirdParty: false}}});
+            await renderPage({records: {"user-1": {...providerRecord(""), isThirdParty: false}}});
 
             expect(screen.getByLabelText(/First Name/).value).toBe("");
             expect(screen.getByLabelText(/Last Name/).value).toBe("");
@@ -256,7 +259,7 @@ describe("AccountSetupPage", () => {
             const {rerenderPage} = await renderPage();
 
             fireEvent.change(screen.getByLabelText(/First Name/), {target: {value: "Robin"}});
-            rerenderPage({...allUsers, "someone-else": {isThirdParty: false}});
+            rerenderPage({...allUsers, "someone-else": providerRecord("Someone Else")});
 
             expect(screen.getByLabelText(/First Name/).value).toBe("Robin");
         });

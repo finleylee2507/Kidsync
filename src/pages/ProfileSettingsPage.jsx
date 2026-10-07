@@ -12,13 +12,13 @@ import {useObjectUrls} from "../hooks/useObjectUrls";
 import {splitDisplayName} from "../features/account/model/profileName";
 import {toUserUpdate, uploadProfilePicture} from "../features/account/model/profileSave";
 import {updateUser} from "../services/firebase/accounts";
+import {requiredPhone} from "../utils/validation";
 import {finishSavingToast, showSavingToast} from "../utils/savingToast";
 import {paths} from "../routes/paths";
 import styles from "./ProfileSettingsPage.module.css";
 
-const PHONE_PATTERN = /^\+1 \(\d{3}\) \d{3}-\d{4}$/;
-
-const ProfileSettingsForm = ({userId, profile}) => {
+const ProfileSettingsPage = () => {
+    const {user, profile} = useSession();
     const navigate = useNavigate();
     const mounted = useMountedRef();
     const fileInputRef = useRef(null);
@@ -26,8 +26,6 @@ const ProfileSettingsForm = ({userId, profile}) => {
     const [isSaving, setIsSaving] = useState(false);
     const isMobile = useMediaQuery("(max-width:850px)");
     const {firstName, lastName} = splitDisplayName(profile.displayName);
-
-    // The form starts from the saved profile and is not refreshed while it is open.
     const form = useForm({
         initialValues: {
             firstName,
@@ -36,16 +34,7 @@ const ProfileSettingsForm = ({userId, profile}) => {
             phoneNumber: profile.displayedPhoneNumber,
             profilePic: null,
         },
-        validate: {
-            phoneNumber: (value) => {
-                // An empty phone number is allowed here, but a half-typed one is not.
-                if (value && !PHONE_PATTERN.test(value)) {
-                    return "Invalid phone number";
-                }
-
-                return null;
-            },
-        },
+        validate: {phoneNumber: requiredPhone},
     });
     const previews = useObjectUrls({profilePic: form.values.profilePic});
 
@@ -55,13 +44,13 @@ const ProfileSettingsForm = ({userId, profile}) => {
 
         const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, profile.profilePic);
 
-        // Leaving during upload cancels the profile write that has not started yet.
+        // The user left while the picture was uploading, so don't save.
         if (!mounted.current) {
             toast.dismiss(toastId);
             return;
         }
 
-        const saved = await updateUser(toUserUpdate(values, picture), userId);
+        const saved = await updateUser(toUserUpdate(values, picture), user.uid);
         setIsSaving(false);
 
         if (!saved) {
@@ -77,14 +66,14 @@ const ProfileSettingsForm = ({userId, profile}) => {
             finishSavingToast(toastId, "Successfully updated profile!", toast.TYPE.SUCCESS);
         }
 
-        // A background save must not pull the user away from their new page.
+        // Don't navigate if the user has already moved to another page.
         if (mounted.current) {
             navigate(paths.home);
         }
     };
 
     return (
-        <Container fluid sx={{backgroundColor: "#E7E5F4", height: "100%", minHeight: "calc(100vh - 0px)"}}>
+        <Container fluid sx={{backgroundColor: "#E7E5F4", height: "100%", minHeight: "100vh"}}>
             <Box sx={{width: isMobile ? "90%" : "600px", margin: "auto"}}>
                 <Text fz="30px" fw="700" mb="2rem" pt="3rem">Edit Profile</Text>
 
@@ -112,7 +101,6 @@ const ProfileSettingsForm = ({userId, profile}) => {
                             {...form.getInputProps("firstName")}
                             required
                         />
-                        {/* A one-word name does not need a last name. */}
                         <TextInput
                             label="Last Name"
                             size="lg"
@@ -176,13 +164,6 @@ const ProfileSettingsForm = ({userId, profile}) => {
             </Box>
         </Container>
     );
-};
-
-const ProfileSettingsPage = () => {
-    const {user, profile} = useSession();
-
-    // A different account gets a fresh form, including any selected picture.
-    return <ProfileSettingsForm key={user.uid} userId={user.uid} profile={profile}/>;
 };
 
 export default ProfileSettingsPage;

@@ -1,7 +1,7 @@
-import {fromEmailToDbString} from "../../account/model/emailLookup";
+import {hashEmail} from "../../account/model/emailLookup";
 import {toList} from "../../../utils/list";
 
-export const validateGrant = async ({values, user, allUsers, dependent, mapping}) => {
+export const validateGrant = async ({values, user, allUsers, dependent, emailToID}) => {
     const errors = {};
     if (!values.relationship) {
         errors.relationship = "This field is required";
@@ -18,8 +18,8 @@ export const validateGrant = async ({values, user, allUsers, dependent, mapping}
         return {errors, clientId: null};
     }
 
-    const clientId = mapping?.[await fromEmailToDbString(values.email)];
-    if (toList(dependent?.caretakers).some((link) => link.id === clientId)) {
+    const clientId = emailToID[await hashEmail(values.email)];
+    if (toList(dependent.caretakers).some((link) => link.id === clientId)) {
         errors.email = "This person has already been granted access to the dependent.";
     }
     if (user.uid === clientId) {

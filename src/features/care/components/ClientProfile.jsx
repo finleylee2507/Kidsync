@@ -10,16 +10,10 @@ import {
     GeneralCareDetails,
     ReminderDetails,
 } from "../../dependents/components/details/DetailSectionBodies";
-import {
-    canShowEmergency,
-    emptyAccessMessage,
-    hasVisibleInformation,
-} from "../../sharing/model/permissions";
 
-// Caretaker view: sections follow the current grant. Emergency appears only
-// after the explicit emergency action and opens immediately.
-const ClientProfile = ({client, permissions, showEmergency = false, onBack}) => {
-    const isVisible = hasVisibleInformation(permissions, showEmergency);
+// Emergency info only shows when the caretaker opens the page with the "Emergency info" button.
+const ClientProfile = ({client, permissions, showEmergency, onBack}) => {
+    const hasOtherAccess = permissions.some((permission) => permission !== "emergency");
     const title = (
         <Text fz="xl" fw="700" mb="2rem">
             Client Information
@@ -28,15 +22,13 @@ const ClientProfile = ({client, permissions, showEmergency = false, onBack}) => 
 
     return (
         <DetailPageLayout onBack={onBack} title={title}>
-            {!isVisible && (
+            {!showEmergency && !hasOtherAccess ? (
                 <Text role="status" my="md">
-                    {emptyAccessMessage(permissions, showEmergency)}
+                    Only emergency information is shared with you. Return to My Clients and choose Emergency info.
                 </Text>
-            )}
-
-            {isVisible && (
-                <Accordion variant="separated" defaultValue={["emergency"]} radius="md">
-                    {canShowEmergency(permissions, showEmergency) && (
+            ) : (
+                <Accordion multiple variant="separated" defaultValue={["emergency"]} radius="md">
+                    {showEmergency && (
                         <DetailSection value="emergency" title="Emergency Information">
                             <EmergencyDetails record={client}/>
                         </DetailSection>

@@ -5,7 +5,7 @@ import DependentCard from "./DependentCard";
 import emptyState from "../../../assets/images/empty_state1.png";
 import {selectOwnedDependentIDs} from "../model/selectors";
 
-const OwnedDependentsSection = ({profile, records, cardSpan, hrefFor}) => {
+const OwnedDependentsSection = ({profile, records, cardSpan}) => {
     const ids = selectOwnedDependentIDs(profile, records);
 
     return (
@@ -14,9 +14,11 @@ const OwnedDependentsSection = ({profile, records, cardSpan, hrefFor}) => {
             <Container fluid mx={0}>
                 {ids.length > 0 ? (
                     <Grid>
-                        {ids.map((id) => <Grid.Col span={cardSpan} key={id}>
-                            <DependentCard dependent={records[id]} isOnHomePage href={hrefFor(id)}/>
-                        </Grid.Col>)}
+                        {ids.map((id) => (
+                            <Grid.Col span={cardSpan} key={id}>
+                                <DependentCard dependent={records[id]} isOnHomePage/>
+                            </Grid.Col>
+                        ))}
                     </Grid>
                 ) : (
                     <Grid>

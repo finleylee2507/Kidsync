@@ -5,15 +5,13 @@ import {Alert, Anchor, Box, Button, Container, Flex, PasswordInput, Text, TextIn
 import {Link, useNavigate} from "react-router-dom";
 import {AlertCircle, CircleCheck} from "tabler-icons-react";
 import {createUserAccountWithEmail, signOut} from "../services/firebase/auth";
-import {useMountedRef} from "../hooks/useMountedRef";
 import {paths} from "../routes/paths";
 import styles from "../features/auth/components/Auth.module.css";
 
 const SignUpPage = () => {
     const navigate = useNavigate();
     const isMobile = useMediaQuery("(max-width:850px)");
-    const mounted = useMountedRef();
-    const completionTimer = useRef(null);
+    const signOutTimer = useRef(null);
     const [alert, setAlert] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const form = useForm({
@@ -26,40 +24,31 @@ const SignUpPage = () => {
         },
     });
 
-    // Leaving signup cancels its delayed signout/navigation.
-    useEffect(() => () => clearTimeout(completionTimer.current), []);
-
-    const fail = (message) => {
-        setAlert({successful: false, message});
-        setIsSubmitting(false);
-    };
+    useEffect(() => {
+        return () => clearTimeout(signOutTimer.current);
+    }, []);
 
     const submit = async ({email, password}) => {
         setIsSubmitting(true);
         setAlert(null);
         const [succeeded, error] = await createUserAccountWithEmail(email, password);
-        // Ignore a signup result if the user has already left this screen.
-        if (!mounted.current) {
-            return;
-        }
-        // Keep the form available for retry and explain an email already in use.
+
         if (!succeeded) {
-            fail(error?.code === "auth/email-already-in-use"
-                ? "Email is already in use." : "Something went wrong. Please try again!");
+            let message = "Something went wrong. Please try again!";
+            if (error.code === "auth/email-already-in-use") {
+                message = "Email is already in use.";
+            }
+            setAlert({successful: false, message});
+            setIsSubmitting(false);
             return;
         }
 
+        // Firebase signs the new account in right away. We want people to sign in themselves,
+        // so sign out after a moment and go to the sign-in page.
         setAlert({successful: true, message: "Sign up successful! Taking you to sign in."});
-        completionTimer.current = setTimeout(async () => {
-            try {
-                await signOut();
-                // Finish signout first, but don't pull the user back after they leave.
-                if (mounted.current) {
-                    navigate(paths.signIn);
-                }
-            } catch {
-                fail("Something went wrong. Please try again!");
-            }
+        signOutTimer.current = setTimeout(async () => {
+            await signOut();
+            navigate(paths.signIn);
         }, 1000);
     };
 

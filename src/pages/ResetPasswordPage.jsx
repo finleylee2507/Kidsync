@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, {useState} from "react";
 import {useMediaQuery} from "@mantine/hooks";
 import {useForm} from "@mantine/form";
 import {Alert, Anchor, Box, Button, Container, Flex, Text, TextInput} from "@mantine/core";
@@ -10,7 +10,6 @@ import styles from "../features/auth/components/Auth.module.css";
 
 const ResetPasswordPage = () => {
     const isMobile = useMediaQuery("(max-width:850px)");
-    const resetTimer = useRef(null);
     const [alert, setAlert] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const form = useForm({
@@ -18,12 +17,8 @@ const ResetPasswordPage = () => {
         validate: {email: (value) => /^\S+@\S+$/.test(value) ? null : "Invalid email"},
     });
 
-    // A delayed reset belongs to this screen, not the page visited next.
-    useEffect(() => () => clearTimeout(resetTimer.current), []);
-
     const submit = async ({email}) => {
         setIsSubmitting(true);
-        clearTimeout(resetTimer.current);
         setAlert(null);
         const succeeded = await sendPasswordRecoveryEmail(email);
 
@@ -35,9 +30,8 @@ const ResetPasswordPage = () => {
                 : "Hmm...Something went wrong. Please try again or contact the dev team.",
         });
 
-        // Keep failed input for retry; clear successful feedback and input after three seconds.
         if (succeeded) {
-            resetTimer.current = setTimeout(() => {
+            setTimeout(() => {
                 form.reset();
                 setAlert(null);
             }, 3000);

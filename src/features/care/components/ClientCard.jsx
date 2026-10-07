@@ -10,7 +10,6 @@ const ClientCard = ({client, profile, isOnHomePage}) => {
     const href = paths.client(client.id);
     const {pending, isInCare, pickUp, dropOff} = useCareActions({clientId: client.id, profile});
 
-    // One button that switches between picking the child up and dropping them off.
     const careButton = isInCare
         ? {label: "Drop Off", color: "grey", onClick: dropOff}
         : {label: "Pick Up", color: "green", onClick: pickUp};

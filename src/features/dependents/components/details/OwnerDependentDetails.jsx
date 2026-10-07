@@ -11,14 +11,12 @@ import {
     GeneralCareDetails,
     ReminderDetails,
 } from "./DetailSectionBodies";
-import {formatFullName} from "./detailFormatting";
 
-// Owner view: every section is visible and starts collapsed.
 const OwnerDependentDetails = ({dependent, onBack}) => {
     const title = (
         <DependentImage
-            avatar={dependent.basic?.profilePic?.fileLink}
-            name={formatFullName(dependent.basic)}
+            avatar={dependent.basic.profilePic.fileLink}
+            name={`${dependent.basic.firstName} ${dependent.basic.lastName}`}
             title="Dependent"
         />
     );
@@ -42,7 +40,7 @@ const OwnerDependentDetails = ({dependent, onBack}) => {
                     <GeneralCareDetails record={dependent}/>
                 </DetailSection>
 
-                <DetailSection value="documents" title="Documents Upload">
+                <DetailSection value="documents" title="Documents">
                     <DocumentDetails record={dependent}/>
                 </DetailSection>
 

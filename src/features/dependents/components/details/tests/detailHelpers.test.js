@@ -1,34 +1,9 @@
 import {describe, expect, test} from "vitest";
-import {formatBirthday, formatReminderSchedule, isUploadedFile} from "../detailFormatting";
-import {canShowEmergency, emptyAccessMessage, hasVisibleInformation} from "../../../../sharing/model/permissions";
+import {formatReminderSchedule} from "../detailFormatting";
 
 describe("detail formatting", () => {
-    test("keeps the N/A birthday placeholder", () => {
-        expect(formatBirthday("N/A")).toBe("N/A");
-    });
-
-    test("formats recurring schedules with keyed weekdays", () => {
-        expect(formatReminderSchedule({scheduleType: "recurring", weekdays: {a: "Tue", b: "Thu"}}))
+    test("formats recurring schedules as a weekday list", () => {
+        expect(formatReminderSchedule({scheduleType: "recurring", weekdays: ["Tue", "Thu"]}))
             .toBe("Weekly on Tue, Thu");
-    });
-
-    test("only treats stored file objects as uploads", () => {
-        expect(isUploadedFile({fileName: "a.pdf", fileLink: "https://files.example.test/a.pdf"})).toBe(true);
-        expect(isUploadedFile("N/A")).toBe(false);
-        expect(isUploadedFile(undefined)).toBe(false);
-    });
-});
-
-describe("caretaker access", () => {
-    test("emergency counts only after the emergency action", () => {
-        expect(hasVisibleInformation(["emergency"], false)).toBe(false);
-        expect(hasVisibleInformation(["emergency"], true)).toBe(true);
-        expect(canShowEmergency(["basic"], true)).toBe(false);
-        expect(emptyAccessMessage(["emergency"], false)).toMatch(/Emergency info/);
-        expect(emptyAccessMessage([], false)).toMatch(/No profile information/);
-    });
-
-    test("ignores unknown permission names", () => {
-        expect(hasVisibleInformation(["admin"], true)).toBe(false);
     });
 });

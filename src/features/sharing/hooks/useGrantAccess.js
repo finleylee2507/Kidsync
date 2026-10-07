@@ -1,36 +1,29 @@
 import {useState} from "react";
 import {toast} from "react-toastify";
+import {useSession} from "../../../hooks/useSession";
 import {addNewClient} from "../../../services/firebase/sharing";
 import {toList} from "../../../utils/list";
-import {useMountedRef} from "../../../hooks/useMountedRef";
 import {validateGrant} from "../model/grantValidation";
 
-const useGrantAccess = ({user, allUsers, allDependents, emailToIDMapping, dependentId}) => {
+const useGrantAccess = ({dependent, emailToID}) => {
+    const {user, allUsers} = useSession();
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const mounted = useMountedRef();
 
     const grant = async (values) => {
         setIsSubmitting(true);
+        const {errors, clientId} = await validateGrant({values, user, allUsers, dependent, emailToID});
 
-        const dependent = allDependents[dependentId];
-        const {errors, clientId} = await validateGrant({values, user, allUsers, dependent, mapping: emailToIDMapping});
-
-        // Leaving the page while the email is checked cancels the grant before anything is written.
-        if (!mounted.current) {
-            return null;
-        }
-
-        if (Object.keys(errors).length) {
+        if (Object.keys(errors).length > 0) {
             setIsSubmitting(false);
             return {success: false, fieldErrors: errors};
         }
 
         const relationship = values.relationship === "other" ? values.otherRelationship : values.relationship;
         const link = {permissions: values.accessGranted, relationship};
-        const clients = [...toList(allUsers[clientId].clients), {...link, id: dependentId}];
+        const clients = [...toList(allUsers[clientId].clients), {...link, id: dependent.id}];
         const caretakers = [...toList(dependent.caretakers), {...link, id: clientId}];
 
-        const succeeded = await addNewClient({clients}, {caretakers}, clientId, dependentId);
+        const succeeded = await addNewClient({clients}, {caretakers}, clientId, dependent.id);
         setIsSubmitting(false);
 
         if (succeeded) {

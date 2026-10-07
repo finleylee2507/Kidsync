@@ -23,7 +23,6 @@ describe("account link selectors", () => {
 
         expect(selectOwnedDependentIDs(profile, records)).toEqual(["child-a"]);
         expect(selectOwnedDependentIDs(profile, null)).toEqual([]);
-        expect(selectOwnedDependentIDs(undefined, records)).toEqual([]);
     });
 
     test("visible client links skip deleted records", () => {

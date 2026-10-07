@@ -12,7 +12,6 @@ const EducationForm = ({formData, nextStep, prevStep, setFormData}) => {
         },
     });
 
-    // Keep unsaved edits from this step when going back.
     const handleBack = () => {
         setFormData(form.values);
         prevStep();
@@ -60,7 +59,6 @@ const EducationForm = ({formData, nextStep, prevStep, setFormData}) => {
                 <TimeInput
                     label="School Start Time"
                     size="lg"
-                    format="12"
                     {...form.getInputProps("startTime")}
                     radius="md"
                 />
@@ -68,7 +66,6 @@ const EducationForm = ({formData, nextStep, prevStep, setFormData}) => {
                 <TimeInput
                     label="School End Time"
                     size="lg"
-                    format="12"
                     {...form.getInputProps("endTime")}
                     radius="md"
                 />
@@ -82,7 +79,6 @@ const EducationForm = ({formData, nextStep, prevStep, setFormData}) => {
                 <TimeInput
                     label="Bus Time"
                     size="lg"
-                    format="12"
                     {...form.getInputProps("busTime")}
                     radius="md"
                 />

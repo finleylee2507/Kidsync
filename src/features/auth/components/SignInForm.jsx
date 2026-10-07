@@ -3,11 +3,11 @@ import {Anchor, Avatar, Button, Container, Divider, Flex, PasswordInput, Text, T
 import {useForm} from "@mantine/form";
 import {FcGoogle} from "react-icons/fc";
 import {Link} from "react-router-dom";
+import SignInNotices from "./SignInNotices";
+import {paths} from "../../../routes/paths";
 import styles from "./Auth.module.css";
 
-// The sign-in column: email/password form, Google button and links.
-// `notices` renders between the divider and the inputs.
-const SignInForm = ({notices, pendingSignIn, isBusy, onEmailSignIn, onGoogleSignIn, signUpHref, resetHref}) => {
+const SignInForm = ({signIn}) => {
     const form = useForm({
         initialValues: {
             email: "",
@@ -19,7 +19,7 @@ const SignInForm = ({notices, pendingSignIn, isBusy, onEmailSignIn, onGoogleSign
     });
 
     return (
-        <form onSubmit={form.onSubmit(onEmailSignIn)}>
+        <form onSubmit={form.onSubmit(signIn.signInWithEmail)}>
             <Container size="600px">
                 <Title className={styles.title}>Sign In</Title>
                 <Divider
@@ -31,7 +31,7 @@ const SignInForm = ({notices, pendingSignIn, isBusy, onEmailSignIn, onGoogleSign
                         label: styles.dividerLabel,
                     }}
                 ></Divider>
-                {notices}
+                <SignInNotices signIn={signIn}/>
                 <TextInput
                     withAsterisk
                     label="Email"
@@ -55,14 +55,14 @@ const SignInForm = ({notices, pendingSignIn, isBusy, onEmailSignIn, onGoogleSign
                     fullWidth
                     classNames={{root: styles.signInButton}}
                     type="submit"
-                    disabled={isBusy}
-                    loading={pendingSignIn === "email"}
+                    disabled={signIn.isBusy}
+                    loading={signIn.pendingSignIn === "email"}
                 >
                     Sign In
                 </Button>
 
                 <Text mt={10}>
-                    <Anchor underline={false} color="dimmed" component={Link} to={resetHref}>
+                    <Anchor underline={false} color="dimmed" component={Link} to={paths.resetPassword}>
                         Forgot password?
                     </Anchor>
                 </Text>
@@ -81,11 +81,11 @@ const SignInForm = ({notices, pendingSignIn, isBusy, onEmailSignIn, onGoogleSign
                         component="button"
                         type="button"
                         aria-label="Sign in with Google"
-                        disabled={isBusy}
+                        disabled={signIn.isBusy}
                         radius={30}
                         size="lg"
                         mt={10}
-                        onClick={onGoogleSignIn}
+                        onClick={signIn.signInWithGoogle}
                         classNames={{root: styles.providerIcon}}
                         sx={{"&:disabled": {cursor: "default", opacity: 0.6}}}
                     >
@@ -95,7 +95,7 @@ const SignInForm = ({notices, pendingSignIn, isBusy, onEmailSignIn, onGoogleSign
                 <Flex justify="center">
                     <Text color="dimmed" mt={30}>
                         Need an account?{" "}
-                        <Anchor underline={false} component={Link} to={signUpHref}>
+                        <Anchor underline={false} component={Link} to={paths.signUp}>
                             Sign up here.
                         </Anchor>
                     </Text>

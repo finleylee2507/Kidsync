@@ -2,6 +2,7 @@ import React, {useId} from "react";
 import {Button, Group, Input, Text, TextInput} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import InputMask from "react-input-mask";
+import {requiredPhone} from "../../../../../utils/validation";
 import styles from "./DependentForm.module.css";
 
 const EmergencyForm = ({formData, nextStep, prevStep, setFormData}) => {
@@ -9,19 +10,10 @@ const EmergencyForm = ({formData, nextStep, prevStep, setFormData}) => {
     const form = useForm({
         initialValues: formData,
         validate: {
-            emergencyContactPhone: (value) => {
-                if (value && !/^\+1 \(\d{3}\) \d{3}-\d{4}$/.test(value)) {
-                    return "Invalid phone number";
-                } else if (!value) {
-                    return "Please enter a phone number";
-                } else {
-                    return null;
-                }
-            },
+            emergencyContactPhone: requiredPhone,
         },
     });
 
-    // Keep unsaved edits from this step when going back.
     const handleBack = () => {
         setFormData(form.values);
         prevStep();
