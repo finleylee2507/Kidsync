@@ -3,15 +3,15 @@ import {Button, Checkbox, Divider, Flex, Grid, Modal, SimpleGrid, Text} from "@m
 import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
 import {useSession} from "../../../hooks/useSession";
-import useManageAccess from "../hooks/useManageAccess";
+import {useManageAccess} from "../hooks/useManageAccess";
 import styles from "./AccessRow.module.css";
 
 const AccessRow = ({caretaker, dependent, onRevoked}) => {
     const {allUsers} = useSession();
     const [confirming, setConfirming] = useState(false);
-    const medium = useMediaQuery("(max-width:1200px)");
-    const small = useMediaQuery("(max-width:750px)");
-    const extraSmall = useMediaQuery("(max-width:600px)");
+    const isMobileMedium = useMediaQuery("(max-width:1200px)");
+    const isMobileSmall = useMediaQuery("(max-width:750px)");
+    const isMobileExtraSmall = useMediaQuery("(max-width:600px)");
     const {updatePermissions, revokeAccess, isUpdating, isTerminating} = useManageAccess({dependent, caretaker});
     const busy = isUpdating || isTerminating;
     const form = useForm({
@@ -31,16 +31,16 @@ const AccessRow = ({caretaker, dependent, onRevoked}) => {
         <div>
             <form onSubmit={form.onSubmit(({permissions}) => updatePermissions(permissions))}>
                 <Divider my="sm"/>
-                <Grid columns={30} gutter={small ? "xs" : "md"}>
-                    <Grid.Col span={extraSmall ? 5 : 4}>
-                        <Text size={small ? "xs" : "md"}>{allUsers[caretaker.id].displayName}</Text>
+                <Grid columns={30} gutter={isMobileSmall ? "xs" : "md"}>
+                    <Grid.Col span={isMobileExtraSmall ? 5 : 4}>
+                        <Text size={isMobileSmall ? "xs" : "md"}>{allUsers[caretaker.id].displayName}</Text>
                     </Grid.Col>
-                    <Grid.Col span={extraSmall ? 6 : 4}>
-                        <Text size={small ? "xs" : "md"}>{caretaker.relationship}</Text>
+                    <Grid.Col span={isMobileExtraSmall ? 6 : 4}>
+                        <Text size={isMobileSmall ? "xs" : "md"}>{caretaker.relationship}</Text>
                     </Grid.Col>
                     <Grid.Col span={10}>
-                        <Checkbox.Group size={small ? "xs" : "sm"} {...form.getInputProps("permissions")}>
-                            <SimpleGrid cols={small ? 1 : 2}>
+                        <Checkbox.Group size={isMobileSmall ? "xs" : "sm"} {...form.getInputProps("permissions")}>
+                            <SimpleGrid cols={isMobileSmall ? 1 : 2}>
                                 <Checkbox value="basic" label="Basic" color="indigo"/>
                                 <Checkbox value="reminders" label="Reminders" color="indigo"/>
                                 <Checkbox value="generalCare" label="General Care" color="indigo"/>
@@ -50,14 +50,14 @@ const AccessRow = ({caretaker, dependent, onRevoked}) => {
                             </SimpleGrid>
                         </Checkbox.Group>
                     </Grid.Col>
-                    <Grid.Col span={extraSmall ? 9 : 12}>
-                        <Flex direction={small ? "column" : "row"} gap={small ? "10px" : "2rem"}>
-                            <Button type="submit" variant="outline" size={medium ? "xs" : "sm"}
+                    <Grid.Col span={isMobileExtraSmall ? 9 : 12}>
+                        <Flex direction={isMobileSmall ? "column" : "row"} gap={isMobileSmall ? "10px" : "2rem"}>
+                            <Button type="submit" variant="outline" size={isMobileMedium ? "xs" : "sm"}
                                 disabled={busy} loading={isUpdating} classNames={{root: styles.updateAccessButton}}>
-                                {extraSmall ? "Update" : "Update Access"}
+                                {isMobileExtraSmall ? "Update" : "Update Access"}
                             </Button>
-                            <Button color="red" size={medium ? "xs" : "sm"} disabled={busy}
-                                onClick={() => setConfirming(true)}>{extraSmall ? "Terminate" : "Terminate Access"}</Button>
+                            <Button color="red" size={isMobileMedium ? "xs" : "sm"} disabled={busy}
+                                onClick={() => setConfirming(true)}>{isMobileExtraSmall ? "Terminate" : "Terminate Access"}</Button>
                         </Flex>
                     </Grid.Col>
                 </Grid>

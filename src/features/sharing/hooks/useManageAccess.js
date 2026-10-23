@@ -5,7 +5,7 @@ import {updateUser} from "../../../services/firebase/accounts";
 import {toList} from "../../../utils/list";
 import {useSession} from "../../../hooks/useSession";
 
-const useManageAccess = ({dependent, caretaker}) => {
+export const useManageAccess = ({dependent, caretaker}) => {
     const {allUsers} = useSession();
     const [operation, setOperation] = useState(null);
 
@@ -55,5 +55,3 @@ const useManageAccess = ({dependent, caretaker}) => {
 
     return {updatePermissions, revokeAccess, isUpdating: operation === "update", isTerminating: operation === "terminate"};
 };
-
-export default useManageAccess;

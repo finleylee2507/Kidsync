@@ -1,5 +1,6 @@
 import {hashEmail} from "../../account/model/emailLookup";
 import {toList} from "../../../utils/list";
+import {isEmail} from "../../../utils/validation";
 
 export const validateGrant = async ({values, user, allUsers, dependent, emailToID}) => {
     const errors = {};
@@ -13,7 +14,7 @@ export const validateGrant = async ({values, user, allUsers, dependent, emailToI
         errors.email = "Please enter an email";
         return {errors, clientId: null};
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    if (!isEmail(values.email)) {
         errors.email = "Please enter a valid email";
         return {errors, clientId: null};
     }

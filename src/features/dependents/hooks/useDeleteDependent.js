@@ -5,7 +5,7 @@ import {deleteDependent} from "../../../services/firebase/dependents";
 import {updateUser} from "../../../services/firebase/accounts";
 import {toList} from "../../../utils/list";
 
-const useDeleteDependent = () => {
+export const useDeleteDependent = () => {
     const {user, allUsers} = useSession();
     const [isDeleting, setIsDeleting] = useState(false);
 
@@ -48,5 +48,3 @@ const useDeleteDependent = () => {
 
     return {remove, isDeleting};
 };
-
-export default useDeleteDependent;

@@ -1,6 +1,5 @@
 import React from "react";
-import {Accordion} from "@mantine/core";
-import {DependentImage} from "./DependentImage";
+import {Accordion, Avatar, Group, Text} from "@mantine/core";
 import DetailPageLayout from "./DetailPageLayout";
 import DetailSection from "./DetailSection";
 import {
@@ -13,12 +12,15 @@ import {
 } from "./DetailSectionBodies";
 
 const OwnerDependentDetails = ({dependent, onBack}) => {
+    const {firstName, lastName, profilePic} = dependent.basic;
     const title = (
-        <DependentImage
-            avatar={dependent.basic.profilePic.fileLink}
-            name={`${dependent.basic.firstName} ${dependent.basic.lastName}`}
-            title="Dependent"
-        />
+        <Group noWrap my={20}>
+            <Avatar src={profilePic.fileLink} size={94} radius="md"/>
+            <div>
+                <Text fz="sm" tt="uppercase" fw={700} c="dimmed">Dependent</Text>
+                <Text fz="xl" fw={500}>{`${firstName} ${lastName}`}</Text>
+            </div>
+        </Group>
     );
 
     return (

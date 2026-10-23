@@ -1,3 +1,7 @@
+> **Archived.** These are the working rules the team used while building Kidsync (then called YourTurn) as a
+> three-week group project. They're kept for history and don't describe the current code. The `Documentation.md` file
+> mentioned below was never filled in and has been removed.
+
 # YourTurn Developer Rules and Documentation
 
 ## Coding Style Rules

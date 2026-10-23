@@ -5,7 +5,7 @@ import {addNewClient} from "../../../services/firebase/sharing";
 import {toList} from "../../../utils/list";
 import {validateGrant} from "../model/grantValidation";
 
-const useGrantAccess = ({dependent, emailToID}) => {
+export const useGrantAccess = ({dependent, emailToID}) => {
     const {user, allUsers} = useSession();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -37,5 +37,3 @@ const useGrantAccess = ({dependent, emailToID}) => {
 
     return {grant, isSubmitting};
 };
-
-export default useGrantAccess;

@@ -3,7 +3,7 @@ import {toast} from "react-toastify";
 import {updateUser} from "../../../services/firebase/accounts";
 import {toList} from "../../../utils/list";
 
-const useCareActions = ({clientId, profile}) => {
+export const useCareActions = ({clientId, profile}) => {
     const inCare = toList(profile.currentlyInCare);
     const [pending, setPending] = useState(false);
     const toastId = useId();
@@ -38,5 +38,3 @@ const useCareActions = ({clientId, profile}) => {
         dropOff: () => save(false),
     };
 };
-
-export default useCareActions;

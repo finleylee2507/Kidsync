@@ -6,6 +6,7 @@ import {Link, useNavigate} from "react-router-dom";
 import {AlertCircle, CircleCheck} from "tabler-icons-react";
 import {createUserAccountWithEmail, signOut} from "../services/firebase/auth";
 import {paths} from "../routes/paths";
+import {isEmail} from "../utils/validation";
 import styles from "../features/auth/components/Auth.module.css";
 
 const SignUpPage = () => {
@@ -17,7 +18,7 @@ const SignUpPage = () => {
     const form = useForm({
         initialValues: {email: "", password: "", passwordConfirmation: ""},
         validate: {
-            email: (value) => /^\S+@\S+$/.test(value) ? null : "Invalid email",
+            email: (value) => (isEmail(value) ? null : "Invalid email"),
             password: (value) => value.length < 6 ? "Password should be at least 6 characters" : null,
             passwordConfirmation: (value) => value !== form.values.password
                 ? "Your password and confirmation password must match" : null,

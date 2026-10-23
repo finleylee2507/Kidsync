@@ -2,8 +2,8 @@ import {useEffect, useState} from "react";
 import {useSession} from "../../../hooks/useSession";
 import {isAuthenticatedThroughThirdParty} from "../../../services/firebase/auth";
 import {paths} from "../../../routes/paths";
-import {getAccountTask, provisionProfile, recordThirdPartyProvider, startAccountTask} from "./accountTasks";
-import {attemptEmailSignIn, attemptGoogleSignIn} from "./signInAttempts";
+import {getAccountTask, provisionProfile, recordThirdPartyProvider, startAccountTask} from "../model/accountTasks";
+import {attemptEmailSignIn, attemptGoogleSignIn} from "../model/signInAttempts";
 
 const PROVISION_FAILED_MESSAGE =
     "We couldn't finish setting up your account. Please try signing in again. If it keeps happening, contact the dev team.";
@@ -14,7 +14,7 @@ const PROVIDER_UPDATE_FAILED_MESSAGE =
 
 // Handles the sign-in buttons and, once signed in, creates or updates the users record.
 // The page redirects when `destination` is set.
-const useSignInController = () => {
+export const useSignInController = () => {
     const {user, allUsers, usersError} = useSession();
     const [signIn, setSignIn] = useState({method: null, error: ""});
     const [account, setAccount] = useState(null);
@@ -134,5 +134,3 @@ const useSignInController = () => {
         continueToKidsync: () => setAccount((current) => ({...current, continued: true})),
     };
 };
-
-export default useSignInController;

@@ -10,7 +10,8 @@ When a child is cared for by more than one person (co-parents, grandparents, bab
 details tend to live in someone's head or a scattered group chat. Kidsync gives parents one place to keep that
 information and share exactly the parts each caretaker needs.
 
-Kidsync started as a three-week team project and has since been refactored and cleaned up.
+Kidsync started as a three-week team project and has since been refactored and cleaned up. The team's original
+working rules are kept in [DeveloperRules.md](DeveloperRules.md).
 
 ### What you can do
 
@@ -54,7 +55,6 @@ Changes show up for everyone in real time.
 - Sharing writes to two records one after the other. If the second write fails, the user needs to retry.
 - Uploaded files aren't stored per owner yet.
 - Google sign-in hasn't been tested against a live Google account yet.
-- The production build is a single large JavaScript bundle.
 
 ## Local development
 

@@ -2,7 +2,7 @@ import React from "react";
 import {Button, Checkbox, Grid, Group, Modal, Radio, Space, Text, TextInput} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
-import useGrantAccess from "../hooks/useGrantAccess";
+import {useGrantAccess} from "../hooks/useGrantAccess";
 import styles from "./GrantAccessDialog.module.css";
 
 const GrantAccessDialog = ({dependent, emailToID, opened, onClose}) => {

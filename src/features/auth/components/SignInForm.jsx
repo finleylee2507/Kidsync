@@ -5,6 +5,7 @@ import {FcGoogle} from "react-icons/fc";
 import {Link} from "react-router-dom";
 import SignInNotices from "./SignInNotices";
 import {paths} from "../../../routes/paths";
+import {isEmail} from "../../../utils/validation";
 import styles from "./Auth.module.css";
 
 const SignInForm = ({signIn}) => {
@@ -14,7 +15,7 @@ const SignInForm = ({signIn}) => {
             password: "",
         },
         validate: {
-            email: (value) => (/^\S+@\S+$/.test(value) ? null : "Invalid email"),
+            email: (value) => (isEmail(value) ? null : "Invalid email"),
         },
     });
 

@@ -3,7 +3,7 @@ import {Button, Group} from "@mantine/core";
 import {useNavigate} from "react-router-dom";
 import ChildCard from "../../../components/ChildCard";
 import {paths} from "../../../routes/paths";
-import useCareActions from "../hooks/useCareActions";
+import {useCareActions} from "../hooks/useCareActions";
 
 const ClientCard = ({client, profile, isOnHomePage}) => {
     const navigate = useNavigate();

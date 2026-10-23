@@ -15,3 +15,7 @@ export const optionalPhone = (value) => {
 
     return PHONE_PATTERN.test(value) ? null : "Invalid phone number";
 };
+
+export const isEmail = (value) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+};

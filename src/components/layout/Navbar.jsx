@@ -128,7 +128,7 @@ const ProfileSummary = ({profile, children}) => {
     );
 };
 
-export const Navbar = () => {
+const Navbar = () => {
     const {profile} = useSession();
     const [drawerOpened, {toggle: toggleDrawer, close: closeDrawer}] =
         useDisclosure(false);
@@ -249,3 +249,5 @@ export const Navbar = () => {
         </Box>
     );
 };
+
+export default Navbar;

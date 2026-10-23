@@ -9,7 +9,7 @@ import GrantAccessDialog from "../features/sharing/components/GrantAccessDialog"
 import ManageAccessDialog from "../features/sharing/components/ManageAccessDialog";
 import {useDependentRecords} from "../features/dependents/hooks/useDependentRecords";
 import {selectOwnedDependentIDs} from "../features/dependents/model/selectors";
-import useDeleteDependent from "../features/dependents/hooks/useDeleteDependent";
+import {useDeleteDependent} from "../features/dependents/hooks/useDeleteDependent";
 import {useDbData} from "../hooks/useDbData";
 import {useSession} from "../hooks/useSession";
 import {paths} from "../routes/paths";

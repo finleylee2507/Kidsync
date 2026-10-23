@@ -6,6 +6,7 @@ import {Link} from "react-router-dom";
 import {AlertCircle, CircleCheck} from "tabler-icons-react";
 import {sendPasswordRecoveryEmail} from "../services/firebase/auth";
 import {paths} from "../routes/paths";
+import {isEmail} from "../utils/validation";
 import styles from "../features/auth/components/Auth.module.css";
 
 const ResetPasswordPage = () => {
@@ -14,7 +15,7 @@ const ResetPasswordPage = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const form = useForm({
         initialValues: {email: ""},
-        validate: {email: (value) => /^\S+@\S+$/.test(value) ? null : "Invalid email"},
+        validate: {email: (value) => (isEmail(value) ? null : "Invalid email")},
     });
 
     const submit = async ({email}) => {

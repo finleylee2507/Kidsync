@@ -3,7 +3,7 @@ import {describe, expect, test, vi} from "vitest";
 import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {toast} from "react-toastify";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
-import {Navbar} from "../Navbar";
+import Navbar from "../Navbar";
 import {owner} from "../../../tests/fixtures";
 import {SessionContext} from "../../../context/SessionProvider";
 import {firebaseMock} from "../../../tests/firebaseMock";
