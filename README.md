@@ -94,8 +94,8 @@ Everything is wiped when the emulators stop. To keep your data between runs, sta
 npm run emulators -- --import local/data --export-on-exit local/data
 ```
 
-`npm run emulators` uses `firebase.local.json` and the rules in `local/`, which let any signed-in user read and write.
-They're for local testing only, so don't deploy them.
+`npm run emulators` uses `firebase.json` and the same `database.rules.json` and `storage.rules` that get deployed
+to the real project.
 
 ### Tests
 

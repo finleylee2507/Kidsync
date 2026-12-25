@@ -22,9 +22,10 @@ const emailHash = `service-email-hash-${runId}`;
 const fileName = `service-demo-${runId}.txt`;
 const localDatabase = "http://127.0.0.1:9000";
 const project = "demo-kidsync";
+const databaseName = `${project}-default-rtdb`;
 
 const seed = async (path, body) => {
-    const response = await fetch(`${localDatabase}/${path}.json?ns=${project}`, {
+    const response = await fetch(`${localDatabase}/${path}.json?ns=${databaseName}`, {
         method: "PUT", headers: {Authorization: "Bearer owner", "Content-Type": "application/json"},
         body: JSON.stringify(body),
     });
@@ -35,12 +36,12 @@ beforeAll(async () => {
     // Fail before operations if configuration accidentally targets a live project.
     expect(auth.app.options.projectId).toBe(project);
     expect(auth.emulatorConfig.host).toBe("127.0.0.1");
-    const existing = await fetch(`${localDatabase}/.settings/rules.json?ns=${project}`, {
+    const existing = await fetch(`${localDatabase}/.settings/rules.json?ns=${databaseName}`, {
         headers: {Authorization: "Bearer owner"},
     });
     expect(existing.ok).toBe(true);
     initialRules = await existing.json();
-    const rules = await fetch(`${localDatabase}/.settings/rules.json?ns=${project}`, {
+    const rules = await fetch(`${localDatabase}/.settings/rules.json?ns=${databaseName}`, {
         method: "PUT", headers: {Authorization: "Bearer owner", "Content-Type": "application/json"},
         body: JSON.stringify({rules: {
             users: {".read": true, ".write": false},
@@ -79,7 +80,7 @@ afterAll(async () => {
     } finally {
         try {
             if (initialRules) {
-                const restored = await fetch(`${localDatabase}/.settings/rules.json?ns=${project}`, {
+                const restored = await fetch(`${localDatabase}/.settings/rules.json?ns=${databaseName}`, {
                     method: "PUT", headers: {Authorization: "Bearer owner", "Content-Type": "application/json"},
                     body: JSON.stringify(initialRules),
                 });
@@ -112,7 +113,7 @@ test("preserves denied-write booleans without deleting existing records", async 
 test("preserves positive profile/dependent/grant flows under local-only writable rules", async () => {
     // Local service check only, not production authorization policy.
     expect(auth.app.options.projectId).toBe("demo-kidsync");
-    const response = await fetch(`${localDatabase}/.settings/rules.json?ns=${project}`, {
+    const response = await fetch(`${localDatabase}/.settings/rules.json?ns=${databaseName}`, {
         method: "PUT", headers: {Authorization: "Bearer owner", "Content-Type": "application/json"},
         body: JSON.stringify({rules: {".read": "auth != null", ".write": "auth != null"}}),
     });

@@ -7,7 +7,7 @@ export const readFirebaseSettings = (env = {}) => {
         return {mode, config: {
             apiKey: "demo-local-key",
             authDomain: `${demoProject}.firebaseapp.com`,
-            databaseURL: `https://${demoProject}.firebaseio.com`,
+            databaseURL: `https://${demoProject}-default-rtdb.firebaseio.com`,
             projectId: demoProject,
             storageBucket: `${demoProject}.appspot.com`,
             messagingSenderId: "000000000000",
