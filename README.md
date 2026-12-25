@@ -13,6 +13,10 @@ information and share exactly the parts each caretaker needs.
 Kidsync started as a three-week team project and has since been refactored and cleaned up. The team's original
 working rules are kept in [DeveloperRules.md](DeveloperRules.md).
 
+The 2026 refactor was done with AI coding agents, with Finley setting the direction and making the design decisions. The
+agents' working rules are in [AGENTS.md](AGENTS.md), and [docs/architecture.md](docs/architecture.md) explains how the
+app works and why.
+
 ### What you can do
 
 **As a parent**
@@ -25,11 +29,12 @@ working rules are kept in [DeveloperRules.md](DeveloperRules.md).
 
 **As a caretaker**
 
-- See every child that has been shared with you under My Clients.
+- See every child that has been shared with you under Shared with Me.
 - Mark when you pick a child up or drop them off. Children currently with you show up under In My Care on the home page.
 - Open a child's emergency information in one tap.
 
-Changes show up for everyone in real time.
+Changes show up for everyone in real time. The bell in the menu tells caretakers when a profile is shared with them, and
+tells parents when a caretaker picks their child up, drops them off or opens the emergency information.
 
 ### Built with
 
@@ -47,6 +52,7 @@ Changes show up for everyone in real time.
 - [ ] Share information with caretakers who don't have an account
 - [ ] Time-limited access for caretakers
 - [ ] A task list caretakers can check off
+- [ ] Text or email alerts for when Kidsync isn't open
 
 ## Known limitations
 
@@ -78,10 +84,10 @@ You need Node 18+ and Java 11+ (the emulators run on Java).
 
 ### Trying it out
 
-Sign up with any made-up email (e.g. `parent@example.test`), sign in, fill in your profile and add a dependent.
+Sign up with any made-up email (e.g. `parent@example.test`), sign in, fill in your profile and add a child.
 
-To see the caretaker side, sign up a second made-up account. Share the dependent with it from
-Manage Access > Grant New Access, then sign in as that account and open My Clients.
+To see the caretaker side, sign up a second made-up account. Share the child with it from
+Manage Access > Share with someone, then sign in as that account and open Shared with Me.
 
 The emulator dashboard at http://127.0.0.1:4000 shows the saved users, records and files.
 
