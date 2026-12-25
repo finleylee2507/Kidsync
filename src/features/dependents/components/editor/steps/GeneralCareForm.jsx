@@ -1,0 +1,76 @@
+import React from "react";
+import {Button, Group, Text, TextInput} from "@mantine/core";
+import {useForm} from "@mantine/form";
+import {TimeInput} from "@mantine/dates";
+
+const GeneralCareForm = ({formData, nextStep, prevStep, setFormData}) => {
+    const form = useForm({
+        initialValues: formData,
+    });
+
+    const handleBack = () => {
+        setFormData(form.values);
+        prevStep();
+    };
+
+    return (
+        <div>
+            <Text fz="xl" fw="700" mb="2rem" mt="2rem">
+                Enter General Care Information:
+            </Text>
+            <form
+                onSubmit={form.onSubmit((values) => {
+                    setFormData(values);
+                    nextStep();
+                })}
+            >
+                <TextInput
+                    label="Routine Notes"
+                    {...form.getInputProps("routineNotes")}
+                    size="lg"
+                    radius="md"
+                />
+
+                <TextInput
+                    label="Extracurriculars"
+                    {...form.getInputProps("extracurriculars")}
+                    size="lg"
+                    radius="md"
+                />
+                <TextInput
+                    label="Allergies"
+                    {...form.getInputProps("allergies")}
+                    size="lg"
+                    radius="md"
+                />
+
+                <TextInput
+                    label="Current Medications"
+                    {...form.getInputProps("currentMedications")}
+                    size="lg"
+                    radius="md"
+                />
+
+                <TextInput
+                    label="Medication Schedule"
+                    {...form.getInputProps("medicationSchedule")}
+                    size="lg"
+                    radius="md"
+                />
+
+                <TimeInput
+                    label="Bed Time"
+                    {...form.getInputProps("bedTime")}
+                    size="lg"
+                    radius="md"
+                />
+                <Group position="right" mt="md" pb="md">
+                    <Button name="prevButton" variant="outline" onClick={handleBack}>Back</Button>
+                    <Button type="submit" name="nextButton">Next</Button>
+                </Group>
+            </form>
+        </div>
+    );
+};
+
+export default GeneralCareForm;

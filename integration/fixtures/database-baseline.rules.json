@@ -1,0 +1,7 @@
+{
+  "rules": {
+    "users": {".read": true, ".write": false},
+    "dependents": {".read": true, ".write": false},
+    "emailToID": {".read": true, ".write": false}
+  }
+}
