@@ -11,6 +11,7 @@ vi.mock("../../services/firebase/auth", async () => (await import("../../tests/f
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/dependents", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/sharing", async () => (await import("../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../services/firebase/notifications", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/storage", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../hooks/useDbData", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
@@ -36,7 +37,7 @@ describe("caretaker list snapshots", () => {
     test("shows an empty state when all client links are stale", () => {
         renderClients(caretaker, {});
 
-        expect(screen.getByText("No client...")).toBeDefined();
+        expect(screen.getByText("Nothing shared with you yet")).toBeDefined();
         expect(screen.queryByRole("button", {name: "Pick Up"})).toBeNull();
     });
 
@@ -74,6 +75,6 @@ describe("caretaker list live updates", () => {
         view.rerender(tree({}));
 
         expect(screen.queryByRole("link", {name: "Sam Demo"})).toBeNull();
-        expect(screen.getByText("No client...")).toBeDefined();
+        expect(screen.getByText("Nothing shared with you yet")).toBeDefined();
     });
 });

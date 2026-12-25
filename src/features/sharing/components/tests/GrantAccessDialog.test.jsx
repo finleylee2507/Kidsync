@@ -7,6 +7,7 @@ import GrantAccessDialog from "../GrantAccessDialog";
 import {NavigationFixture} from "../../../../tests/NavigationFixture";
 import {SessionFixture} from "../../../../tests/SessionFixture";
 import {addNewClient} from "../../../../services/firebase/sharing";
+import {addNotification} from "../../../../services/firebase/notifications";
 import {caretaker, dependent, owner} from "../../../../tests/fixtures";
 
 const GrantAccessRoute = (props) => <NavigationFixture renderPage={(navigate) => <GrantAccessDialog {...props}
@@ -19,6 +20,7 @@ vi.mock("../../../../services/firebase/auth", async () => (await import("../../.
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/dependents", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/sharing", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../../../services/firebase/notifications", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/storage", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 
@@ -91,6 +93,8 @@ describe("profile sharing", () => {
                 {id: "caretaker-id", permissions: ["emergency"], relationship: "babysitter"},
             ]}, "caretaker-id", "child-id"
         );
+        expect(addNotification).toHaveBeenCalledWith("caretaker-id",
+            {type: "shared", actorName: "Alex Demo", childName: "Sam"});
     });
 
     test("rejects duplicate sharing from a keyed caretaker list", async () => {
@@ -98,7 +102,7 @@ describe("profile sharing", () => {
         fillShare();
         fireEvent.click(screen.getByRole("button", {name: "Grant Access"}));
 
-        expect(await screen.findByText(/already been granted access/i)).toBeDefined();
+        expect(await screen.findByText(/already shared this profile/i)).toBeDefined();
         expect(addNewClient).not.toHaveBeenCalled();
     });
     test("grants access using email and relationship", async () => {

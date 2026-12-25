@@ -15,7 +15,7 @@ const SignInHero = () => {
                 <img
                     className={styles.heroImage}
                     src={landingImage}
-                    alt="Placeholder for Hero image"
+                    alt=""
                 />
             </div>
 

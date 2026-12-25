@@ -1,8 +1,9 @@
 import React, {useState} from "react";
-import {Button, Container} from "@mantine/core";
+import {Button} from "@mantine/core";
 import {useLocation, useNavigate} from "react-router-dom";
 import AsyncContent from "../components/AsyncContent";
 import RouteNotice from "../components/RouteNotice";
+import SectionHeading from "../components/SectionHeading";
 import DependentsList from "../features/dependents/components/DependentsList";
 import DeleteDependentDialog from "../features/dependents/components/DeleteDependentDialog";
 import GrantAccessDialog from "../features/sharing/components/GrantAccessDialog";
@@ -13,7 +14,6 @@ import {useDeleteDependent} from "../features/dependents/hooks/useDeleteDependen
 import {useDbData} from "../hooks/useDbData";
 import {useSession} from "../hooks/useSession";
 import {paths} from "../routes/paths";
-import styles from "./DependentsPage.module.css";
 
 const DependentsPage = () => {
     const {profile} = useSession();
@@ -45,44 +45,41 @@ const DependentsPage = () => {
 
     return (
         <AsyncContent loading={loading || emailToID === undefined} error={error || emailToIDError}>
-            <Container fluid sx={{backgroundColor: dependents.length ? "#EEE1C4" : "#e7e5f4",
-                height: "100%", minHeight: "100vh"}}>
-                <RouteNotice message={notice}/>
-                <Container pt={30}>
-                    <Button fullWidth className={styles.button} onClick={() => navigate(paths.createDependent)}>
-                        <div className={styles.label}>Add Dependent</div>
-                    </Button>
-                </Container>
-                <DependentsList
-                    dependents={dependents}
-                    onRequestShare={openDialog("share")}
-                    onRequestManageAccess={openDialog("manage")}
-                    onRequestDelete={openDialog("delete")}
-                />
+            <RouteNotice message={notice}/>
+            <SectionHeading
+                action={<Button onClick={() => navigate(paths.createDependent)}>Add Child</Button>}
+            >
+                My Children
+            </SectionHeading>
+            <DependentsList
+                dependents={dependents}
+                onRequestShare={openDialog("share")}
+                onRequestManageAccess={openDialog("manage")}
+                onRequestDelete={openDialog("delete")}
+            />
 
-                {selected && (
-                    <>
-                        <DeleteDependentDialog
-                            dependent={selected}
-                            opened={selection.action === "delete"}
-                            isDeleting={isDeleting}
-                            onClose={closeDialog}
-                            onConfirm={confirmDelete}
-                        />
-                        <ManageAccessDialog
-                            dependent={selected}
-                            opened={selection.action === "manage"}
-                            onClose={closeDialog}
-                        />
-                        <GrantAccessDialog
-                            dependent={selected}
-                            emailToID={emailToID}
-                            opened={selection.action === "share"}
-                            onClose={closeDialog}
-                        />
-                    </>
-                )}
-            </Container>
+            {selected && (
+                <>
+                    <DeleteDependentDialog
+                        dependent={selected}
+                        opened={selection.action === "delete"}
+                        isDeleting={isDeleting}
+                        onClose={closeDialog}
+                        onConfirm={confirmDelete}
+                    />
+                    <ManageAccessDialog
+                        dependent={selected}
+                        opened={selection.action === "manage"}
+                        onClose={closeDialog}
+                    />
+                    <GrantAccessDialog
+                        dependent={selected}
+                        emailToID={emailToID}
+                        opened={selection.action === "share"}
+                        onClose={closeDialog}
+                    />
+                </>
+            )}
         </AsyncContent>
     );
 };

@@ -62,8 +62,9 @@ describe("caretaker information with explicit props", () => {
         renderWithProps({client, permissions: ["basic"], showEmergency: false});
 
         expect(screen.queryByRole("status")).toBeNull();
+        expect(screen.getByRole("heading", {name: "Robin Demo"})).toBeDefined();
         fireEvent.click(screen.getByRole("button", {name: "Basic Information"}));
-        expect(screen.getByText("Robin Demo")).toBeDefined();
+        expect(screen.getByText("Fictional address")).toBeDefined();
     });
 
     test("follows changing current permissions, including revocation", () => {
@@ -108,7 +109,7 @@ describe("caretaker information with explicit props", () => {
         expect(screen.getByText("Weekly on Fri")).toBeDefined();
     });
 
-    test("returns to My Clients from the back button", () => {
+    test("returns to Shared with Me from the back button", () => {
         renderWithProps({client: dependent, permissions: ["basic"]});
         fireEvent.click(screen.getByRole("button", {name: "Back"}));
 

@@ -3,39 +3,43 @@ import {Button, Group} from "@mantine/core";
 import {useNavigate} from "react-router-dom";
 import ChildCard from "../../../components/ChildCard";
 import {paths} from "../../../routes/paths";
+import {addNotification} from "../../../services/firebase/notifications";
+import {createNotification} from "../../notifications/model/notifications";
 import {useCareActions} from "../hooks/useCareActions";
 
-const ClientCard = ({client, profile, isOnHomePage}) => {
+const ClientCard = ({client, profile}) => {
     const navigate = useNavigate();
     const href = paths.client(client.id);
-    const {pending, isInCare, pickUp, dropOff} = useCareActions({clientId: client.id, profile});
+    const {pending, isInCare, pickUp, dropOff} = useCareActions({client, profile});
 
-    const careButton = isInCare
-        ? {label: "Drop Off", color: "grey", onClick: dropOff}
-        : {label: "Pick Up", color: "green", onClick: pickUp};
+    const openEmergencyInfo = () => {
+        addNotification(client.creator, createNotification("emergencyOpened", profile, client));
+        navigate(`${href}?view=emergency`);
+    };
 
     return (
-        <ChildCard child={client} href={href} isOnHomePage={isOnHomePage}>
-            <Group spacing={30}>
+        <ChildCard child={client} href={href}>
+            <Group spacing={12} grow>
                 <Button
-                    radius="md"
+                    px="xs"
                     sx={(theme) => ({
-                        flex: 1,
-                        backgroundColor: "#FF7676",
-                        "&:not([data-disabled])": theme.fn.hover({opacity: 0.7}),
+                        color: "#C92A2A",
+                        backgroundColor: "#FFE3E3",
+                        borderColor: "#FF7676",
+                        "&:not([data-disabled])": theme.fn.hover({backgroundColor: "#FFD6D6"}),
                     })}
-                    onClick={() => navigate(`${href}?view=emergency`)}
+                    onClick={openEmergencyInfo}
                 >
                     Emergency info
                 </Button>
                 <Button
-                    radius="md"
-                    style={{flex: 1, backgroundColor: careButton.color}}
-                    onClick={careButton.onClick}
+                    px="xs"
+                    variant={isInCare ? "outline" : "filled"}
+                    onClick={isInCare ? dropOff : pickUp}
                     disabled={pending}
                     loading={pending}
                 >
-                    {careButton.label}
+                    {isInCare ? "Drop Off" : "Pick Up"}
                 </Button>
             </Group>
         </ChildCard>

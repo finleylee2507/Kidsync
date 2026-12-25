@@ -1,12 +1,14 @@
 import {useState} from "react";
 import {toast} from "react-toastify";
 import {useSession} from "../../../hooks/useSession";
+import {addNotification} from "../../../services/firebase/notifications";
 import {addNewClient} from "../../../services/firebase/sharing";
+import {createNotification} from "../../notifications/model/notifications";
 import {toList} from "../../../utils/list";
 import {validateGrant} from "../model/grantValidation";
 
 export const useGrantAccess = ({dependent, emailToID}) => {
-    const {user, allUsers} = useSession();
+    const {user, profile, allUsers} = useSession();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const grant = async (values) => {
@@ -27,9 +29,10 @@ export const useGrantAccess = ({dependent, emailToID}) => {
         setIsSubmitting(false);
 
         if (succeeded) {
-            toast.success("Successfully granted access!");
+            toast.success("Profile shared");
+            addNotification(clientId, createNotification("shared", profile, dependent));
         } else {
-            toast.error("Hmm...Something went wrong. Please try again or contact the dev team.");
+            toast.error("Something went wrong. Please try again.");
         }
 
         return {success: succeeded, fieldErrors: {}};

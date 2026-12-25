@@ -1,18 +1,16 @@
 .formWrapper {
-    width: 45rem;
+    max-width: 45rem;
     margin: auto;
-}
-
-.progressBarContainer {
-    margin-top: 3rem;
-    width: 100%;
-    /*border: 1px solid black;*/
 }
 
 .normalContent {
     width: 70%;
     margin: auto;
+}
 
+.normalContent form {
+    display: grid;
+    gap: 20px;
 }
 
 .reminderContent {
@@ -23,67 +21,12 @@
     width: 100%
 }
 
-.confirmButton {
-    background-color: #6147FF;
-}
-
-.confirmButton:hover, .returnButton:hover, .nextButton:hover, .backButton:hover, .submitButton:hover {
-    background-color: #6147FF !important;
-    opacity: 0.9 !important;
-
-}
-
-
-.cancelButton {
-    color: #6147FF;
-    border-color: #6147FF;
-}
-
-.returnButton, .nextButton, .backButton {
-    background-color: #6147FF;
-}
-
-.submitButton {
-    background-color: #6147FF;
-}
-
-.modalButtonContainer {
-    margin-top: 5px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-
-}
-
-
-/*overriding default mantine style*/
-.modalTitle {
-    font-weight: 700;
-    font-size: 20px;
-}
-
 .progressBar {
-    color: #6147FF;
     background-color: white;
 }
 
-.addMoreActionsButton {
-    color: #6147FF;
-    border-color: #6147FF;;
-}
-
-.addMoreActionsButton:hover {
-    opacity: 0.9;
-}
-
-/*Responsive styles*/
-
-@media screen and (max-width: 1005px) {
-    .formWrapper {
-        width: 90%;
+@media screen and (max-width: 700px) {
+    .normalContent {
+        width: 100%;
     }
 }
-
-
-
-

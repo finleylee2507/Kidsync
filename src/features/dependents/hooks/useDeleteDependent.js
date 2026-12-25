@@ -38,9 +38,9 @@ export const useDeleteDependent = () => {
         setIsDeleting(false);
 
         if (succeeded) {
-            toast.success("Successfully deleted dependent!");
+            toast.success("Profile deleted");
         } else {
-            toast.error("Hmm...Something went wrong. Please try again or contact the dev team.");
+            toast.error("Something went wrong. Please try again.");
         }
 
         return succeeded;

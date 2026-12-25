@@ -9,6 +9,7 @@ vi.mock("../../../../services/firebase/auth", async () => (await import("../../.
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/dependents", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/sharing", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../../../services/firebase/notifications", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/storage", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 
@@ -24,7 +25,7 @@ describe("existing access modal", () => {
     test("lists each caretaker the profile is shared with", () => {
         renderModal(dependent);
 
-        expect(screen.getByText("Currently Sharing Sam Demo's Profile With:")).toBeDefined();
+        expect(screen.getByText("Who can see Sam's profile")).toBeDefined();
         expect(screen.getByText("Jordan Demo")).toBeDefined();
         expect(screen.getByText("Babysitter")).toBeDefined();
     });
@@ -32,7 +33,7 @@ describe("existing access modal", () => {
     test("shows the empty state when nobody has access", () => {
         renderModal({...dependent, caretakers: undefined});
 
-        expect(screen.getByText("No caretaker...")).toBeDefined();
+        expect(screen.getByText("Not shared with anyone yet")).toBeDefined();
     });
 
     test("supports Firebase's keyed-object form of caretaker links", () => {

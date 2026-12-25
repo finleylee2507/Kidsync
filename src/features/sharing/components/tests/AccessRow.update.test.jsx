@@ -12,6 +12,7 @@ vi.mock("../../../../services/firebase/auth", async () => (await import("../../.
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/dependents", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/sharing", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../../../services/firebase/notifications", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/storage", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 
@@ -66,7 +67,7 @@ describe("updating shared access", () => {
 
         expect(updateDependent).toHaveBeenCalledTimes(1);
         expect(update.disabled).toBe(true);
-        expect(screen.getByRole("button", {name: "Terminate Access"}).disabled).toBe(true);
+        expect(screen.getByRole("button", {name: "Remove Access"}).disabled).toBe(true);
         await act(async () => resolve(true));
         await waitFor(() => expect(update.disabled).toBe(false));
     });

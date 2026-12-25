@@ -1,10 +1,11 @@
 import React from "react";
-import styles from "./SectionHeading.module.css";
+import {Group, Title} from "@mantine/core";
 
-const SectionHeading = ({children}) => (
-    <div className={styles.container}>
-        <h1 className={styles.heading}>{children}</h1>
-    </div>
+const SectionHeading = ({children, action}) => (
+    <Group position="apart" mb={24}>
+        <Title order={1} size={28} color="brand">{children}</Title>
+        {action}
+    </Group>
 );
 
 export default SectionHeading;

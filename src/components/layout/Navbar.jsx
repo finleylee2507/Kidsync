@@ -20,9 +20,10 @@ import {
     UnstyledButton,
 } from "@mantine/core";
 import {useDisclosure} from "@mantine/hooks";
+import NotificationBell from "../../features/notifications/components/NotificationBell";
 import {paths} from "../../routes/paths";
 import {Link, useLocation, useNavigate} from "react-router-dom";
-import kidSyncLogo from "../../assets/images/KidSync.png";
+import kidSyncLogo from "../../assets/images/kidsync-logo.svg";
 import {ChevronDown, Logout, Settings} from "tabler-icons-react";
 
 const useStyles = createStyles((theme) => ({
@@ -78,8 +79,8 @@ const useStyles = createStyles((theme) => ({
 
 const DESKTOP_LINKS = [
     {label: "Home", link: paths.home},
-    {label: "My Dependents", link: paths.dependents},
-    {label: "My Clients", link: paths.clients},
+    {label: "My Children", link: paths.dependents},
+    {label: "Shared with Me", link: paths.clients},
 ];
 
 // On mobile, Profile Settings moves from the account menu into the link list.
@@ -151,7 +152,9 @@ const Navbar = () => {
         <Box>
             <Header height={60} px="md">
                 <Group position="apart" sx={{height: "100%"}}>
-                    <Image src={kidSyncLogo} alt="Kidsync" height={45} width={200} fit="contain"/>
+                    <Link to={paths.home}>
+                        <Image src={kidSyncLogo} alt="Kidsync" height={45} width={200} fit="contain"/>
+                    </Link>
                     <Group
                         sx={{height: "100%"}}
                         spacing={30}
@@ -161,47 +164,50 @@ const Navbar = () => {
                             <HeaderLink key={item.label} item={item}/>
                         ))}
                     </Group>
-                    <Group className={classes.hiddenMobile}>
-                        <Menu
-                            withArrow
-                            width={250}
-                            classNames={{
-                                item: classes.dropdownItem,
-                            }}
-                        >
-                            <Menu.Target>
-                                <UnstyledButton>
-                                    <ProfileSummary profile={profile}>
-                                        <ChevronDown size={16}/>
-                                    </ProfileSummary>
-                                </UnstyledButton>
-                            </Menu.Target>
-                            <Menu.Dropdown>
-                                <Menu.Item
-                                    icon={<Settings size={14}/>}
-                                    onClick={() => {
-                                        navigate(paths.profileSettings);
-                                    }}
-                                >
-                                    Profile Settings
-                                </Menu.Item>
-                                <Menu.Item
-                                    color="#f35151"
-                                    icon={<Logout size={14}/>}
-                                    onClick={signOutUser}
-                                    disabled={isSigningOut}
-                                >
-                                    Sign Out
-                                </Menu.Item>
-                            </Menu.Dropdown>
-                        </Menu>
+                    <Group noWrap spacing="xs">
+                        <NotificationBell userId={profile.id}/>
+                        <Group className={classes.hiddenMobile}>
+                            <Menu
+                                withArrow
+                                width={250}
+                                classNames={{
+                                    item: classes.dropdownItem,
+                                }}
+                            >
+                                <Menu.Target>
+                                    <UnstyledButton>
+                                        <ProfileSummary profile={profile}>
+                                            <ChevronDown size={16}/>
+                                        </ProfileSummary>
+                                    </UnstyledButton>
+                                </Menu.Target>
+                                <Menu.Dropdown>
+                                    <Menu.Item
+                                        icon={<Settings size={14}/>}
+                                        onClick={() => {
+                                            navigate(paths.profileSettings);
+                                        }}
+                                    >
+                                        Profile Settings
+                                    </Menu.Item>
+                                    <Menu.Item
+                                        color="#f35151"
+                                        icon={<Logout size={14}/>}
+                                        onClick={signOutUser}
+                                        disabled={isSigningOut}
+                                    >
+                                        Sign Out
+                                    </Menu.Item>
+                                </Menu.Dropdown>
+                            </Menu>
+                        </Group>
+                        <Burger
+                            opened={drawerOpened}
+                            onClick={toggleDrawer}
+                            aria-label={drawerOpened ? "Close navigation" : "Open navigation"}
+                            className={classes.hiddenDesktop}
+                        />
                     </Group>
-                    <Burger
-                        opened={drawerOpened}
-                        onClick={toggleDrawer}
-                        aria-label={drawerOpened ? "Close navigation" : "Open navigation"}
-                        className={classes.hiddenDesktop}
-                    />
                 </Group>
             </Header>
             <Drawer.Root

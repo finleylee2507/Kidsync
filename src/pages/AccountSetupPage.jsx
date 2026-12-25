@@ -1,5 +1,5 @@
 import React, {useId, useState} from "react";
-import {Button, Container, FileInput, Group, Input, Text, TextInput} from "@mantine/core";
+import {Button, Container, FileInput, Group, Input, Text, TextInput, Title} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import InputMask from "react-input-mask";
 import {useNavigate} from "react-router-dom";
@@ -29,7 +29,7 @@ const AccountSetupPage = () => {
 
     const createProfile = async (values) => {
         setIsSubmitting(true);
-        showSavingToast(toastId, "We're creating your profile... Please wait.");
+        showSavingToast(toastId, "Saving profile...");
 
         // Fall back to the Google profile picture, if there is one.
         const providerPicture = user.photoURL || "N/A";
@@ -45,7 +45,7 @@ const AccountSetupPage = () => {
         setIsSubmitting(false);
 
         if (!saved) {
-            finishSavingToast(toastId, "Hmm... Something went wrong. 😢 Please try again or contact the dev team!",
+            finishSavingToast(toastId, "Something went wrong. Please try again.",
                 toast.TYPE.ERROR);
             return;
         }
@@ -58,7 +58,7 @@ const AccountSetupPage = () => {
             finishSavingToast(toastId, "Profile created without a picture because the picture couldn't be uploaded.",
                 toast.TYPE.WARNING);
         } else {
-            finishSavingToast(toastId, "Successfully created profile! Welcome to Kidsync! 😊", toast.TYPE.SUCCESS);
+            finishSavingToast(toastId, "Welcome to Kidsync!", toast.TYPE.SUCCESS);
         }
 
         // Don't navigate if the user has already moved to another page.
@@ -69,11 +69,10 @@ const AccountSetupPage = () => {
 
     return (
         <Container fluid sx={{backgroundColor: "#E7E5F4", height: "100%", minHeight: "100vh"}}>
-            <Text fz="30px" fw="700" mb="2rem" pt="6rem" ta="center">
-                Welcome to Kidsync ! 👋 Let's set up your account:
-            </Text>
+            <Title order={1} size={28} color="brand" mb={24} pt="4rem" ta="center">
+                Welcome to Kidsync! Let's set up your profile.
+            </Title>
             <div className={styles.userDetailsFormContainer}>
-                <Text fz="23px" fw="600" mb="2rem" pt="3rem">Enter account details:</Text>
                 <form onSubmit={form.onSubmit(createProfile)}>
                     <TextInput withAsterisk label="First Name" size="lg" radius="md" required
                         {...form.getInputProps("firstName")}/>
@@ -87,13 +86,13 @@ const AccountSetupPage = () => {
                     </Input.Wrapper>
                     <FileInput label="Profile Picture" accept="image/png,image/jpeg" size="lg" radius="md"
                         {...form.getInputProps("profilePic")}/>
-                    <Text fz="sm" c="#6147FF">
-                        Note: If no profile picture is uploaded, your profile picture with
-                        your authentication provider (Google, Microsoft, etc.) will be used.
+                    <Text fz="sm" c="dimmed">
+                        Optional. If you signed in with Google, we'll use your Google photo.
                     </Text>
-                    <Group position="right" mt="md">
-                        <Button type="submit" name="nextButton" classNames={{root: styles.confirmButton}}
-                            loading={isSubmitting} disabled={isSubmitting}>Create Account</Button>
+                    <Group position="right" pb="xl">
+                        <Button type="submit" name="nextButton" loading={isSubmitting} disabled={isSubmitting}>
+                            Save and continue
+                        </Button>
                     </Group>
                 </form>
             </div>

@@ -17,8 +17,6 @@ const WEEKDAYS = [
     {value: "Sunday", icon: letterIcon(LetterS)},
 ];
 
-const CHECKED_STYLES = {input: {"&:checked": {backgroundColor: "#6147FF"}}};
-
 const WeekdayCheckboxes = (inputProps) => (
     <Checkbox.Group label="Repeating on:" {...inputProps} size="sm">
         <Group>
@@ -29,7 +27,6 @@ const WeekdayCheckboxes = (inputProps) => (
                     aria-label={day.value}
                     icon={day.icon}
                     indeterminate
-                    styles={CHECKED_STYLES}
                 />
             ))}
         </Group>

@@ -26,8 +26,8 @@ const AppRoutes = () => (
             <Route path={paths.accountSetup} element={<AccountSetupPage/>}/>
         </Route>
         <Route element={<ProtectedRoute/>}>
-            <Route path={paths.profileSettings} element={<ProfileSettingsPage/>}/>
             <Route element={<AppLayout/>}>
+                <Route path={paths.profileSettings} element={<ProfileSettingsPage/>}/>
                 <Route path={paths.home} element={<HomePage/>}/>
                 <Route path={paths.dependents} element={<DependentsPage/>}/>
                 <Route path={paths.clients} element={<ClientsPage/>}/>

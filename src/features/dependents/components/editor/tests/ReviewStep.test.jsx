@@ -15,6 +15,7 @@ vi.mock("../../../../../services/firebase/auth", async () => (await import("../.
 vi.mock("../../../../../services/firebase/accounts", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../services/firebase/dependents", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../services/firebase/sharing", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../../../../services/firebase/notifications", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../services/firebase/storage", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../hooks/useDbData", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 
@@ -54,7 +55,7 @@ const renderReview = async (forms) => {
 
 const clickSubmit = async () => {
     await act(async () => {
-        fireEvent.click(screen.getByRole("button", {name: "Submit"}));
+        fireEvent.click(screen.getByRole("button", {name: "Save profile"}));
     });
 };
 
@@ -82,7 +83,7 @@ describe("ReviewStep save flow (create)", () => {
         addNewDependent.mockReturnValue(pending.promise);
         await renderReview(hydrateForms(dependent));
 
-        const submit = screen.getByRole("button", {name: "Submit"});
+        const submit = screen.getByRole("button", {name: "Save profile"});
         await act(async () => fireEvent.click(submit));
         expect(submit.disabled).toBe(true);
         expect(screen.getByRole("button", {name: "Back"}).disabled).toBe(true);

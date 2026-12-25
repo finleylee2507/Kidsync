@@ -8,15 +8,15 @@ import {finishSavingToast, showSavingToast} from "../../../utils/savingToast";
 
 const MESSAGES = {
     create: {
-        loading: "Creating dependent profile...",
-        success: "Successfully created dependent profile! 👌",
-        error: "Hmm... Something went wrong. 🤯 Please try again or contact the dev team!",
+        loading: "Saving profile...",
+        success: "Profile saved",
+        error: "Something went wrong. Please try again.",
         autoClose: 2000,
     },
     edit: {
-        loading: "Updating dependent profile...",
-        success: "Successfully updated dependent profile! 👌",
-        error: "Hmm... Something went wrong. 😢 Please try again or contact the dev team!",
+        loading: "Saving profile...",
+        success: "Profile saved",
+        error: "Something went wrong. Please try again.",
         autoClose: 1000,
     },
 };

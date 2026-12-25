@@ -15,15 +15,15 @@ const ReminderRow = ({form, index, isScheduleOpen, onScheduleOpen, onScheduleClo
                 <TimeInput
                     {...form.getInputProps(`reminders.${index}.time`)}
                     aria-label={`Time for reminder ${reminderNumber}`}
-                    size="lg"
+                    size={isMobile ? "md" : "lg"}
                     radius="md"
                 />
             </Grid.Col>
-            <Grid.Col span={16}>
+            <Grid.Col span={isMobile ? 14 : 16}>
                 <TextInput
                     {...form.getInputProps(`reminders.${index}.taskName`)}
                     aria-label={`Task for reminder ${reminderNumber}`}
-                    size="lg"
+                    size={isMobile ? "md" : "lg"}
                     radius="md"
                 />
             </Grid.Col>
@@ -37,7 +37,7 @@ const ReminderRow = ({form, index, isScheduleOpen, onScheduleOpen, onScheduleClo
                     isMobile={isMobile}
                 />
             </Grid.Col>
-            <Grid.Col span={1}>
+            <Grid.Col span={isMobile ? 3 : 1}>
                 <UnstyledButton
                     type="button"
                     aria-label={`Remove reminder ${reminderNumber}`}
@@ -45,7 +45,7 @@ const ReminderRow = ({form, index, isScheduleOpen, onScheduleOpen, onScheduleClo
                 >
                     <FontAwesomeIcon
                         icon={faTrashCan}
-                        size={isMobile ? "2xl" : "lg"}
+                        size={isMobile ? "xl" : "lg"}
                         className={reminderStyles.removeIcon}
                     />
                 </UnstyledButton>

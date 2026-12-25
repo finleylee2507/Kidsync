@@ -15,6 +15,7 @@ vi.mock("../../services/firebase/auth", async () => (await import("../../tests/f
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/dependents", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/sharing", async () => (await import("../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../services/firebase/notifications", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/storage", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../hooks/useDbData", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
@@ -41,7 +42,7 @@ const openDeleteConfirm = () => {
 };
 
 const confirmDelete = () => {
-    fireEvent.click(screen.getByRole("button", {name: "Confirm"}));
+    fireEvent.click(screen.getByRole("button", {name: "Delete"}));
 };
 
 const callFor = (uid) => updateUser.mock.calls.find(([, id]) => id === uid);
@@ -94,7 +95,7 @@ describe("deleting a dependent", () => {
         openDeleteConfirm();
         confirmDelete();
 
-        expect(await screen.findByText("Successfully deleted dependent!")).toBeDefined();
+        expect(await screen.findByText("Profile deleted")).toBeDefined();
         expect(callFor(caretaker.id)[0]).toEqual(expect.objectContaining({
             clients: [otherChildLink],
             currentlyInCare: ["other-child"],
@@ -109,7 +110,7 @@ describe("deleting a dependent", () => {
         openDeleteConfirm();
         confirmDelete();
 
-        expect(await screen.findByText("Successfully deleted dependent!")).toBeDefined();
+        expect(await screen.findByText("Profile deleted")).toBeDefined();
         expect(callFor(caretaker.id)[0]).toEqual(expect.objectContaining({
             clients: [],
             currentlyInCare: [],
@@ -126,8 +127,8 @@ describe("deleting a dependent", () => {
         expect(await screen.findByText(/Something went wrong/i)).toBeDefined();
         expect(updateUser).toHaveBeenCalledTimes(1);
         expect(deleteDependent).not.toHaveBeenCalled();
-        expect(screen.queryByText("Successfully deleted dependent!")).toBeNull();
-        expect(screen.getByRole("button", {name: "Confirm"}).disabled).toBe(false);
+        expect(screen.queryByText("Profile deleted")).toBeNull();
+        expect(screen.getByRole("button", {name: "Delete"}).disabled).toBe(false);
     });
 
     test("does not unlink the owner's child when the child-record delete fails", async () => {
@@ -149,7 +150,7 @@ describe("deleting a dependent", () => {
         confirmDelete();
 
         expect(await screen.findByText(/Something went wrong/i)).toBeDefined();
-        expect(screen.queryByText("Successfully deleted dependent!")).toBeNull();
+        expect(screen.queryByText("Profile deleted")).toBeNull();
     });
 
     test("ignores repeat confirmation while a delete is pending", async () => {
@@ -160,7 +161,7 @@ describe("deleting a dependent", () => {
         confirmDelete();
         await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
 
-        const confirm = screen.getByRole("button", {name: "Confirm"});
+        const confirm = screen.getByRole("button", {name: "Delete"});
         fireEvent.click(confirm);
 
         expect(confirm.disabled).toBe(true);
@@ -193,12 +194,12 @@ describe("dependents list live updates", () => {
         view.rerender(tree({[owner.id]: owner}, {}));
 
         expect(screen.queryByText("Sam Demo")).toBeNull();
-        expect(screen.getByText("No dependent...")).toBeDefined();
+        expect(screen.getByText("No children yet")).toBeDefined();
     });
 
     test("follows the owner's newest child links", () => {
         const view = render(tree({[owner.id]: {...owner, dependents: []}}, {[dependent.id]: dependent}));
-        expect(screen.getByText("No dependent...")).toBeDefined();
+        expect(screen.getByText("No children yet")).toBeDefined();
 
         view.rerender(tree({[owner.id]: owner}, {[dependent.id]: dependent}));
 
@@ -236,7 +237,7 @@ describe("deleting with Firebase list shapes", () => {
         openDeleteConfirm();
         confirmDelete();
 
-        expect(await screen.findByText("Successfully deleted dependent!")).toBeDefined();
+        expect(await screen.findByText("Profile deleted")).toBeDefined();
         expect(callFor(caretaker.id)[0]).toEqual({clients: [otherChildLink], currentlyInCare: ["other-child"]});
         expect(deleteDependent).toHaveBeenCalledWith(dependent.id);
         expect(callFor(owner.id)[0]).toEqual({dependents: ["other-child"]});
@@ -251,7 +252,7 @@ describe("deleting with Firebase list shapes", () => {
         openDeleteConfirm();
         confirmDelete();
 
-        expect(await screen.findByText("Successfully deleted dependent!")).toBeDefined();
+        expect(await screen.findByText("Profile deleted")).toBeDefined();
         expect(updateUser).toHaveBeenCalledTimes(1);
         expect(callFor(owner.id)[0]).toEqual({dependents: ["other-child"]});
     });
@@ -274,10 +275,10 @@ describe("deleting with Firebase list shapes", () => {
                 <DependentsList {...props} allDependents={{"other-child": sibling}}/>
             </MemoryRouter>
         );
-        await waitFor(() => expect(screen.queryByRole("button", {name: "Confirm"})).toBeNull());
+        await waitFor(() => expect(screen.queryByRole("button", {name: "Delete"})).toBeNull());
 
         expect(updateUser).not.toHaveBeenCalled();
         expect(deleteDependent).not.toHaveBeenCalled();
-        expect(screen.queryByText("Successfully deleted dependent!")).toBeNull();
+        expect(screen.queryByText("Profile deleted")).toBeNull();
     });
 });

@@ -6,7 +6,7 @@ import {getAccountTask, provisionProfile, recordThirdPartyProvider, startAccount
 import {attemptEmailSignIn, attemptGoogleSignIn} from "../model/signInAttempts";
 
 const PROVISION_FAILED_MESSAGE =
-    "We couldn't finish setting up your account. Please try signing in again. If it keeps happening, contact the dev team.";
+    "We couldn't finish setting up your account. Please try signing in again.";
 const NO_EMAIL_MESSAGE =
     "Your sign-in account has no email address, so we can't set up a Kidsync profile. Please sign in another way.";
 const PROVIDER_UPDATE_FAILED_MESSAGE =

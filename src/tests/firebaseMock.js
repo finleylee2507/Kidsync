@@ -34,6 +34,8 @@ export const firebaseMock = {
     deleteDependent: vi.fn(),
     getNewDependentKey: vi.fn(),
     addNewClient: vi.fn(),
+    addNotification: vi.fn(),
+    markNotificationsRead: vi.fn(),
     uploadFile: vi.fn(),
     isAuthenticatedThroughThirdParty: vi.fn((user) =>
         (user.providerData || []).some((provider) => provider.providerId !== "password")),

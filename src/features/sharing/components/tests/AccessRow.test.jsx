@@ -12,6 +12,7 @@ vi.mock("../../../../services/firebase/auth", async () => (await import("../../.
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/dependents", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/sharing", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../../../services/firebase/notifications", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/storage", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 
@@ -25,8 +26,8 @@ const renderAccess = (userRecord = caretaker, record = dependent) => {
 };
 
 const terminate = () => {
-    fireEvent.click(screen.getByRole("button", {name: "Terminate Access"}));
-    fireEvent.click(screen.getByRole("button", {name: "Confirm"}));
+    fireEvent.click(screen.getByRole("button", {name: "Remove Access"}));
+    fireEvent.click(screen.getByRole("button", {name: "Remove"}));
 };
 
 beforeEach(() => {
@@ -47,7 +48,7 @@ describe("caretaker access termination", () => {
         }, {...dependent, caretakers: {3: dependent.caretakers[0]}});
         terminate();
 
-        await screen.findByText("Successfully terminated access!");
+        await screen.findByText("Access removed");
         expect(updateUser).toHaveBeenCalledWith({
             clients: [{id: "other-child", permissions: ["basic"]}],
             currentlyInCare: ["other-child"],
@@ -58,7 +59,7 @@ describe("caretaker access termination", () => {
         const close = renderAccess();
         terminate();
 
-        expect(await screen.findByText("Successfully terminated access!")).toBeDefined();
+        expect(await screen.findByText("Access removed")).toBeDefined();
         expect(updateUser).toHaveBeenCalledWith(
             expect.objectContaining({clients: [], currentlyInCare: []}), caretaker.id
         );
@@ -75,7 +76,7 @@ describe("caretaker access termination", () => {
         });
         terminate();
 
-        await screen.findByText("Successfully terminated access!");
+        await screen.findByText("Access removed");
         expect(updateUser).toHaveBeenCalledWith(
             expect.objectContaining({
                 clients: [{id: "other-child", permissions: ["emergency"]}],
@@ -99,7 +100,7 @@ describe("caretaker access termination", () => {
         renderAccess({...caretaker, currentlyInCare: []});
         terminate();
         await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
-        const confirm = screen.getByRole("button", {name: "Confirm"});
+        const confirm = screen.getByRole("button", {name: "Remove"});
         fireEvent.click(confirm);
 
         expect(confirm.disabled).toBe(true);
@@ -112,7 +113,7 @@ describe("caretaker access termination", () => {
         terminate();
 
         expect(await screen.findByText(/Something went wrong/i)).toBeDefined();
-        expect(screen.getByRole("button", {name: "Confirm"}).disabled).toBe(false);
+        expect(screen.getByRole("button", {name: "Remove"}).disabled).toBe(false);
         expect(updateDependent).not.toHaveBeenCalled();
     });
 });

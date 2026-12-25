@@ -14,6 +14,7 @@ vi.mock("../services/firebase/auth", async () => (await import("./firebaseMock")
 vi.mock("../services/firebase/accounts", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/dependents", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/sharing", async () => (await import("./firebaseMock")).firebaseMock);
+vi.mock("../services/firebase/notifications", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/storage", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../hooks/useDbData", async () => (await import("./firebaseMock")).firebaseMock);
 
@@ -42,7 +43,7 @@ beforeEach(() => {
 });
 
 describe("leaving a pending form", () => {
-    test("a dependent save finishing later does not pull the user away from My Clients", async () => {
+    test("a dependent save finishing later does not pull the user away from Shared with Me", async () => {
         const pending = deferred();
         updateDependent.mockReturnValue(pending.promise);
         window.history.replaceState({}, "", "/dependents/child-id/edit");
@@ -50,8 +51,8 @@ describe("leaving a pending form", () => {
         for (let step = 0; step < 6; step++) {
             await act(async () => fireEvent.click(screen.getByRole("button", {name: "Next", exact: true})));
         }
-        await act(async () => fireEvent.click(screen.getByRole("button", {name: "Submit", exact: true})));
-        fireEvent.click(screen.getByRole("link", {name: "My Clients"}));
+        await act(async () => fireEvent.click(screen.getByRole("button", {name: "Save profile", exact: true})));
+        fireEvent.click(screen.getByRole("link", {name: "Shared with Me"}));
         expect(window.location.pathname).toBe("/clients");
 
         await act(async () => pending.resolve(true));

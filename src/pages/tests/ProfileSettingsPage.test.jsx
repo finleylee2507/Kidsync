@@ -12,8 +12,8 @@ import {uploadFile} from "../../services/firebase/storage";
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/storage", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
-const SUCCESS_TOAST = /Successfully updated profile/i;
-const ERROR_TOAST = /Hmm\.\.\. Something went wrong/i;
+const SUCCESS_TOAST = /Profile saved/i;
+const ERROR_TOAST = /Something went wrong/i;
 const HOME_PAGE = "Home page";
 const PHONE = "+1 (555) 123-4567";
 

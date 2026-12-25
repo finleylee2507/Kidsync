@@ -9,9 +9,7 @@ const DetailSection = ({value, title, hasAccess = true, children}) => {
                 {hasAccess ? (
                     children
                 ) : (
-                    <Text fz="xl" fw="700">
-                        You do not have access to this information.
-                    </Text>
+                    <Text c="dimmed">You do not have access to this information.</Text>
                 )}
             </Accordion.Panel>
         </Accordion.Item>

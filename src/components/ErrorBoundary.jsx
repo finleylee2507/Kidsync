@@ -1,7 +1,6 @@
 import React, {Component} from "react";
 import {Button, Container, Flex, Image, Text} from "@mantine/core";
 import errorImage from "../assets/images/error-image.jpeg";
-import styles from "./ErrorBoundary.module.css";
 
 class ErrorBoundary extends Component {
     constructor(props) {
@@ -35,8 +34,7 @@ class ErrorBoundary extends Component {
                             align="center"
                             mt={30}
                         >
-                            We're really sorry for the inconvenience! Please try again later
-                            or contact the dev team if the problem persists.
+                            Please refresh the page and try again.
                         </Text>
                         <Image src={errorImage} height={250} width={250} mt={50}/>
 
@@ -45,7 +43,7 @@ class ErrorBoundary extends Component {
                             component="a"
                             href="/"
                             mt={30}
-                            classNames={{root: styles.returnButton}}
+                            size="lg"
                             w="100%"
                             maw={500}
                         >

@@ -1,9 +1,9 @@
 import React from "react";
-import {Button, Checkbox, Grid, Group, Modal, Radio, Space, Text, TextInput} from "@mantine/core";
+import {Button, Checkbox, Group, Modal, Radio, SimpleGrid, Stack, Text, TextInput} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
 import {useGrantAccess} from "../hooks/useGrantAccess";
-import styles from "./GrantAccessDialog.module.css";
+import {RELATIONSHIPS} from "../model/access";
 
 const GrantAccessDialog = ({dependent, emailToID, opened, onClose}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
@@ -29,53 +29,45 @@ const GrantAccessDialog = ({dependent, emailToID, opened, onClose}) => {
     return (
         <Modal
             opened={opened}
+            centered
             onClose={close}
             closeOnEscape={!isSubmitting}
             withCloseButton={!isSubmitting}
             closeOnClickOutside={false}
             fullScreen={isMobile}
-            title={`Share ${dependent.basic.firstName} ${dependent.basic.lastName}'s Profile With`}
-            size="xl"
+            title={`Share ${dependent.basic.firstName}'s profile`}
+            size="lg"
         >
             <form onSubmit={form.onSubmit(submit)}>
-                <Grid gutter="xl" justify="center">
-                    <Grid.Col span={6}>
-                        <TextInput placeholder="Caretaker email" label="Email" withAsterisk mt="1rem"
-                            {...form.getInputProps("email")}/>
-                    </Grid.Col>
-                    <Grid.Col span={6}>
-                        <Radio.Group name="relationship" label="Relationship" withAsterisk
-                            {...form.getInputProps("relationship")}
-                            onClick={() => form.setFieldValue("otherRelationship", "")}>
-                            <Group>
-                                <Radio value="coparent" label="Co-Parent" color="indigo"/>
-                                <Radio value="doctor" label="Doctor" color="indigo"/>
-                                <Radio value="babysitter" label="Babysitter" color="indigo"/>
-                                <Radio value="schoolstaff" label="School Staff" color="indigo"/>
-                                <Radio value="other" label="Other" color="indigo"/>
-                            </Group>
-                        </Radio.Group>
-                        {form.values.relationship === "other" && <TextInput placeholder="Other"
-                            label="Please specify" withAsterisk {...form.getInputProps("otherRelationship")}/>}
-                        <Checkbox.Group label="Access Granted" withAsterisk mt="2rem"
-                            {...form.getInputProps("accessGranted")}>
-                            <Group>
-                                <Checkbox value="basic" label="Basic" color="indigo"/>
-                                <Checkbox value="reminders" label="Reminders" color="indigo"/>
-                                <Checkbox value="generalCare" label="General Care" color="indigo"/>
-                                <Checkbox value="emergency" label="Emergency" disabled/>
-                                <Checkbox value="education" label="Education" color="indigo"/>
-                                <Checkbox value="documents" label="Documents" color="indigo"/>
-                            </Group>
-                        </Checkbox.Group>
-                        <Space h="xs"/>
-                        <Text fz="xs" c="#6147FF">Emergency information will be available to caretakers on demand.</Text>
-                    </Grid.Col>
-                    <Grid.Col span={10}>
-                        <Button type="submit" fullWidth loading={isSubmitting} disabled={isSubmitting}
-                            classNames={{root: styles.grantAccessButton}}>Grant Access</Button>
-                    </Grid.Col>
-                </Grid>
+                <Stack spacing={24}>
+                    <TextInput placeholder="Caretaker email" label="Email" withAsterisk
+                        {...form.getInputProps("email")}/>
+                    <Radio.Group name="relationship" label="Relationship" withAsterisk
+                        {...form.getInputProps("relationship")}
+                        onClick={() => form.setFieldValue("otherRelationship", "")}>
+                        <Group>
+                            {RELATIONSHIPS.map(({value, label}) => <Radio key={value} value={value} label={label}/>)}
+                            <Radio value="other" label="Other"/>
+                        </Group>
+                    </Radio.Group>
+                    {form.values.relationship === "other" && <TextInput placeholder="Other"
+                        label="Please specify" withAsterisk {...form.getInputProps("otherRelationship")}/>}
+                    <Checkbox.Group label="What they can see" withAsterisk
+                        {...form.getInputProps("accessGranted")}>
+                        <SimpleGrid cols={3} breakpoints={[{maxWidth: "xs", cols: 2}]}>
+                            <Checkbox value="basic" label="Basic"/>
+                            <Checkbox value="reminders" label="Reminders"/>
+                            <Checkbox value="generalCare" label="General Care"/>
+                            <Checkbox value="emergency" label="Emergency" disabled/>
+                            <Checkbox value="education" label="Education"/>
+                            <Checkbox value="documents" label="Documents"/>
+                        </SimpleGrid>
+                        <Text fz="xs" c="dimmed" mt="sm">Emergency information is always shared.</Text>
+                    </Checkbox.Group>
+                    <Button type="submit" fullWidth loading={isSubmitting} disabled={isSubmitting}>
+                        Grant Access
+                    </Button>
+                </Stack>
             </form>
         </Modal>
     );

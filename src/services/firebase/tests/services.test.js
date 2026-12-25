@@ -2,9 +2,11 @@ import {beforeEach, describe, expect, test, vi} from "vitest";
 import * as accountServices from "../accounts";
 import * as authServices from "../auth";
 import * as dependentServices from "../dependents";
+import * as notificationServices from "../notifications";
 import * as sharingServices from "../sharing";
 import * as storageServices from "../storage";
-const service = {...accountServices, ...authServices, ...dependentServices, ...sharingServices, ...storageServices};
+const service = {...accountServices, ...authServices, ...dependentServices, ...notificationServices,
+    ...sharingServices, ...storageServices};
 import * as db from "firebase/database";
 import * as auth from "firebase/auth";
 import * as storage from "firebase/storage";
@@ -16,6 +18,7 @@ vi.mock("firebase/database", () => ({
     child: vi.fn((reference, path) => ({path})),
     push: vi.fn(() => ({key: "dependent-key"})), onValue: vi.fn(),
     set: vi.fn(), update: vi.fn(), remove: vi.fn(),
+    serverTimestamp: vi.fn(() => "server-time"),
 }));
 vi.mock("firebase/auth", () => ({
     getAuth: vi.fn(() => ({currentUser: {uid: "owner"}})), connectAuthEmulator: vi.fn(),
@@ -53,6 +56,17 @@ describe("Firebase service contracts", () => {
         db.set.mockRejectedValueOnce(new Error("Denied"));
         expect(await service.addNewUser({id: "owner"}, "hash", "owner")).toBe(false);
         expect(db.set).toHaveBeenCalledTimes(1);
+    });
+
+    test("saves an unread notification under the recipient, or reports false", async () => {
+        const message = {type: "pickedUp", actorName: "Jordan", childName: "Sam"};
+
+        expect(await service.addNotification("owner", message)).toBe(true);
+        expect(db.push).toHaveBeenCalledWith({path: "notifications/owner"},
+            {...message, createdAt: "server-time", read: false});
+
+        db.push.mockImplementationOnce(() => Promise.reject(new Error("Denied")));
+        expect(await service.addNotification("owner", message)).toBe(false);
     });
 
     test("updates the existing user path", async () => {

@@ -32,7 +32,7 @@ export const dependent = {
         birthday: "2018-05-14T00:00:00.000Z",
         relationship: "Child",
         preferredPronouns: "they/them",
-        sex: "N/A",
+        sex: "female",
         address: "Fictional address",
         phoneNumber: "N/A",
         profilePic: "N/A",

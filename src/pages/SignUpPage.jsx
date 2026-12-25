@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
-import {Alert, Anchor, Box, Button, Container, Flex, PasswordInput, Text, TextInput} from "@mantine/core";
+import {Alert, Anchor, Box, Button, Container, Flex, PasswordInput, Text, TextInput, Title} from "@mantine/core";
 import {Link, useNavigate} from "react-router-dom";
 import {AlertCircle, CircleCheck} from "tabler-icons-react";
 import {createUserAccountWithEmail, signOut} from "../services/firebase/auth";
@@ -56,7 +56,7 @@ const SignUpPage = () => {
     return (
         <Container fluid sx={{backgroundColor: "#EEE1C4", height: "100%", minHeight: "100vh"}}>
             <Box sx={{width: isMobile ? "90%" : "600px", margin: "auto"}}>
-                <Text fz="30px" fw="700" mb="2rem" pt="3rem">Sign Up</Text>
+                <Title order={1} size={28} mb="2rem" pt="3rem">Sign Up</Title>
                 {alert && (
                     <Alert
                         title={alert.successful ? "Success" : "Error"}

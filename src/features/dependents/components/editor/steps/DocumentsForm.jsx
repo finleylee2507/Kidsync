@@ -3,7 +3,6 @@ import {Button, FileInput, Group, Text} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import RecentUpload from "./RecentUpload";
 import {DOCUMENTS} from "../../../model/profileForm";
-import styles from "./DependentForm.module.css";
 
 const DocumentsForm = ({formData, nextStep, prevStep, setFormData, savedDocuments}) => {
     const form = useForm({
@@ -42,20 +41,8 @@ const DocumentsForm = ({formData, nextStep, prevStep, setFormData, savedDocument
                 ))}
 
                 <Group position="right" mt="md" pb="md">
-                    <Button
-                        name="prevButton"
-                        onClick={handleBack}
-                        classNames={{root: styles.backButton}}
-                    >
-                        Back
-                    </Button>
-                    <Button
-                        type="submit"
-                        name="nextButton"
-                        classNames={{root: styles.nextButton}}
-                    >
-                        Next
-                    </Button>
+                    <Button name="prevButton" variant="outline" onClick={handleBack}>Back</Button>
+                    <Button type="submit" name="nextButton">Next</Button>
                 </Group>
             </form>
         </div>

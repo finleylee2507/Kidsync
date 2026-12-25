@@ -5,7 +5,6 @@ import {useForm} from "@mantine/form";
 import {DateInput} from "@mantine/dates";
 import RecentUpload from "./RecentUpload";
 import {optionalPhone} from "../../../../../utils/validation";
-import styles from "./DependentForm.module.css";
 
 const BasicForm = ({formData, nextStep, setFormData, savedPicture}) => {
     const phoneInputId = useId();
@@ -116,13 +115,7 @@ const BasicForm = ({formData, nextStep, setFormData, savedPicture}) => {
                 </Input.Wrapper>
 
                 <Group position="right" mt="md" pb="md">
-                    <Button
-                        type="submit"
-                        name="nextButton"
-                        classNames={{root: styles.nextButton}}
-                    >
-                        Next
-                    </Button>
+                    <Button type="submit" name="nextButton">Next</Button>
                 </Group>
             </form>
         </div>

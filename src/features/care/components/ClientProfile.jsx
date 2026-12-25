@@ -14,17 +14,12 @@ import {
 // Emergency info only shows when the caretaker opens the page with the "Emergency info" button.
 const ClientProfile = ({client, permissions, showEmergency, onBack}) => {
     const hasOtherAccess = permissions.some((permission) => permission !== "emergency");
-    const title = (
-        <Text fz="xl" fw="700" mb="2rem">
-            Client Information
-        </Text>
-    );
 
     return (
-        <DetailPageLayout onBack={onBack} title={title}>
+        <DetailPageLayout child={client} onBack={onBack}>
             {!showEmergency && !hasOtherAccess ? (
                 <Text role="status" my="md">
-                    Only emergency information is shared with you. Return to My Clients and choose Emergency info.
+                    Only emergency information is shared with you. Return to Shared with Me and choose Emergency info.
                 </Text>
             ) : (
                 <Accordion multiple variant="separated" defaultValue={["emergency"]} radius="md">

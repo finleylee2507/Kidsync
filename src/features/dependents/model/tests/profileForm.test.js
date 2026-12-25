@@ -50,8 +50,21 @@ describe("hydrateForms", () => {
         expect(forms.basic.profilePic).toBeNull();
         expect(forms.education).toMatchObject({startTime: "", endTime: "", busTime: "", grade: 2});
         expect(forms.generalCare.bedTime).toBe("");
-        expect(forms.generalCare).toMatchObject({allergies: "N/A", currentMedications: "N/A"});
+        expect(forms.generalCare).toMatchObject({allergies: "", currentMedications: ""});
         expect(forms.reminders).toEqual({reminders: []});
+    });
+
+    test("a child saved without optional details opens for editing with empty inputs", () => {
+        const forms = createEmptyForms();
+        forms.basic = {...forms.basic, firstName: "Sam", lastName: "Demo", birthday: new Date(), sex: "female"};
+        const saved = buildDependentRecord({
+            forms, id: "child-id", creatorId: "owner-id", uploads: {profilePic: null, documents: {}}, previous: null,
+        });
+
+        expect(saved.education).toMatchObject({schoolName: "N/A", teacherName: "N/A", grade: "N/A"});
+
+        const {basic, education, generalCare} = hydrateForms(saved);
+        expect(Object.values({...basic, ...education, ...generalCare})).not.toContain("N/A");
     });
 
     test("never prefills new uploads from stored file links", () => {

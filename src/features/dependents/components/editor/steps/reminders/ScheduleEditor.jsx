@@ -27,7 +27,7 @@ const ScheduleTrigger = forwardRef(({schedule, reminderNumber, isMobile, onOpen,
                 aria-label={`${action} schedule for reminder ${reminderNumber}`}
                 onClick={onOpen}
             >
-                <FontAwesomeIcon icon={icon} size="2xl"/>
+                <FontAwesomeIcon icon={icon} size="xl"/>
             </UnstyledButton>
         );
     }
@@ -37,7 +37,6 @@ const ScheduleTrigger = forwardRef(({schedule, reminderNumber, isMobile, onOpen,
             {...targetProps}
             ref={ref}
             onClick={onOpen}
-            color="indigo"
             variant={hasSchedule(schedule) ? "filled" : "light"}
             leftIcon={<FontAwesomeIcon icon={icon}/>}
         >

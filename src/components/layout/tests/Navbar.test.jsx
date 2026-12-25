@@ -12,6 +12,7 @@ vi.mock("../../../services/firebase/auth", async () => (await import("../../../t
 vi.mock("../../../services/firebase/accounts", async () => (await import("../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../services/firebase/dependents", async () => (await import("../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../services/firebase/sharing", async () => (await import("../../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../../services/firebase/notifications", async () => (await import("../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../services/firebase/storage", async () => (await import("../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../hooks/useDbData", async () => (await import("../../../tests/firebaseMock")).firebaseMock);
 
@@ -24,6 +25,8 @@ const authUser = {
 };
 
 const renderNavbar = (path = "/home") => {
+    firebaseMock.useDbData.mockReturnValue([null, null]);
+
     return render(
         <MemoryRouter initialEntries={[path]}>
             <SessionContext.Provider value={{user: authUser, allUsers: {[owner.id]: owner}, profile: owner,
@@ -76,9 +79,9 @@ describe("navigation bar", () => {
     });
 
     test.each([
-        ["/dependents/child-id", "My Dependents"],
-        ["/dependents/child-id/edit", "My Dependents"],
-        ["/clients/child-id?view=emergency", "My Clients"],
+        ["/dependents/child-id", "My Children"],
+        ["/dependents/child-id/edit", "My Children"],
+        ["/clients/child-id?view=emergency", "Shared with Me"],
     ])("marks the parent navigation link active for %s", (path, label) => {
         renderNavbar(path);
 
@@ -86,10 +89,10 @@ describe("navigation bar", () => {
         expect(screen.getByRole("link", {name: "Home"}).getAttribute("aria-current")).toBeNull();
     });
 
-    test("names the logo", () => {
+    test("links the logo to Home", () => {
         renderNavbar();
 
-        expect(screen.getByRole("img", {name: "Kidsync"})).toBeDefined();
+        expect(screen.getByRole("link", {name: "Kidsync"}).getAttribute("href")).toBe("/home");
     });
 
     test("names the menu button and its close control", async () => {
@@ -112,7 +115,7 @@ describe("navigation bar", () => {
         renderNavbar();
         const drawer = await openDrawer();
 
-        fireEvent.click(within(drawer).getByRole("link", {name: "My Dependents"}));
+        fireEvent.click(within(drawer).getByRole("link", {name: "My Children"}));
 
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
         expect(screen.getByRole("heading", {name: "Dependents page"})).toBeDefined();

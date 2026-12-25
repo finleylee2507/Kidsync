@@ -1,30 +1,40 @@
 import React from "react";
-import {Button, Container} from "@mantine/core";
-import styles from "./DependentDetails.module.css";
+import {Avatar, Button, Container, Group, Text, Title} from "@mantine/core";
+import {ArrowLeft} from "tabler-icons-react";
 
-const DetailPageLayout = ({onBack, title, children}) => {
+const DetailPageLayout = ({child, onBack, children}) => {
+    const {firstName, lastName, profilePic} = child.basic;
+
     return (
-        <Container
-            fluid
-            sx={{
-                backgroundColor: "#E7E5F4",
-                height: "100%",
-                minHeight: "100vh",
-            }}
-        >
-            <Container pb={40}>
-                <Button
-                    onClick={onBack}
-                    classNames={{root: styles.backButton}}
-                    mt={10}
+        <Container p={0}>
+            <Button variant="subtle" compact leftIcon={<ArrowLeft size={18}/>} onClick={onBack}>
+                Back
+            </Button>
+
+            <Group noWrap my={20}>
+                <Avatar
+                    src={profilePic?.fileLink}
+                    alt={`Photo of ${firstName} ${lastName}`}
+                    size={94}
+                    radius="md"
+                    styles={(theme) => ({
+                        placeholder: {
+                            backgroundColor: "#EEE1C4",
+                            color: theme.fn.primaryColor(),
+                            fontFamily: theme.headings.fontFamily,
+                            fontWeight: 400,
+                        },
+                    })}
                 >
-                    Back
-                </Button>
+                    {firstName.charAt(0)}
+                </Avatar>
+                <div>
+                    <Text fz="sm" fw={600} c="dimmed">Child profile</Text>
+                    <Title order={1} size={28}>{`${firstName} ${lastName}`}</Title>
+                </div>
+            </Group>
 
-                <div className={styles.viewTitle}>{title}</div>
-
-                {children}
-            </Container>
+            {children}
         </Container>
     );
 };

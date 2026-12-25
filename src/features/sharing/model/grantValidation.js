@@ -21,7 +21,7 @@ export const validateGrant = async ({values, user, allUsers, dependent, emailToI
 
     const clientId = emailToID[await hashEmail(values.email)];
     if (toList(dependent.caretakers).some((link) => link.id === clientId)) {
-        errors.email = "This person has already been granted access to the dependent.";
+        errors.email = "You've already shared this profile with them.";
     }
     if (user.uid === clientId) {
         errors.email = "You can't grant access to yourself.";

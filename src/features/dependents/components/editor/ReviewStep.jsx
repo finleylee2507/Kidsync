@@ -4,17 +4,16 @@ import {convertTo12HourFormat} from "../../../../utils/time";
 import {useObjectUrls} from "../../../../hooks/useObjectUrls";
 import {DOCUMENTS, isStoredFile} from "../../model/profileForm";
 import {RemindersTable} from "../details/DetailSectionBodies";
-import styles from "./steps/DependentForm.module.css";
 
 const displayText = (value) => {
     return value.trim() ? value : "N/A";
 };
 
 
-const ReviewField = ({label, highlight = false, children}) => (
+const ReviewField = ({label, children}) => (
     <div>
-        <Text fz="lg" fw="500" mt="2rem">{label}</Text>
-        <Text c={highlight ? "red" : undefined}>{children}</Text>
+        <Text fz="sm" fw={600} c="dimmed">{label}</Text>
+        <Text>{children}</Text>
     </div>
 );
 
@@ -32,7 +31,7 @@ const ReviewSection = ({value, title, cols = 2, children}) => (
     <Accordion.Item value={value}>
         <Accordion.Control>{title}</Accordion.Control>
         <Accordion.Panel>
-            <SimpleGrid cols={cols} breakpoints={[{maxWidth: "md", cols: 1}]}>
+            <SimpleGrid cols={cols} verticalSpacing="md" breakpoints={[{maxWidth: "md", cols: 1}]}>
                 {children}
             </SimpleGrid>
         </Accordion.Panel>
@@ -51,7 +50,7 @@ const ReviewStep = ({forms, previous, isSaving, onSubmit, prevStep}) => {
             <Accordion variant="separated" radius="md">
                 <ReviewSection value="basic" title="Basic Information">
                     <ReviewField label="Name">{`${basic.firstName} ${basic.lastName}`}</ReviewField>
-                    <ReviewField label="Profile Picture" highlight>
+                    <ReviewField label="Profile Picture">
                         <FileValue
                             file={basic.profilePic}
                             previewUrl={previewUrls.profilePic}
@@ -72,13 +71,12 @@ const ReviewStep = ({forms, previous, isSaving, onSubmit, prevStep}) => {
                     <ReviewField label="Emergency Contact Relationship">
                         {emergency.emergencyContactRelationship}
                     </ReviewField>
-                    <ReviewField label="Current Medications">{displayText(generalCare.currentMedications)}</ReviewField>
                 </ReviewSection>
 
                 <ReviewSection value="education" title="Education Information">
-                    <ReviewField label="School Name">{education.schoolName}</ReviewField>
-                    <ReviewField label="Teacher Name">{education.teacherName}</ReviewField>
-                    <ReviewField label="Grade">{education.grade}</ReviewField>
+                    <ReviewField label="School Name">{displayText(education.schoolName)}</ReviewField>
+                    <ReviewField label="Teacher Name">{displayText(education.teacherName)}</ReviewField>
+                    <ReviewField label="Grade">{education.grade || "N/A"}</ReviewField>
                     <ReviewField label="Start Time">{convertTo12HourFormat(education.startTime)}</ReviewField>
                     <ReviewField label="End Time">{convertTo12HourFormat(education.endTime)}</ReviewField>
                     <ReviewField label="Bus Number">{displayText(education.busNumber)}</ReviewField>
@@ -90,12 +88,13 @@ const ReviewStep = ({forms, previous, isSaving, onSubmit, prevStep}) => {
                     <ReviewField label="Extracurriculars">{displayText(generalCare.extracurriculars)}</ReviewField>
                     <ReviewField label="Bed Time">{convertTo12HourFormat(generalCare.bedTime)}</ReviewField>
                     <ReviewField label="Allergies">{displayText(generalCare.allergies)}</ReviewField>
+                    <ReviewField label="Current Medications">{displayText(generalCare.currentMedications)}</ReviewField>
                     <ReviewField label="Medication Schedule">{displayText(generalCare.medicationSchedule)}</ReviewField>
                 </ReviewSection>
 
                 <ReviewSection value="documents" title="Documents">
                     {DOCUMENTS.map(({field, label}) => (
-                        <ReviewField key={field} label={label} highlight>
+                        <ReviewField key={field} label={label}>
                             <FileValue
                                 file={documents[field]}
                                 previewUrl={previewUrls[field]}
@@ -114,7 +113,7 @@ const ReviewStep = ({forms, previous, isSaving, onSubmit, prevStep}) => {
                     name="prevButton"
                     onClick={prevStep}
                     disabled={isSaving}
-                    classNames={{root: styles.backButton}}
+                    variant="outline"
                 >
                     Back
                 </Button>
@@ -123,9 +122,8 @@ const ReviewStep = ({forms, previous, isSaving, onSubmit, prevStep}) => {
                     onClick={onSubmit}
                     loading={isSaving}
                     disabled={isSaving}
-                    classNames={{root: styles.submitButton}}
                 >
-                    Submit
+                    Save profile
                 </Button>
             </Group>
         </Container>

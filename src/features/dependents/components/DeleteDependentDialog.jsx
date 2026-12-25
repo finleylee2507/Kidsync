@@ -1,29 +1,21 @@
 import React from "react";
-import {Button, Divider, Modal, Text} from "@mantine/core";
-import styles from "./DeleteDependentDialog.module.css";
+import {Button, Group, Modal, Text} from "@mantine/core";
 
 const DeleteDependentDialog = ({dependent, opened, isDeleting, onClose, onConfirm}) => (
     <Modal
-        title={`You are about to delete ${dependent.basic.firstName} ${dependent.basic.lastName}`}
+        title={`Delete ${dependent.basic.firstName} ${dependent.basic.lastName}'s profile?`}
         opened={opened}
+        centered
         onClose={onClose}
         closeOnEscape={!isDeleting}
         closeOnClickOutside={!isDeleting}
         withCloseButton={!isDeleting}
-        classNames={{title: styles.modalTitle}}
-        size="lg"
     >
-        <Text>
-            Do you really want to delete this dependent? Doing so will delete
-            the dependent for his/her caretakers as well.
-        </Text>
-        <Divider my="sm"/>
-        <div className={styles.modalButtonContainer}>
-            <Button variant="outline" disabled={isDeleting} onClick={onClose}
-                classNames={{root: styles.cancelButton}}>Cancel</Button>
-            <Button loading={isDeleting} disabled={isDeleting} onClick={onConfirm}
-                classNames={{root: styles.confirmButton}}>Confirm</Button>
-        </div>
+        <Text>This also removes it for everyone you've shared it with. This can't be undone.</Text>
+        <Group position="right" spacing="sm" mt="lg">
+            <Button variant="outline" disabled={isDeleting} onClick={onClose}>Cancel</Button>
+            <Button color="red.8" loading={isDeleting} disabled={isDeleting} onClick={onConfirm}>Delete</Button>
+        </Group>
     </Modal>
 );
 

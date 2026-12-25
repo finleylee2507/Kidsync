@@ -2,7 +2,6 @@ import React from "react";
 import {Button, Group, Text, TextInput} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import {TimeInput} from "@mantine/dates";
-import styles from "./DependentForm.module.css";
 
 const GeneralCareForm = ({formData, nextStep, prevStep, setFormData}) => {
     const form = useForm({
@@ -66,20 +65,8 @@ const GeneralCareForm = ({formData, nextStep, prevStep, setFormData}) => {
                     radius="md"
                 />
                 <Group position="right" mt="md" pb="md">
-                    <Button
-                        name="prevButton"
-                        onClick={handleBack}
-                        classNames={{root: styles.backButton}}
-                    >
-                        Back
-                    </Button>
-                    <Button
-                        type="submit"
-                        name="nextButton"
-                        classNames={{root: styles.nextButton}}
-                    >
-                        Next
-                    </Button>
+                    <Button name="prevButton" variant="outline" onClick={handleBack}>Back</Button>
+                    <Button type="submit" name="nextButton">Next</Button>
                 </Group>
             </form>
         </div>

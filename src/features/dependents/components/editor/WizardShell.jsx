@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import {Button, Container, Divider, Modal, Progress, Text} from "@mantine/core";
+import {Button, Group, Modal, Progress, Text} from "@mantine/core";
 import styles from "./steps/DependentForm.module.css";
 
 const REMINDER_STEP = 5;
@@ -21,65 +21,30 @@ const WizardShell = ({step, lastStep, children, onReturn}) => {
     };
 
     return (
-        <Container
-            fluid
-            sx={{
-                backgroundColor: "#E7E5F4",
-                height: "100%",
-                minHeight: "100vh",
-            }}
-        >
-            <Modal
-                title="You are about to leave this page"
-                opened={isOpenModal}
-                onClose={() => setIsOpenModal(false)}
-                classNames={{title: styles.modalTitle}}
-            >
-                <Text>
-                    Do you really want to go back? You might lose information that are not
-                    saved.
-                </Text>
-
-                <Divider my="sm"/>
-                <div className={styles.modalButtonContainer}>
-                    <Button
-                        variant="outline"
-                        onClick={() => setIsOpenModal(false)}
-                        classNames={{root: styles.cancelButton}}
-                    >
-                        Cancel
-                    </Button>
-                    <Button onClick={handleModalConfirm} classNames={{root: styles.confirmButton}}>
-                        Confirm
-                    </Button>
-                </div>
+        <div className={styles.formWrapper}>
+            <Modal title="Leave without saving?" opened={isOpenModal} centered
+                onClose={() => setIsOpenModal(false)}>
+                <Text>Your changes will be lost.</Text>
+                <Group position="right" spacing="sm" mt="lg">
+                    <Button variant="outline" onClick={() => setIsOpenModal(false)}>Keep editing</Button>
+                    <Button onClick={handleModalConfirm}>Leave</Button>
+                </Group>
             </Modal>
 
-            <div className={styles.formWrapper}>
-                <div>
-                    <Button
-                        onClick={() => setIsOpenModal(true)}
-                        classNames={{root: styles.returnButton}}
-                        mt={10}
-                    >
-                        Return
-                    </Button>
-                </div>
-
-                <div className={styles.progressBarContainer} title="Progress">
-                    <Progress
-                        value={(step / lastStep) * 100}
-                        label={`${step}/${lastStep}`}
-                        size="xl"
-                        radius="xl"
-                        striped
-                        color="#6147FF"
-                        classNames={{root: styles.progressBar}}
-                    />
-                </div>
-                <div className={contentClassFor(step)}>{children}</div>
-            </div>
-        </Container>
+            <Group position="apart" mb="xs">
+                <Text fz="sm" fw={600} c="dimmed">{`Step ${step + 1} of ${lastStep + 1}`}</Text>
+                <Button variant="subtle" compact onClick={() => setIsOpenModal(true)}>Cancel</Button>
+            </Group>
+            <Progress
+                value={((step + 1) / (lastStep + 1)) * 100}
+                aria-label="Progress"
+                size="lg"
+                radius="xl"
+                striped
+                classNames={{root: styles.progressBar}}
+            />
+            <div className={contentClassFor(step)}>{children}</div>
+        </div>
     );
 };
 

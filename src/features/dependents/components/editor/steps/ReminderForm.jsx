@@ -6,7 +6,6 @@ import {faCirclePlus} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import ReminderRow from "./reminders/ReminderRow";
 import {createEmptyReminder, validateReminders} from "./reminders/reminderRules";
-import styles from "./DependentForm.module.css";
 
 const ReminderForm = ({formData, nextStep, prevStep, setFormData}) => {
     const isMobile = useMediaQuery("(max-width:1000px)");
@@ -79,28 +78,15 @@ const ReminderForm = ({formData, nextStep, prevStep, setFormData}) => {
                             variant="outline"
                             fullWidth
                             leftIcon={<FontAwesomeIcon icon={faCirclePlus} size="lg" width="2rem"/>}
-                            classNames={{root: styles.addMoreActionsButton}}
                         >
-                            Add More Actions
+                            Add reminder
                         </Button>
                     </Grid.Col>
                 </Grid>
 
                 <Group position="right" mt="md" mb="20px">
-                    <Button
-                        name="prevButton"
-                        onClick={handleBack}
-                        classNames={{root: styles.backButton}}
-                    >
-                        Back
-                    </Button>
-                    <Button
-                        type="submit"
-                        name="nextButton"
-                        classNames={{root: styles.nextButton}}
-                    >
-                        Next
-                    </Button>
+                    <Button name="prevButton" variant="outline" onClick={handleBack}>Back</Button>
+                    <Button type="submit" name="nextButton">Next</Button>
                 </Group>
             </form>
         </div>

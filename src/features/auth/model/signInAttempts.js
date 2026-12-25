@@ -4,7 +4,7 @@ const EMAIL_ERROR_MESSAGES = {
     "auth/user-not-found": "We do not recognize the email. Please sign up first.",
     "auth/wrong-password": "Wrong password.",
     "auth/invalid-email": "That email address doesn't look right.",
-    "auth/user-disabled": "This account has been disabled. Please contact the dev team.",
+    "auth/user-disabled": "This account has been disabled.",
     "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
     "auth/network-request-failed": "We couldn't reach the server. Check your connection and try again.",
 };

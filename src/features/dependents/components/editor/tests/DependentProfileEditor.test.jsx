@@ -12,11 +12,12 @@ vi.mock("../../../../../services/firebase/auth", async () => (await import("../.
 vi.mock("../../../../../services/firebase/accounts", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../services/firebase/dependents", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../services/firebase/sharing", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../../../../services/firebase/notifications", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../services/firebase/storage", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../../hooks/useDbData", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 
 const DEPENDENTS_PAGE = "Dependents page";
-const ERROR_TOAST = /Hmm\.\.\. Something went wrong/i;
+const ERROR_TOAST = /Something went wrong/i;
 const user = {uid: owner.id};
 const allUsers = {[owner.id]: owner};
 
@@ -61,7 +62,7 @@ const clickNext = async () => {
 
 const clickSubmit = async () => {
     await act(async () => {
-        fireEvent.click(screen.getByRole("button", {name: "Submit"}));
+        fireEvent.click(screen.getByRole("button", {name: "Save profile"}));
     });
 };
 
@@ -167,14 +168,14 @@ describe("dependent wizard: create/edit/review flows", () => {
         expect(getNewDependentKey).toHaveBeenCalledTimes(1);
     });
 
-    test("create editor starts empty at step 0 and Return asks before leaving", async () => {
+    test("create editor starts empty at step 0 and Cancel asks before leaving", async () => {
         await renderRoute(<EditorFixture user={user} allUsers={allUsers}/>);
 
         expect(screen.getByRole("textbox", {name: /First Name/}).value).toBe("");
-        expect(screen.getByText("0/6")).toBeTruthy();
+        expect(screen.getByText("Step 1 of 7")).toBeTruthy();
 
-        fireEvent.click(screen.getByRole("button", {name: "Return"}));
-        fireEvent.click(await screen.findByRole("button", {name: "Confirm"}));
+        fireEvent.click(screen.getByRole("button", {name: "Cancel"}));
+        fireEvent.click(await screen.findByRole("button", {name: "Leave"}));
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
     });
@@ -267,13 +268,13 @@ describe("dependent wizard: create/edit/review flows", () => {
         expect(updateDependent).toHaveBeenCalledTimes(2);
     });
 
-    test("repeat Submit clicks while saving write only once", async () => {
+    test("repeat Save clicks while saving write only once", async () => {
         const pending = createDeferred();
         updateDependent.mockReturnValue(pending.promise);
         await renderEdit();
         await goToReview();
 
-        const submit = screen.getByRole("button", {name: "Submit"});
+        const submit = screen.getByRole("button", {name: "Save profile"});
         await act(async () => fireEvent.click(submit));
         expect(submit.disabled).toBe(true);
         await clickSubmit();

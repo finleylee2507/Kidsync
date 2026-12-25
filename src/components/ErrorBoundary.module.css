@@ -1,9 +1,0 @@
-.returnButton {
-    background-color: #6147FF;
-    height: 50px;
-}
-
-.returnButton:hover {
-    background-color: #6147FF !important;
-    opacity: 0.9;
-}

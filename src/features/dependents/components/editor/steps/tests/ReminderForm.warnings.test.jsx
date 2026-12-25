@@ -14,7 +14,7 @@ const renderForm = () => {
 
 const addRow = async () => {
     await act(async () => {
-        fireEvent.click(screen.getByRole("button", {name: "Add More Actions"}));
+        fireEvent.click(screen.getByRole("button", {name: "Add reminder"}));
     });
 };
 

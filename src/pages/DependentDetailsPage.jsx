@@ -16,7 +16,7 @@ const DependentDetailsPage = () => {
 
     return (
         <AsyncContent loading={loading} error={error}>
-            {dependent ? <OwnerDependentDetails dependent={dependent} onBack={() => navigate(paths.home)}/>
+            {dependent ? <OwnerDependentDetails dependent={dependent} onBack={() => navigate(paths.dependents)}/>
                 : <Navigate to={paths.dependents} replace state={profileUnavailableState}/>}
         </AsyncContent>
     );

@@ -14,6 +14,7 @@ vi.mock("../services/firebase/auth", async () => (await import("./firebaseMock")
 vi.mock("../services/firebase/accounts", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/dependents", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/sharing", async () => (await import("./firebaseMock")).firebaseMock);
+vi.mock("../services/firebase/notifications", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../services/firebase/storage", async () => (await import("./firebaseMock")).firebaseMock);
 vi.mock("../hooks/useDbData", async () => (await import("./firebaseMock")).firebaseMock);
 
@@ -75,7 +76,7 @@ describe("Kidsync application", () => {
         render(<App/>);
         const host = document.querySelector(".Toastify");
 
-        fireEvent.click(screen.getByRole("link", {name: "My Clients"}));
+        fireEvent.click(screen.getByRole("link", {name: "Shared with Me"}));
 
         expect(window.location.pathname).toBe("/clients");
         expect(document.querySelector(".Toastify")).toBe(host);
@@ -118,7 +119,7 @@ describe("Kidsync application", () => {
         render(<App/>);
 
         expect(screen.getByRole("status").textContent).toMatch(/care information/i);
-        expect(screen.queryByText("You have no dependent...")).toBeNull();
+        expect(screen.queryByText("No children yet")).toBeNull();
     });
 
     test("renders the page when delayed account and dependent data arrive", () => {
@@ -149,7 +150,7 @@ describe("Kidsync application", () => {
         tables["/dependents"] = null;
         render(<App/>);
 
-        expect(screen.getByText("You have no dependent...")).toBeDefined();
+        expect(screen.getByText("No children yet")).toBeDefined();
         expect(screen.queryByRole("status")).toBeNull();
     });
 
@@ -168,7 +169,7 @@ describe("Kidsync application", () => {
         render(<App/>);
 
         expect(screen.getByRole("status").textContent).toMatch(/care information/i);
-        expect(screen.queryByRole("button", {name: "Add Dependent"})).toBeNull();
+        expect(screen.queryByRole("button", {name: "Add Child"})).toBeNull();
     });
 
     test("shows a readable email-lookup failure instead of mounting a broken share form", () => {
@@ -179,7 +180,7 @@ describe("Kidsync application", () => {
         render(<App/>);
 
         expect(screen.getByRole("alert").textContent).toMatch(/could not load/i);
-        expect(screen.queryByRole("button", {name: "Add Dependent"})).toBeNull();
+        expect(screen.queryByRole("button", {name: "Add Child"})).toBeNull();
     });
 
     test("redirects an incomplete account to setup", async () => {
@@ -187,7 +188,7 @@ describe("Kidsync application", () => {
         render(<App/>);
 
         await waitFor(() => expect(window.location.pathname).toBe("/create-profile"));
-        expect(screen.getByRole("button", {name: "Create Account"})).toBeDefined();
+        expect(screen.getByRole("button", {name: "Save and continue"})).toBeDefined();
         expect(screen.queryByText("Sam Demo")).toBeNull();
     });
 
@@ -210,7 +211,7 @@ describe("Kidsync application", () => {
 
         fireEvent.click(screen.getByRole("button", {name: "Save"}));
 
-        expect(await screen.findByText("Successfully updated profile!")).toBeDefined();
+        expect(await screen.findByText("Profile saved")).toBeDefined();
         expect(window.location.pathname).toBe("/home");
         expect(screen.getByText("Sam Demo")).toBeDefined();
     });
@@ -330,7 +331,7 @@ describe("Kidsync application", () => {
         render(<App/>);
 
         expect(screen.getByText("Sam Demo")).toBeDefined();
-        expect(screen.getByRole("link", {name: "My Dependents"}).getAttribute("href"))
+        expect(screen.getByRole("link", {name: "My Children"}).getAttribute("href"))
             .toBe("/dependents");
     });
 });

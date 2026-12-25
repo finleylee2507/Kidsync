@@ -12,7 +12,7 @@ import {uploadFile} from "../../services/firebase/storage";
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/storage", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
-const SUCCESS_TOAST = /Successfully created profile/i;
+const SUCCESS_TOAST = /Welcome to Kidsync!$/i;
 const ERROR_TOAST = /Something went wrong/i;
 const HOME_PAGE = "Home page";
 
@@ -83,7 +83,7 @@ const fillPhoneNumber = () => {
 };
 
 const clickCreate = () => {
-    fireEvent.click(screen.getByRole("button", {name: "Create Account"}));
+    fireEvent.click(screen.getByRole("button", {name: "Save and continue"}));
 };
 
 describe("AccountSetupPage", () => {
@@ -146,7 +146,7 @@ describe("AccountSetupPage", () => {
         expect(await screen.findByText(ERROR_TOAST)).toBeTruthy();
         expect(screen.queryByText(HOME_PAGE)).toBeNull();
         expect(screen.queryByText(SUCCESS_TOAST)).toBeNull();
-        expect(screen.getByRole("button", {name: "Create Account"}).disabled).toBe(false);
+        expect(screen.getByRole("button", {name: "Save and continue"}).disabled).toBe(false);
 
         clickCreate();
         expect(await screen.findByText(HOME_PAGE)).toBeTruthy();
@@ -155,7 +155,7 @@ describe("AccountSetupPage", () => {
         expect(screen.getAllByRole("alert")).toHaveLength(1);
     });
 
-    it("disables Create Account while saving", async () => {
+    it("disables Save and continue while saving", async () => {
         const deferred = createDeferred();
         updateUser.mockReturnValue(deferred.promise);
         await renderPage();
@@ -166,7 +166,7 @@ describe("AccountSetupPage", () => {
         await waitFor(() => {
             expect(updateUser).toHaveBeenCalledTimes(1);
         });
-        expect(screen.getByRole("button", {name: "Create Account"}).disabled).toBe(true);
+        expect(screen.getByRole("button", {name: "Save and continue"}).disabled).toBe(true);
 
         clickCreate();
         expect(updateUser).toHaveBeenCalledTimes(1);

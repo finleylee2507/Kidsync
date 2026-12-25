@@ -1,31 +1,33 @@
 import React from "react";
-import {Anchor, SimpleGrid, Table, Text} from "@mantine/core";
+import {Anchor, Box, SimpleGrid, Table, Text} from "@mantine/core";
 import {convertTo12HourFormat} from "../../../../utils/time";
 import {toList} from "../../../../utils/list";
 import {DOCUMENTS, isStoredFile} from "../../model/profileForm";
 import {formatBirthday, formatReminderSchedule} from "./detailFormatting";
 
 const FieldGrid = ({children}) => (
-    <SimpleGrid cols={2} breakpoints={[{maxWidth: "md", cols: 1}]}>
+    <SimpleGrid cols={2} verticalSpacing="md" breakpoints={[{maxWidth: "md", cols: 1}]}>
         {children}
     </SimpleGrid>
 );
 
-const Field = ({label, value, children, labelColor}) => (
+const Field = ({label, value, children, important = false}) => (
     <div>
-        <Text fz="lg" fw="500" mt="2rem" color={labelColor}>{label}</Text>
-        {children ?? <Text>{value}</Text>}
+        <Text fz="sm" fw={600} c="dimmed">{label}</Text>
+        {children ?? <Text fz={important ? 20 : "md"} fw={important ? 600 : 500}>{value}</Text>}
     </div>
 );
 
 export const EmergencyDetails = ({record}) => {
     const emergency = record.emergency;
     return (
-        <FieldGrid>
-            <Field label="Emergency Contact Name" value={emergency.emergencyContactName} labelColor="red"/>
-            <Field label="Emergency Contact Phone" value={emergency.emergencyContactPhone} labelColor="red"/>
-            <Field label="Emergency Contact Relationship" value={emergency.emergencyContactRelationship} labelColor="red"/>
-        </FieldGrid>
+        <Box pl="md" sx={{borderLeft: "4px solid #FF7676"}}>
+            <FieldGrid>
+                <Field label="Emergency Contact Name" value={emergency.emergencyContactName} important/>
+                <Field label="Emergency Contact Phone" value={emergency.emergencyContactPhone} important/>
+                <Field label="Emergency Contact Relationship" value={emergency.emergencyContactRelationship} important/>
+            </FieldGrid>
+        </Box>
     );
 };
 
@@ -81,7 +83,7 @@ export const DocumentDetails = ({record}) => (
                 <Field key={field} label={label}>
                     {isStoredFile(file)
                         ? <Anchor href={file.fileLink} target="_blank">{file.fileName}</Anchor>
-                        : <Text c="red">Not uploaded</Text>}
+                        : <Text c="dimmed">Not uploaded</Text>}
                 </Field>
             );
         })}

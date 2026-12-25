@@ -61,6 +61,10 @@ const blankIfNA = (value) => {
     return value === "N/A" ? "" : value;
 };
 
+const blankFields = (section) => {
+    return Object.fromEntries(Object.entries(section).map(([field, value]) => [field, blankIfNA(value)]));
+};
+
 const toReminderRow = (reminder) => {
     const {weekdays, eventDate} = reminder.schedule;
 
@@ -79,22 +83,13 @@ export const hydrateForms = (dependent) => {
 
     return {
         basic: {
-            ...basic,
+            ...blankFields(basic),
             birthday: new Date(basic.birthday),
-            phoneNumber: blankIfNA(basic.phoneNumber),
             profilePic: null,
         },
         emergency: {...emergency},
-        education: {
-            ...education,
-            startTime: blankIfNA(education.startTime),
-            endTime: blankIfNA(education.endTime),
-            busTime: blankIfNA(education.busTime),
-        },
-        generalCare: {
-            ...generalCare,
-            bedTime: blankIfNA(generalCare.bedTime),
-        },
+        education: blankFields(education),
+        generalCare: blankFields(generalCare),
         documents: createEmptyForms().documents,
         reminders: {reminders: toList(reminders).map(toReminderRow)},
     };
@@ -161,9 +156,9 @@ export const buildDependentRecord = ({forms, id, creatorId, uploads, previous}) 
             emergencyContactRelationship: emergency.emergencyContactRelationship,
         },
         education: {
-            schoolName: education.schoolName,
-            teacherName: education.teacherName,
-            grade: education.grade,
+            schoolName: textOrNA(education.schoolName),
+            teacherName: textOrNA(education.teacherName),
+            grade: valueOrNA(education.grade),
             startTime: valueOrNA(education.startTime),
             endTime: valueOrNA(education.endTime),
             busNumber: textOrNA(education.busNumber),

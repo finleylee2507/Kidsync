@@ -1,4 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200&family=Yeseva+One&display=swap');
+@font-face {
+    font-family: 'Yeseva One';
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/yeseva-one-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-weight: 200;
+    font-display: swap;
+    src: url('../assets/fonts/inter-latin-200-normal.woff2') format('woff2');
+}
 
 body {
     margin: 0;

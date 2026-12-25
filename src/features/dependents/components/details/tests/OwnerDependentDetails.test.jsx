@@ -62,7 +62,7 @@ describe("owner dependent details", () => {
     test("renders the dependent with every section heading", () => {
         renderOwnerView();
 
-        expect(screen.getByText("Dependent")).toBeDefined();
+        expect(screen.getByText("Child profile")).toBeDefined();
         expect(screen.getAllByText("Sam Demo").length).toBeGreaterThan(0);
 
         const sections = [

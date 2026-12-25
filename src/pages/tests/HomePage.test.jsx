@@ -11,6 +11,7 @@ vi.mock("../../services/firebase/auth", async () => (await import("../../tests/f
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/dependents", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/sharing", async () => (await import("../../tests/firebaseMock")).firebaseMock);
+vi.mock("../../services/firebase/notifications", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/storage", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../hooks/useDbData", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
@@ -98,7 +99,7 @@ describe("home page live updates", () => {
         view.rerender(tree({}));
 
         expect(screen.queryByText("Sam Demo")).toBeNull();
-        expect(screen.getByText("You have no dependent...")).toBeDefined();
+        expect(screen.getByText("No children yet")).toBeDefined();
     });
 
     test("shows empty states when the dependents table becomes empty (null)", () => {
@@ -107,6 +108,6 @@ describe("home page live updates", () => {
         view.rerender(tree(null));
 
         expect(screen.queryByText("Sam Demo")).toBeNull();
-        expect(screen.getByText("You have no dependent...")).toBeDefined();
+        expect(screen.getByText("No children yet")).toBeDefined();
     });
 });

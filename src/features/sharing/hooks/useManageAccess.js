@@ -17,7 +17,7 @@ export const useManageAccess = ({dependent, caretaker}) => {
         if (succeeded) {
             toast.success(successMessage);
         } else {
-            toast.error("Hmm...Something went wrong. Please try again or contact the dev team.");
+            toast.error("Something went wrong. Please try again.");
         }
 
         return succeeded;
@@ -34,7 +34,7 @@ export const useManageAccess = ({dependent, caretaker}) => {
         }
 
         return updateUser({clients}, caretaker.id);
-    }, "Successfully updated access!");
+    }, "Access updated");
 
     const revokeAccess = () => run("terminate", async () => {
         const target = allUsers[caretaker.id];
@@ -51,7 +51,7 @@ export const useManageAccess = ({dependent, caretaker}) => {
         }
 
         return updateDependent(childPatch, dependent.id);
-    }, "Successfully terminated access!");
+    }, "Access removed");
 
     return {updatePermissions, revokeAccess, isUpdating: operation === "update", isTerminating: operation === "terminate"};
 };

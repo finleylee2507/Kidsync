@@ -1,7 +1,6 @@
 import React, {useId, useRef, useState} from "react";
-import {ActionIcon, Avatar, Box, Button, Container, FileInput, Group, Input, Text, TextInput} from "@mantine/core";
+import {ActionIcon, Avatar, Box, Button, FileInput, Group, Input, Stack, TextInput, Title} from "@mantine/core";
 import {useForm} from "@mantine/form";
-import {useMediaQuery} from "@mantine/hooks";
 import {PhotoEdit} from "tabler-icons-react";
 import InputMask from "react-input-mask";
 import {useNavigate} from "react-router-dom";
@@ -15,7 +14,6 @@ import {updateUser} from "../services/firebase/accounts";
 import {requiredPhone} from "../utils/validation";
 import {finishSavingToast, showSavingToast} from "../utils/savingToast";
 import {paths} from "../routes/paths";
-import styles from "./ProfileSettingsPage.module.css";
 
 const ProfileSettingsPage = () => {
     const {user, profile} = useSession();
@@ -24,7 +22,6 @@ const ProfileSettingsPage = () => {
     const fileInputRef = useRef(null);
     const toastId = useId();
     const [isSaving, setIsSaving] = useState(false);
-    const isMobile = useMediaQuery("(max-width:850px)");
     const {firstName, lastName} = splitDisplayName(profile.displayName);
     const form = useForm({
         initialValues: {
@@ -40,7 +37,7 @@ const ProfileSettingsPage = () => {
 
     const saveProfile = async (values) => {
         setIsSaving(true);
-        showSavingToast(toastId, "We're editing your profile... Please wait.");
+        showSavingToast(toastId, "Saving profile...");
 
         const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, profile.profilePic);
 
@@ -54,7 +51,7 @@ const ProfileSettingsPage = () => {
         setIsSaving(false);
 
         if (!saved) {
-            finishSavingToast(toastId, "Hmm... Something went wrong. 😢 Please try again or contact the dev team!",
+            finishSavingToast(toastId, "Something went wrong. Please try again.",
                 toast.TYPE.ERROR);
             return;
         }
@@ -63,7 +60,7 @@ const ProfileSettingsPage = () => {
             finishSavingToast(toastId, "Profile updated, but the new picture couldn't be uploaded.",
                 toast.TYPE.WARNING);
         } else {
-            finishSavingToast(toastId, "Successfully updated profile!", toast.TYPE.SUCCESS);
+            finishSavingToast(toastId, "Profile saved", toast.TYPE.SUCCESS);
         }
 
         // Don't navigate if the user has already moved to another page.
@@ -73,96 +70,92 @@ const ProfileSettingsPage = () => {
     };
 
     return (
-        <Container fluid sx={{backgroundColor: "#E7E5F4", height: "100%", minHeight: "100vh"}}>
-            <Box sx={{width: isMobile ? "90%" : "600px", margin: "auto"}}>
-                <Text fz="30px" fw="700" mb="2rem" pt="3rem">Edit Profile</Text>
+        <Box maw={600} mx="auto">
+            <Title order={1} size={28} color="brand" mb={24}>Edit Profile</Title>
 
-                <form onSubmit={form.onSubmit(saveProfile)}>
-                    <Box sx={{position: "relative", display: "flex", width: "150px", margin: "auto"}}>
-                        <Avatar src={previews.profilePic || profile.profilePic} size={150} radius={100}/>
-                        <ActionIcon
-                            sx={{position: "absolute", left: "70%", top: "70%"}}
-                            variant="filled"
-                            color="violet"
-                            radius={30}
-                            title="edit profile picture"
-                            onClick={() => fileInputRef.current.click()}
-                        >
-                            <PhotoEdit color="white"/>
-                        </ActionIcon>
-                    </Box>
+            <form onSubmit={form.onSubmit(saveProfile)}>
+                <Box sx={{position: "relative", display: "flex", width: "150px", margin: "auto"}}>
+                    <Avatar src={previews.profilePic || profile.profilePic} size={150} radius={100}/>
+                    <ActionIcon
+                        sx={{position: "absolute", left: "70%", top: "70%"}}
+                        variant="filled"
+                        radius={30}
+                        color="brand"
+                        title="Edit profile picture"
+                        onClick={() => fileInputRef.current.click()}
+                    >
+                        <PhotoEdit color="white"/>
+                    </ActionIcon>
+                </Box>
 
-                    <Box mt="3rem">
-                        <TextInput
-                            withAsterisk
-                            label="First Name"
-                            size="lg"
-                            radius="md"
-                            {...form.getInputProps("firstName")}
-                            required
-                        />
-                        <TextInput
-                            label="Last Name"
-                            size="lg"
-                            radius="md"
-                            {...form.getInputProps("lastName")}
-                        />
-                        <TextInput
-                            withAsterisk
-                            label="Email"
-                            placeholder="your@email.com"
-                            size="lg"
-                            radius="md"
-                            {...form.getInputProps("email")}
-                            required
-                            disabled
-                        />
-                        <Input.Wrapper
+                <Stack mt="xl" spacing={20}>
+                    <TextInput
+                        withAsterisk
+                        label="First Name"
+                        size="lg"
+                        radius="md"
+                        {...form.getInputProps("firstName")}
+                        required
+                    />
+                    <TextInput
+                        label="Last Name"
+                        size="lg"
+                        radius="md"
+                        {...form.getInputProps("lastName")}
+                    />
+                    <TextInput
+                        withAsterisk
+                        label="Email"
+                        placeholder="your@email.com"
+                        size="lg"
+                        radius="md"
+                        {...form.getInputProps("email")}
+                        required
+                        disabled
+                    />
+                    <Input.Wrapper
+                        id="profile-settings-phone-number"
+                        label="Phone Number"
+                        size="lg"
+                        withAsterisk
+                        error={form.errors.phoneNumber}
+                    >
+                        <Input
                             id="profile-settings-phone-number"
-                            label="Phone Number"
+                            component={InputMask}
+                            mask="+1 (999) 999-9999"
                             size="lg"
-                            withAsterisk
-                            error={form.errors.phoneNumber}
-                        >
-                            <Input
-                                id="profile-settings-phone-number"
-                                component={InputMask}
-                                mask="+1 (999) 999-9999"
-                                size="lg"
-                                radius="md"
-                                {...form.getInputProps("phoneNumber")}
-                            />
-                        </Input.Wrapper>
-                        <FileInput
-                            {...form.getInputProps("profilePic")}
-                            sx={{display: "none"}}
-                            accept="image/png,image/jpeg"
-                            ref={fileInputRef}
+                            radius="md"
+                            {...form.getInputProps("phoneNumber")}
                         />
-                    </Box>
+                    </Input.Wrapper>
+                    <FileInput
+                        {...form.getInputProps("profilePic")}
+                        sx={{display: "none"}}
+                        accept="image/png,image/jpeg"
+                        ref={fileInputRef}
+                    />
+                </Stack>
 
-                    <Group position="left" mt="md" pb="md">
-                        <Button
-                            type="submit"
-                            name="saveButton"
-                            classNames={{root: styles.saveButton}}
-                            loading={isSaving}
-                            disabled={isSaving}
-                        >
-                            Save
-                        </Button>
-                        <Button
-                            name="cancelButton"
-                            variant="outline"
-                            classNames={{root: styles.cancelButton}}
-                            onClick={() => navigate(paths.home)}
-                        >
-                            Cancel
-                        </Button>
-                    </Group>
-                </form>
-            </Box>
-        </Container>
+                <Group position="left" mt="md" pb="md">
+                    <Button
+                        type="submit"
+                        name="saveButton"
+                        loading={isSaving}
+                        disabled={isSaving}
+                    >
+                        Save
+                    </Button>
+                    <Button
+                        name="cancelButton"
+                        variant="outline"
+                        onClick={() => navigate(paths.home)}
+                    >
+                        Cancel
+                    </Button>
+                </Group>
+            </form>
+        </Box>
     );
 };
 

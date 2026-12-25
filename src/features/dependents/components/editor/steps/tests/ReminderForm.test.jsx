@@ -48,7 +48,7 @@ const clickNext = async () => {
 
 const addRow = async () => {
     await act(async () => {
-        fireEvent.click(screen.getByRole("button", {name: "Add More Actions"}));
+        fireEvent.click(screen.getByRole("button", {name: "Add reminder"}));
     });
 };
 
@@ -63,7 +63,7 @@ const chooseScheduleType = async (label) => {
 };
 
 describe("ReminderForm", () => {
-    test("starts with headers, no rows, and an Add More Actions button", () => {
+    test("starts with headers, no rows, and an Add reminder button", () => {
         const {container} = renderForm();
 
         expect(screen.getByText("Add Reminders for Caretakers:")).toBeTruthy();
@@ -283,10 +283,10 @@ describe("ReminderForm", () => {
             const add = screen.getByRole("button", {name: "Add schedule for reminder 2"});
 
             expect(edit.getAttribute("type")).toBe("button");
-            expect(edit.querySelector('svg[data-icon="pen-to-square"]').classList.contains("fa-2xl")).toBe(true);
-            expect(add.querySelector('svg[data-icon="plus"]').classList.contains("fa-2xl")).toBe(true);
+            expect(edit.querySelector('svg[data-icon="pen-to-square"]').classList.contains("fa-xl")).toBe(true);
+            expect(add.querySelector('svg[data-icon="plus"]').classList.contains("fa-xl")).toBe(true);
             expect(screen.getByRole("button", {name: "Remove reminder 1"})
-                .querySelector("svg").classList.contains("fa-2xl")).toBe(true);
+                .querySelector("svg").classList.contains("fa-xl")).toBe(true);
             expect(screen.queryByText("Schedule type")).toBeNull();
 
             await act(async () => {
