@@ -10,7 +10,7 @@ import {addNewDependent, getNewDependentKey, updateDependent} from "../../src/se
 import {addNotification} from "../../src/services/firebase/notifications";
 import {removeAccess, saveAccess} from "../../src/services/firebase/sharing";
 import {uploadFile} from "../../src/services/firebase/storage";
-import {toEmailKey} from "../../src/features/account/model/emailLookup";
+import {toEmailKey} from "../../src/helpers/emailLookup";
 
 const PASSWORD = "local-demo-password";
 const runId = `${Date.now()}`;

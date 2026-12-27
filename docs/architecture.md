@@ -4,15 +4,18 @@ Kidsync is a React app that talks directly to Firebase. There is no server of it
 files, and pushes changes to every open browser.
 
 ```
-pages  ->  features  ->  services/firebase  ->  Firebase
-                                                   |
-screen  <-  useDbData  <-  live subscription  <----+
+pages  ->  components  ->  services/firebase  ->  Firebase
+                                                     |
+screen  <-  useDbData  <-  live subscription  <------+
 ```
 
 ## Where things are
 
-- `src/pages`: one file per route. Loads data and puts features together.
-- `src/features`: the app's areas (`account`, `auth`, `dependents`, `sharing`, `care`, `notifications`).
+- `src/pages`: one file per route. Loads data and puts components together.
+- `src/components`: everything you see. `MyChild...` is the parent's side, `SharedChild...` is the caretaker's, and `Child...`
+  is used by both. A component with extra files has its own folder, such as `ChildForm`.
+- `src/hooks`: shared React logic, such as loading your children.
+- `src/helpers`: shared rules with no React, such as permissions. `src/utils` has general functions, such as dates.
 - `src/services/firebase`: the only code that imports the Firebase SDK.
 - `src/context/SessionProvider.jsx`: the signed-in user and their profile, available everywhere.
 - `src/config/firebase.js`: picks the local emulators or the real project.

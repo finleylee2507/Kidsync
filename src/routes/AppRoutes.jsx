@@ -1,6 +1,6 @@
 import React from "react";
 import {Route, Routes} from "react-router-dom";
-import AppLayout from "../components/layout/AppLayout";
+import AppLayout from "../components/AppLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import {paths} from "./paths";
 import SignInPage from "../pages/SignInPage";
@@ -9,12 +9,12 @@ import ResetPasswordPage from "../pages/ResetPasswordPage";
 import AccountSetupPage from "../pages/AccountSetupPage";
 import ProfileSettingsPage from "../pages/ProfileSettingsPage";
 import HomePage from "../pages/HomePage";
-import DependentsPage from "../pages/DependentsPage";
-import ClientsPage from "../pages/ClientsPage";
-import CreateDependentPage from "../pages/CreateDependentPage";
-import EditDependentPage from "../pages/EditDependentPage";
-import DependentDetailsPage from "../pages/DependentDetailsPage";
-import ClientDetailsPage from "../pages/ClientDetailsPage";
+import MyChildrenPage from "../pages/MyChildrenPage";
+import SharedWithMePage from "../pages/SharedWithMePage";
+import AddChildPage from "../pages/AddChildPage";
+import EditChildPage from "../pages/EditChildPage";
+import MyChildPage from "../pages/MyChildPage";
+import SharedChildPage from "../pages/SharedChildPage";
 import NotFoundPage from "../pages/NotFoundPage";
 
 const AppRoutes = () => (
@@ -29,12 +29,12 @@ const AppRoutes = () => (
             <Route element={<AppLayout/>}>
                 <Route path={paths.profileSettings} element={<ProfileSettingsPage/>}/>
                 <Route path={paths.home} element={<HomePage/>}/>
-                <Route path={paths.dependents} element={<DependentsPage/>}/>
-                <Route path={paths.clients} element={<ClientsPage/>}/>
-                <Route path={paths.createDependent} element={<CreateDependentPage/>}/>
-                <Route path="/dependents/:dependentId" element={<DependentDetailsPage/>}/>
-                <Route path="/dependents/:dependentId/edit" element={<EditDependentPage/>}/>
-                <Route path="/clients/:dependentId" element={<ClientDetailsPage/>}/>
+                <Route path={paths.dependents} element={<MyChildrenPage/>}/>
+                <Route path={paths.clients} element={<SharedWithMePage/>}/>
+                <Route path={paths.createDependent} element={<AddChildPage/>}/>
+                <Route path="/dependents/:dependentId" element={<MyChildPage/>}/>
+                <Route path="/dependents/:dependentId/edit" element={<EditChildPage/>}/>
+                <Route path="/clients/:dependentId" element={<SharedChildPage/>}/>
             </Route>
         </Route>
         <Route path="*" element={<NotFoundPage/>}/>
