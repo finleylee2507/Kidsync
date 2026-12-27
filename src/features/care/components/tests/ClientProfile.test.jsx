@@ -32,6 +32,16 @@ describe("emergency-information navigation", () => {
         expect(screen.getByText("Alex Demo")).toBeDefined();
     });
 
+    test("stays open when emergency information is no longer available", () => {
+        render(
+            <MemoryRouter>
+                <ClientProfile client={{...dependent, emergency: undefined}} permissions={["basic"]} showEmergency/>
+            </MemoryRouter>
+        );
+
+        expect(screen.getByRole("heading", {name: "Sam Demo"})).toBeDefined();
+    });
+
     test("does not reveal emergency information on normal profile navigation", () => {
         renderInformation(["basic", "emergency"], false);
 

@@ -1,6 +1,113 @@
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null"
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "id": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === $uid"
+        },
+        "email": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === auth.token.email"
+        },
+        "displayName": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString()"
+        },
+        "phoneNumber": {".write": "auth != null && auth.uid === $uid"},
+        "displayedPhoneNumber": {".write": "auth != null && auth.uid === $uid"},
+        "profilePic": {".write": "auth != null && auth.uid === $uid"},
+        "providerPhotoURL": {".write": "auth != null && auth.uid === $uid"},
+        "isThirdParty": {".write": "auth != null && auth.uid === $uid"},
+        "isProfileCompleted": {".write": "auth != null && auth.uid === $uid"},
+        "dependents": {
+          "$childId": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "clients": {
+          "$childId": {
+            ".write": "auth != null && root.child('dependents/' + $childId + '/creator').val() === auth.uid",
+            ".validate": "newData.hasChildren(['relationship', 'permissions'])",
+            "relationship": {".validate": "newData.isString()"},
+            "permissions": {
+              ".validate": "newData.child('emergency').val() === true",
+              "$section": {
+                ".validate": "newData.val() === true && $section.matches(/^(basic|emergency|education|generalCare|documents|reminders)$/)"
+              }
+            },
+            "$other": {".validate": false}
+          }
+        },
+        "currentlyInCare": {
+          "$childId": {
+            ".write": "auth != null && ((auth.uid === $uid && (!newData.exists() || root.child('dependents/' + $childId + '/caretakers/' + $uid).exists())) || (!newData.exists() && root.child('dependents/' + $childId + '/creator').val() === auth.uid))",
+            ".validate": "newData.val() === true"
+          }
+        }
+      }
+    },
+    "dependents": {
+      "$childId": {
+        ".read": "auth != null && data.child('creator').val() === auth.uid",
+        ".write": "auth != null && (!data.exists() || data.child('creator').val() === auth.uid) && (!newData.exists() || newData.child('creator').val() === auth.uid)",
+        ".validate": "newData.child('basic/firstName').isString() && newData.child('basic/lastName').isString()",
+        "id": {".validate": "newData.val() === $childId"},
+        "creator": {".read": "auth != null && data.parent().child('caretakers/' + auth.uid).exists()"},
+        "basic": {
+          ".read": "auth != null && data.parent().child('caretakers/' + auth.uid + '/permissions/basic').val() === true",
+          "firstName": {".read": "auth != null && data.parent().parent().child('caretakers/' + auth.uid).exists()"},
+          "lastName": {".read": "auth != null && data.parent().parent().child('caretakers/' + auth.uid).exists()"},
+          "profilePic": {".read": "auth != null && data.parent().parent().child('caretakers/' + auth.uid).exists()"}
+        },
+        "emergency": {".read": "auth != null && data.parent().child('caretakers/' + auth.uid + '/permissions/emergency').val() === true"},
+        "education": {".read": "auth != null && data.parent().child('caretakers/' + auth.uid + '/permissions/education').val() === true"},
+        "generalCare": {".read": "auth != null && data.parent().child('caretakers/' + auth.uid + '/permissions/generalCare').val() === true"},
+        "documents": {".read": "auth != null && data.parent().child('caretakers/' + auth.uid + '/permissions/documents').val() === true"},
+        "reminders": {".read": "auth != null && data.parent().child('caretakers/' + auth.uid + '/permissions/reminders').val() === true"},
+        "caretakers": {
+          "$caretakerId": {
+            ".validate": "$caretakerId !== auth.uid && newData.hasChildren(['relationship', 'permissions'])",
+            "relationship": {".validate": "newData.isString()"},
+            "permissions": {
+              ".validate": "newData.child('emergency').val() === true",
+              "$section": {
+                ".validate": "newData.val() === true && $section.matches(/^(basic|emergency|education|generalCare|documents|reminders)$/)"
+              }
+            },
+            "$other": {".validate": false}
+          }
+        },
+        "$other": {".validate": false}
+      }
+    },
+    "userIdByEmail": {
+      "$email": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email != null && !auth.token.email.contains(',') && $email === auth.token.email.toLowerCase().replace('.', ',') && newData.val() === auth.uid"
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists() && newData.child('createdAt').val() === now && newData.child('read').val() === false && newData.child('actorName').val() === root.child('users/' + auth.uid + '/displayName').val() && newData.child('childName').val() === root.child('dependents/' + newData.child('childId').val() + '/basic/firstName').val() && (newData.child('type').val() === 'shared' ? (root.child('dependents/' + newData.child('childId').val() + '/creator').val() === auth.uid && root.child('dependents/' + newData.child('childId').val() + '/caretakers/' + $uid).exists()) : (root.child('dependents/' + newData.child('childId').val() + '/creator').val() === $uid && root.child('dependents/' + newData.child('childId').val() + '/caretakers/' + auth.uid).exists()))",
+          ".validate": "newData.hasChildren(['type', 'actorName', 'childName', 'childId', 'createdAt', 'read'])",
+          "type": {".validate": "newData.isString() && newData.val().matches(/^(shared|emergencyOpened|pickedUp|droppedOff)$/)"},
+          "actorName": {".validate": "newData.isString()"},
+          "childName": {".validate": "newData.isString()"},
+          "childId": {".validate": "newData.isString() && !newData.val().contains('/')"},
+          "createdAt": {".validate": "newData.isNumber()"},
+          "read": {
+            ".write": "auth != null && auth.uid === $uid && data.exists() && newData.exists()",
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {".validate": false}
+        }
+      }
+    }
   }
 }

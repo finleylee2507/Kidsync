@@ -68,9 +68,8 @@ const ChildCard = ({child, href, photoAction, badge, children}) => {
                     >
                         {fullName}
                     </Text>
-                    <Text size="sm" color="dimmed">
-                        {age} years old
-                    </Text>
+                    {/* Caretakers without access to Basic don't get the birthday. */}
+                    {birthday && <Text size="sm" color="dimmed">{age} years old</Text>}
                 </div>
                 {badge}
             </Group>

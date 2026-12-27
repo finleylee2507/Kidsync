@@ -1,9 +1,9 @@
 import {describe, expect, test} from "vitest";
-import {selectClientLinks, selectInCareIDs, selectVisibleClientLinks} from "../features/care/model/selectors";
+import {selectInCareIDs, selectVisibleClientIDs} from "../features/care/model/selectors";
 import {selectOwnedDependentIDs} from "../features/dependents/model/selectors";
 import {toList} from "../utils/list";
 
-const link = (id, permissions = ["emergency"]) => ({id, permissions, relationship: "Babysitter"});
+const link = {permissions: {emergency: true}, relationship: "Babysitter"};
 const named = (id) => ({id, basic: {firstName: "Sam", lastName: id}});
 const records = {"child-a": named("child-a"), "child-b": named("child-b")};
 
@@ -18,24 +18,24 @@ describe("toList", () => {
 });
 
 describe("account link selectors", () => {
-    test("owned IDs skip deleted records and accept keyed lists", () => {
-        const profile = {dependents: {0: "child-a", 4: "deleted"}};
+    test("owned IDs skip deleted records", () => {
+        const profile = {dependents: {"child-a": true, deleted: true}};
 
         expect(selectOwnedDependentIDs(profile, records)).toEqual(["child-a"]);
-        expect(selectOwnedDependentIDs(profile, null)).toEqual([]);
+        expect(selectOwnedDependentIDs({}, records)).toEqual([]);
     });
 
-    test("visible client links skip deleted records", () => {
-        const profile = {clients: [link("child-a"), link("deleted")]};
+    test("visible clients skip deleted records", () => {
+        const profile = {clients: {"child-a": link, deleted: link}};
 
-        expect(selectClientLinks(profile)).toEqual([link("child-a"), link("deleted")]);
-        expect(selectVisibleClientLinks(profile, records)).toEqual([link("child-a")]);
+        expect(selectVisibleClientIDs(profile, records)).toEqual(["child-a"]);
+        expect(selectVisibleClientIDs({}, records)).toEqual([]);
     });
 
     test("in-care IDs need both an existing record and a current client link", () => {
         const profile = {
-            clients: {2: link("child-a")},
-            currentlyInCare: {0: "child-a", 1: "child-b", 2: "deleted"},
+            clients: {"child-a": link},
+            currentlyInCare: {"child-a": true, "child-b": true, deleted: true},
         };
 
         expect(selectInCareIDs(profile, records)).toEqual(["child-a"]);

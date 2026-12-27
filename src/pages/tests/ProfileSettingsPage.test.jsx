@@ -5,7 +5,7 @@ import {MemoryRouter, Route, Routes} from "react-router-dom";
 import {toast, ToastContainer} from "react-toastify";
 import ProfileSettingsPage from "../ProfileSettingsPage";
 import ProtectedRoute from "../../routes/ProtectedRoute";
-import {SessionContext} from "../../context/SessionProvider";
+import {SessionFixture} from "../../tests/SessionFixture";
 import {updateUser} from "../../services/firebase/accounts";
 import {uploadFile} from "../../services/firebase/storage";
 
@@ -52,13 +52,13 @@ const waitForToastContainer = async () => {
 
 const pageTree = (records) => (
     <MemoryRouter initialEntries={["/profile-settings"]}>
-        <SessionContext.Provider value={{user, allUsers: records, profile: records?.[user.uid]}}>
+        <SessionFixture user={user} allUsers={records}>
             <ToastContainer/>
             <Routes>
                 <Route path="/profile-settings" element={<ProtectedRoute><ProfileSettingsPage/></ProtectedRoute>}/>
                 <Route path="/home" element={<div>{HOME_PAGE}</div>}/>
             </Routes>
-        </SessionContext.Provider>
+        </SessionFixture>
     </MemoryRouter>
 );
 
@@ -186,7 +186,7 @@ describe("ProfileSettingsPage", () => {
 
         expect(await screen.findByText(/new picture couldn't be uploaded/i)).toBeTruthy();
         expect(await screen.findByText(HOME_PAGE)).toBeTruthy();
-        expect(uploadFile).toHaveBeenCalledWith(picture, "user-profile-pictures");
+        expect(uploadFile).toHaveBeenCalledWith(picture, "user-1");
         expect(updateUser).toHaveBeenCalledWith(
             expect.objectContaining({profilePic: "https://example.com/current.png"}),
             "user-1"

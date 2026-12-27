@@ -8,24 +8,22 @@ import DependentsList from "../features/dependents/components/DependentsList";
 import DeleteDependentDialog from "../features/dependents/components/DeleteDependentDialog";
 import GrantAccessDialog from "../features/sharing/components/GrantAccessDialog";
 import ManageAccessDialog from "../features/sharing/components/ManageAccessDialog";
-import {useDependentRecords} from "../features/dependents/hooks/useDependentRecords";
+import {useOwnedRecords} from "../features/dependents/hooks/useOwnedRecords";
 import {selectOwnedDependentIDs} from "../features/dependents/model/selectors";
 import {useDeleteDependent} from "../features/dependents/hooks/useDeleteDependent";
-import {useDbData} from "../hooks/useDbData";
 import {useSession} from "../hooks/useSession";
 import {paths} from "../routes/paths";
 
 const DependentsPage = () => {
     const {profile} = useSession();
-    const {records, loading, error} = useDependentRecords();
-    const [emailToID, emailToIDError] = useDbData("/emailToID");
+    const {records, loading} = useOwnedRecords(profile);
     const notice = useLocation().state?.routeNotice;
     const navigate = useNavigate();
     const {remove, isDeleting} = useDeleteDependent();
 
     // `action` is "delete", "manage", "share", or null when no dialog is open.
     const [selection, setSelection] = useState({id: null, action: null});
-    const selected = records?.[selection.id];
+    const selected = records[selection.id];
     const dependents = selectOwnedDependentIDs(profile, records).map((id) => records[id]);
 
     const openDialog = (action) => (id) => {
@@ -44,7 +42,7 @@ const DependentsPage = () => {
     };
 
     return (
-        <AsyncContent loading={loading || emailToID === undefined} error={error || emailToIDError}>
+        <AsyncContent loading={loading}>
             <RouteNotice message={notice}/>
             <SectionHeading
                 action={<Button onClick={() => navigate(paths.createDependent)}>Add Child</Button>}
@@ -74,7 +72,6 @@ const DependentsPage = () => {
                     />
                     <GrantAccessDialog
                         dependent={selected}
-                        emailToID={emailToID}
                         opened={selection.action === "share"}
                         onClose={closeDialog}
                     />

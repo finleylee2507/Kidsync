@@ -1,9 +1,2 @@
-// Emails are stored hashed in the emailToID lookup table.
-export const hashEmail = async (email) => {
-    const data = new TextEncoder().encode(email);
-    const hash = await crypto.subtle.digest("SHA-256", data);
-
-    return Array.from(new Uint8Array(hash))
-        .map((value) => value.toString(16).padStart(2, "0"))
-        .join("");
-};
+// Database keys can't contain dots. `database.rules.json` builds the same key, so change both together.
+export const toEmailKey = (email) => email.toLowerCase().replaceAll(".", ",");

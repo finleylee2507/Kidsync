@@ -2,7 +2,7 @@ import {useId, useRef, useState} from "react";
 import {toast} from "react-toastify";
 import {addNewDependent, getNewDependentKey, updateDependent} from "../../../services/firebase/dependents";
 import {uploadFile} from "../../../services/firebase/storage";
-import {appendDependentId, buildDependentRecord, DOCUMENTS} from "../model/profileForm";
+import {buildDependentRecord, DOCUMENTS} from "../model/profileForm";
 import {useMountedRef} from "../../../hooks/useMountedRef";
 import {finishSavingToast, showSavingToast} from "../../../utils/savingToast";
 
@@ -21,7 +21,7 @@ const MESSAGES = {
     },
 };
 
-export const useDependentSave = ({user, allUsers, dependent, onSaved}) => {
+export const useDependentSave = ({user, dependent, onSaved}) => {
     const mounted = useMountedRef();
     const [isSaving, setIsSaving] = useState(false);
     const toastId = useId();
@@ -30,12 +30,12 @@ export const useDependentSave = ({user, allUsers, dependent, onSaved}) => {
     const newId = useRef(null);
     const uploadedFiles = useRef(new Map());
 
-    const upload = async (file, folder, errorMessage) => {
+    const upload = async (file, errorMessage) => {
         if (uploadedFiles.current.has(file)) {
             return uploadedFiles.current.get(file);
         }
 
-        const [uploaded, fileLink] = await uploadFile(file, folder);
+        const [uploaded, fileLink] = await uploadFile(file, user.uid);
 
         if (!uploaded) {
             toast.error(errorMessage);
@@ -54,7 +54,6 @@ export const useDependentSave = ({user, allUsers, dependent, onSaved}) => {
         if (picture) {
             uploads.profilePic = await upload(
                 picture,
-                "dependent-profile-pictures",
                 "Couldn't upload the profile picture. Saving without it."
             );
         }
@@ -65,7 +64,6 @@ export const useDependentSave = ({user, allUsers, dependent, onSaved}) => {
             if (file) {
                 uploads.documents[field] = await upload(
                     file,
-                    "dependent-files",
                     `Couldn't upload ${file.name}. Saving without it.`
                 );
             }
@@ -88,9 +86,8 @@ export const useDependentSave = ({user, allUsers, dependent, onSaved}) => {
 
         const id = newId.current;
         const record = buildDependentRecord({forms, id, creatorId: user.uid, uploads, previous: null});
-        const ownerUpdate = {dependents: appendDependentId(allUsers[user.uid].dependents, id)};
 
-        return addNewDependent(record, ownerUpdate, id, user.uid);
+        return addNewDependent(record, id, user.uid);
     };
 
     const save = async (forms) => {

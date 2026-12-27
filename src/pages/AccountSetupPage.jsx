@@ -33,7 +33,7 @@ const AccountSetupPage = () => {
 
         // Fall back to the Google profile picture, if there is one.
         const providerPicture = user.photoURL || "N/A";
-        const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, providerPicture);
+        const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, providerPicture, user.uid);
 
         // The user left while the picture was uploading, so don't save.
         if (!mounted.current) {

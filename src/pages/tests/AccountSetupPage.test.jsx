@@ -5,7 +5,7 @@ import {Link, MemoryRouter, Route, Routes} from "react-router-dom";
 import {toast, ToastContainer} from "react-toastify";
 import AccountSetupPage from "../AccountSetupPage";
 import ProtectedRoute from "../../routes/ProtectedRoute";
-import {SessionContext} from "../../context/SessionProvider";
+import {SessionFixture} from "../../tests/SessionFixture";
 import {updateUser} from "../../services/firebase/accounts";
 import {uploadFile} from "../../services/firebase/storage";
 
@@ -54,7 +54,7 @@ const waitForToastContainer = async () => {
 
 const pageTree = (sessionUser, records) => (
     <MemoryRouter initialEntries={["/create-profile"]}>
-        <SessionContext.Provider value={{user: sessionUser, allUsers: records, profile: records?.[sessionUser.uid]}}>
+        <SessionFixture user={sessionUser} allUsers={records}>
             <ToastContainer/>
             <Link to="/elsewhere">Leave setup</Link>
             <Routes>
@@ -62,7 +62,7 @@ const pageTree = (sessionUser, records) => (
                 <Route path="/home" element={<div>{HOME_PAGE}</div>}/>
                 <Route path="/elsewhere" element={<h1>Chosen page</h1>}/>
             </Routes>
-        </SessionContext.Provider>
+        </SessionFixture>
     </MemoryRouter>
 );
 
@@ -194,7 +194,7 @@ describe("AccountSetupPage", () => {
         expect(await screen.findByText(HOME_PAGE)).toBeTruthy();
         expect(screen.queryByText(SUCCESS_TOAST)).toBeNull();
         expect(screen.getAllByRole("alert")).toHaveLength(1);
-        expect(uploadFile).toHaveBeenCalledWith(picture, "user-profile-pictures");
+        expect(uploadFile).toHaveBeenCalledWith(picture, "user-1");
         expect(updateUser).toHaveBeenCalledWith(
             expect.objectContaining({profilePic: "https://example.com/provider.png"}),
             "user-1"

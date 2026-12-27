@@ -15,14 +15,13 @@ const PROVIDER_UPDATE_FAILED_MESSAGE =
 // Handles the sign-in buttons and, once signed in, creates or updates the users record.
 // The page redirects when `destination` is set.
 export const useSignInController = () => {
-    const {user, allUsers, usersError} = useSession();
+    const {user, profile, profileError} = useSession();
     const [signIn, setSignIn] = useState({method: null, error: ""});
     const [account, setAccount] = useState(null);
-    const record = allUsers?.[user?.uid];
-    const ready = Boolean(user) && allUsers !== undefined && !usersError;
+    const ready = Boolean(user) && profile !== undefined && !profileError;
     const accountForUser = account?.user === user ? account : null;
-    const needsProviderUpdate = ready && record?.isProfileCompleted
-        && isAuthenticatedThroughThirdParty(user) && !record.isThirdParty;
+    const needsProviderUpdate = ready && profile?.isProfileCompleted
+        && isAuthenticatedThroughThirdParty(user) && !profile.isThirdParty;
 
     // Pick up a write that's already running (e.g. after a remount).
     const sharedTask = ready ? getAccountTask(user.uid) : null;
@@ -40,14 +39,14 @@ export const useSignInController = () => {
         // StrictMode can run this twice, so check for a running write again.
         let task = getAccountTask(user.uid);
         if (!task) {
-            if (!record) {
+            if (!profile) {
                 if (!user.email) {
                     setAccount({user, status: "missing-email"});
                     return;
                 }
                 task = startAccountTask(user.uid, "provision", () => provisionProfile(user));
             } else if (needsProviderUpdate) {
-                task = startAccountTask(user.uid, "provider", () => recordThirdPartyProvider(user, record));
+                task = startAccountTask(user.uid, "provider", () => recordThirdPartyProvider(user, profile));
             } else {
                 return;
             }
@@ -63,7 +62,7 @@ export const useSignInController = () => {
                 return {...current, status: succeeded ? "success" : "failed"};
             });
         });
-    }, [user, ready, record, needsProviderUpdate, accountForUser]);
+    }, [user, ready, profile, needsProviderUpdate, accountForUser]);
 
     const runSignIn = async (method, attempt) => {
         setSignIn({method, error: ""});
@@ -98,7 +97,7 @@ export const useSignInController = () => {
     if (pendingTask) {
         statusMessage = pendingTask.kind === "provision"
             ? "Setting up your account..." : "Saving your sign-in details...";
-    } else if (user && allUsers === undefined && !usersError) {
+    } else if (user && profile === undefined && !profileError) {
         statusMessage = "Loading your account...";
     }
 
@@ -108,8 +107,8 @@ export const useSignInController = () => {
             destination = accountForUser.task.kind === "provision" ? paths.accountSetup : paths.home;
         } else if (accountForUser?.continued) {
             destination = paths.home;
-        } else if (!accountForUser && record) {
-            if (!record.isProfileCompleted) {
+        } else if (!accountForUser && profile) {
+            if (!profile.isProfileCompleted) {
                 destination = paths.accountSetup;
             } else if (!needsProviderUpdate) {
                 destination = paths.home;
@@ -121,7 +120,7 @@ export const useSignInController = () => {
         destination,
         pendingSignIn: signIn.method,
         isBusy: signIn.method !== null || Boolean(pendingTask),
-        hasDataError: Boolean(usersError),
+        hasDataError: Boolean(profileError),
         alertMessage: signIn.error || accountError,
         providerNotice,
         statusMessage,

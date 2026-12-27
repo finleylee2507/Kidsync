@@ -3,17 +3,15 @@ import {toast} from "react-toastify";
 import {updateUser} from "../../../services/firebase/accounts";
 import {addNotification} from "../../../services/firebase/notifications";
 import {createNotification} from "../../notifications/model/notifications";
-import {toList} from "../../../utils/list";
 
 export const useCareActions = ({client, profile}) => {
-    const inCare = toList(profile.currentlyInCare);
     const [pending, setPending] = useState(false);
     const toastId = useId();
 
     const save = async (pickup) => {
         setPending(true);
-        const next = pickup ? [...inCare, client.id] : inCare.filter((id) => id !== client.id);
-        const succeeded = await updateUser({currentlyInCare: next}, profile.id);
+        const patch = {[`currentlyInCare/${client.id}`]: pickup ? true : null};
+        const succeeded = await updateUser(patch, profile.id);
         setPending(false);
 
         let message = "Something went wrong. Please try again.";
@@ -35,7 +33,7 @@ export const useCareActions = ({client, profile}) => {
 
     return {
         pending,
-        isInCare: inCare.includes(client.id),
+        isInCare: Boolean(profile.currentlyInCare?.[client.id]),
         pickUp: () => save(true),
         dropOff: () => save(false),
     };

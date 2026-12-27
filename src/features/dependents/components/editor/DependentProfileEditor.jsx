@@ -13,8 +13,8 @@ import {useDependentSave} from "../../hooks/useDependentSave";
 const LAST_STEP = 6;
 
 // Pass `dependent` to edit an existing record, leave it out to create one.
-const DependentProfileEditor = ({user, allUsers, dependent = null, onSaved, onReturn}) => {
-    const {save, isSaving} = useDependentSave({user, allUsers, dependent, onSaved});
+const DependentProfileEditor = ({user, dependent = null, onSaved, onReturn}) => {
+    const {save, isSaving} = useDependentSave({user, dependent, onSaved});
     const [forms, setForms] = useState(() => (dependent ? hydrateForms(dependent) : createEmptyForms()));
     const [step, setStep] = useState(0);
 

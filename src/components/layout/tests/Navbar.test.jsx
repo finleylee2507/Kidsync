@@ -29,8 +29,7 @@ const renderNavbar = (path = "/home") => {
 
     return render(
         <MemoryRouter initialEntries={[path]}>
-            <SessionContext.Provider value={{user: authUser, allUsers: {[owner.id]: owner}, profile: owner,
-                usersError: null}}>
+            <SessionContext.Provider value={{user: authUser, profile: owner, profileError: null}}>
                 <Navbar/>
             </SessionContext.Provider>
             <Routes>

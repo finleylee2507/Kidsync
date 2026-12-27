@@ -2,8 +2,8 @@ import React from "react";
 import {describe, expect, test, vi} from "vitest";
 import {render, screen} from "@testing-library/react";
 import ExistingAccessModal from "../ManageAccessDialog";
-import {caretaker, dependent, owner} from "../../../../tests/fixtures";
-import {SessionFixture} from "../../../../tests/SessionFixture";
+import {caretaker, dependent} from "../../../../tests/fixtures";
+import {serveTables} from "../../../../tests/firebaseMock";
 
 vi.mock("../../../../services/firebase/auth", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../services/firebase/accounts", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
@@ -13,12 +13,9 @@ vi.mock("../../../../services/firebase/notifications", async () => (await import
 vi.mock("../../../../services/firebase/storage", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../../../hooks/useDbData", async () => (await import("../../../../tests/firebaseMock")).firebaseMock);
 
-const renderModal = (dependentRecord, allUsers = {[caretaker.id]: caretaker}) => {
-    render(
-        <SessionFixture user={{uid: owner.id}} allUsers={allUsers}>
-            <ExistingAccessModal opened onClose={vi.fn()} dependent={dependentRecord}/>
-        </SessionFixture>
-    );
+const renderModal = (dependentRecord) => {
+    serveTables({users: {[caretaker.id]: caretaker}});
+    render(<ExistingAccessModal opened onClose={vi.fn()} dependent={dependentRecord}/>);
 };
 
 describe("existing access modal", () => {
@@ -34,12 +31,6 @@ describe("existing access modal", () => {
         renderModal({...dependent, caretakers: undefined});
 
         expect(screen.getByText("Not shared with anyone yet")).toBeDefined();
-    });
-
-    test("supports Firebase's keyed-object form of caretaker links", () => {
-        renderModal({...dependent, caretakers: {4: dependent.caretakers[0]}});
-
-        expect(screen.getByText("Jordan Demo")).toBeDefined();
     });
 
     test("does not log caretaker records to the console", () => {

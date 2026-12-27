@@ -1,7 +1,7 @@
 import {act, renderHook} from "@testing-library/react";
 import {beforeEach, describe, expect, test, vi} from "vitest";
 import {onValue, ref} from "firebase/database";
-import {useDbData} from "../useDbData";
+import {useDbData, useDbPaths} from "../useDbData";
 
 vi.mock("../../services/firebase/client", () => ({database: {local: true}}));
 vi.mock("firebase/database", () => ({ref: vi.fn((instance, path) => ({path})), onValue: vi.fn()}));
@@ -59,5 +59,34 @@ describe("database subscription lifecycle", () => {
         const {unmount} = renderHook(() => useDbData("users/owner"));
         unmount();
         expect(subscriptions[0].off).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("listening to several paths", () => {
+    const send = (path, value) => act(() => {
+        subscriptions.filter(({reference}) => reference.path === path).at(-1).onData({val: () => value});
+    });
+    const renderPaths = (...paths) => renderHook((props) => useDbPaths(props.paths), {initialProps: {paths}});
+
+    test("reads a path the rules refuse as missing and keeps the others", () => {
+        const {result} = renderPaths("a", "b");
+        send("a", 1);
+        send("b", 2);
+        act(() => subscriptions[1].onError(new Error("Denied")));
+
+        expect(result.current).toEqual({values: {a: 1, b: null}, loading: false});
+    });
+
+    test("stays ready while one more path loads, and forgets removed paths", () => {
+        const {result, rerender} = renderPaths("a");
+        send("a", 1);
+
+        rerender({paths: ["a", "b"]});
+        expect(result.current).toEqual({values: {a: 1}, loading: false});
+        send("b", 2);
+        expect(result.current.values).toEqual({a: 1, b: 2});
+
+        rerender({paths: ["b"]});
+        expect(result.current.values).toEqual({b: 2});
     });
 });

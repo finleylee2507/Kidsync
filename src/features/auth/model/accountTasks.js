@@ -1,6 +1,6 @@
 import {addNewUser, updateUser} from "../../../services/firebase/accounts";
 import {isAuthenticatedThroughThirdParty} from "../../../services/firebase/auth";
-import {hashEmail} from "../../account/model/emailLookup";
+import {toEmailKey} from "../../account/model/emailLookup";
 
 // Account writes in progress, by uid. Kept outside React so a remount
 // (or StrictMode's double effect) doesn't start the same write twice.
@@ -25,7 +25,7 @@ export const startAccountTask = (uid, kind, runTask) => {
     return entry;
 };
 
-export const provisionProfile = async (user) => {
+export const provisionProfile = (user) => {
     const isThirdParty = isAuthenticatedThroughThirdParty(user);
     const newUser = {
         displayName: isThirdParty ? user.displayName || "" : "",
@@ -36,19 +36,16 @@ export const provisionProfile = async (user) => {
         isThirdParty: isThirdParty,
     };
 
-    const emailHash = await hashEmail(user.email);
-
-    return addNewUser(newUser, emailHash, user.uid);
+    return addNewUser(newUser, toEmailKey(user.email), user.uid);
 };
 
 // Existing email/password user signing in with Google for the first time.
-export const recordThirdPartyProvider = (user, record) => {
-    const updatedUser = {
-        ...record,
+export const recordThirdPartyProvider = (user, profile) => {
+    const providerFields = {
         isThirdParty: true,
         providerPhotoURL: user.photoURL,
-        profilePic: record.profilePic === "N/A" ? user.photoURL : record.profilePic,
+        profilePic: profile.profilePic === "N/A" ? user.photoURL : profile.profilePic,
     };
 
-    return updateUser(updatedUser, user.uid);
+    return updateUser(providerFields, user.uid);
 };

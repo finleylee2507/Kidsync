@@ -26,7 +26,7 @@ const renderHome = (user, allUsers, allDependents) => {
 describe("home page with stale links", () => {
     test("skips an owned child whose record is missing", () => {
         renderHome({uid: owner.id},
-            {[owner.id]: {...owner, dependents: [dependent.id, "deleted-child"]}},
+            {[owner.id]: {...owner, dependents: {[dependent.id]: true, "deleted-child": true}}},
             {[dependent.id]: dependent});
 
         expect(screen.getAllByText("Sam Demo").length).toBe(1);
@@ -36,7 +36,7 @@ describe("home page with stale links", () => {
         renderHome({uid: caretaker.id},
             {
                 [owner.id]: owner,
-                [caretaker.id]: {...caretaker, currentlyInCare: ["deleted-child", dependent.id]},
+                [caretaker.id]: {...caretaker, currentlyInCare: {"deleted-child": true, [dependent.id]: true}},
             },
             {[dependent.id]: dependent});
 
@@ -45,32 +45,10 @@ describe("home page with stale links", () => {
 
     test("skips an in-care child with no matching client link", () => {
         renderHome({uid: caretaker.id},
-            {[owner.id]: owner, [caretaker.id]: {...caretaker, clients: [], currentlyInCare: [dependent.id]}},
+            {[owner.id]: owner, [caretaker.id]: {...caretaker, clients: undefined, currentlyInCare: {[dependent.id]: true}}},
             {[dependent.id]: dependent});
 
         expect(screen.queryByText("Sam Demo")).toBeNull();
-    });
-
-    test("supports Firebase's keyed-object form of owned-child links", () => {
-        renderHome({uid: owner.id},
-            {[owner.id]: {...owner, dependents: {0: dependent.id, 3: "deleted-child"}}},
-            {[dependent.id]: dependent});
-
-        expect(screen.getAllByText("Sam Demo").length).toBe(1);
-    });
-
-    test("supports Firebase's keyed-object form of care and client links", () => {
-        renderHome({uid: caretaker.id},
-            {
-                [owner.id]: owner,
-                [caretaker.id]: {...caretaker,
-                    clients: {3: caretaker.clients[0]},
-                    currentlyInCare: {3: dependent.id, 9: "deleted-child"},
-                },
-            },
-            {[dependent.id]: dependent});
-
-        expect(screen.getAllByText("Sam Demo").length).toBe(1);
     });
 
 });

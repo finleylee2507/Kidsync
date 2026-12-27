@@ -1,21 +1,32 @@
-import {ref, set, update} from "firebase/database";
+import {get, ref, update} from "firebase/database";
 import {database} from "./client";
+import {saveTogether} from "./writes";
 
-export const addNewUser = async (newUser, emailHash, uid) => {
+export const addNewUser = (newUser, emailKey, uid) => {
+    const changes = {[`userIdByEmail/${emailKey}`]: uid};
+
+    for (const [field, value] of Object.entries(newUser)) {
+        changes[`users/${uid}/${field}`] = value;
+    }
+
+    return saveTogether(changes);
+};
+
+export const updateUser = async (patch, uid) => {
     try {
-        await set(ref(database, `users/${uid}`), newUser);
-        await set(ref(database, `emailToID/${emailHash}`), uid);
+        await update(ref(database, `users/${uid}`), patch);
         return true;
     } catch {
         return false;
     }
 };
 
-export const updateUser = async (newUser, uid) => {
+// Returns [succeeded, uid]. uid is null when nobody uses this email.
+export const findUserId = async (emailKey) => {
     try {
-        await update(ref(database, `users/${uid}`), newUser);
-        return true;
+        const snapshot = await get(ref(database, `userIdByEmail/${emailKey}`));
+        return [true, snapshot.val()];
     } catch {
-        return false;
+        return [false, null];
     }
 };

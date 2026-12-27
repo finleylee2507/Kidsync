@@ -1,9 +1,14 @@
 import React from "react";
 import {SessionContext} from "../context/SessionProvider";
 
-// Supplies a ready session to components that read useSession().
-export const SessionFixture = ({user, allUsers, children}) => (
-    <SessionContext.Provider value={{user, allUsers, profile: allUsers?.[user?.uid], usersError: null}}>
-        {children}
-    </SessionContext.Provider>
-);
+// Supplies a session to components that read useSession(). `allUsers` is the fake users table;
+// undefined means it is still loading.
+export const SessionFixture = ({user, allUsers, profileError = null, children}) => {
+    const profile = allUsers === undefined ? undefined : allUsers?.[user?.uid] ?? null;
+
+    return (
+        <SessionContext.Provider value={{user, profile, profileError}}>
+            {children}
+        </SessionContext.Provider>
+    );
+};

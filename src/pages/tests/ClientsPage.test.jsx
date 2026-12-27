@@ -27,9 +27,9 @@ const renderClients = (record, records = {[dependent.id]: dependent}) => {
 
 describe("caretaker list snapshots", () => {
     test("keeps valid clients visible when another child was deleted", () => {
-        renderClients({...caretaker, clients: [
-            ...caretaker.clients, {id: "deleted-child", permissions: ["emergency"]},
-        ]});
+        renderClients({...caretaker, clients: {
+            ...caretaker.clients, "deleted-child": caretaker.clients["child-id"],
+        }});
 
         expect(screen.getByRole("link", {name: "Sam Demo"})).toBeDefined();
     });
@@ -41,13 +41,17 @@ describe("caretaker list snapshots", () => {
         expect(screen.queryByRole("button", {name: "Pick Up"})).toBeNull();
     });
 
-    test("accepts keyed-object client and in-care links from Firebase", () => {
-        renderClients({...caretaker,
-            clients: {3: caretaker.clients[0]},
-            currentlyInCare: {3: dependent.id},
-        });
+    test("offers Drop Off for a child who is in care", () => {
+        renderClients({...caretaker, currentlyInCare: {[dependent.id]: true}});
 
         expect(screen.getByRole("button", {name: "Drop Off"})).toBeDefined();
+    });
+});
+
+describe("a child's age", () => {
+    test("is hidden when Basic is not shared", () => {
+        renderClients(caretaker);
+        expect(screen.queryByText(/years old/)).toBeNull();
     });
 });
 

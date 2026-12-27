@@ -17,7 +17,7 @@ vi.mock("firebase/database", () => ({
     ref: vi.fn((database, path = "") => ({path})),
     child: vi.fn((reference, path) => ({path})),
     push: vi.fn(() => ({key: "dependent-key"})), onValue: vi.fn(),
-    set: vi.fn(), update: vi.fn(), remove: vi.fn(),
+    update: vi.fn(),
     serverTimestamp: vi.fn(() => "server-time"),
 }));
 vi.mock("firebase/auth", () => ({
@@ -34,9 +34,7 @@ vi.mock("firebase/storage", () => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
-    db.set.mockReset().mockResolvedValue(undefined);
     db.update.mockReset().mockResolvedValue(undefined);
-    db.remove.mockReset().mockResolvedValue(undefined);
     auth.createUserWithEmailAndPassword.mockReset().mockResolvedValue({});
     auth.signInWithEmailAndPassword.mockReset().mockResolvedValue({});
     auth.sendPasswordResetEmail.mockReset().mockResolvedValue(undefined);
@@ -45,21 +43,19 @@ beforeEach(() => {
 });
 
 describe("Firebase service contracts", () => {
-    test("writes a profile and its email index at the existing paths", async () => {
+    test("saves a new profile and its email lookup in one write", async () => {
         const record = {id: "owner", displayName: "Demo"};
-        expect(await service.addNewUser(record, "email-hash", "owner")).toBe(true);
-        expect(db.set).toHaveBeenNthCalledWith(1, {path: "users/owner"}, record);
-        expect(db.set).toHaveBeenNthCalledWith(2, {path: "emailToID/email-hash"}, "owner");
-    });
-
-    test("reports a failed profile write as false and skips the index", async () => {
-        db.set.mockRejectedValueOnce(new Error("Denied"));
-        expect(await service.addNewUser({id: "owner"}, "hash", "owner")).toBe(false);
-        expect(db.set).toHaveBeenCalledTimes(1);
+        expect(await service.addNewUser(record, "demo@example,test", "owner")).toBe(true);
+        expect(db.update).toHaveBeenCalledTimes(1);
+        expect(db.update).toHaveBeenCalledWith({path: ""}, {
+            "users/owner/id": "owner",
+            "users/owner/displayName": "Demo",
+            "userIdByEmail/demo@example,test": "owner",
+        });
     });
 
     test("saves an unread notification under the recipient, or reports false", async () => {
-        const message = {type: "pickedUp", actorName: "Jordan", childName: "Sam"};
+        const message = {type: "pickedUp", actorName: "Jordan", childName: "Sam", childId: "child"};
 
         expect(await service.addNotification("owner", message)).toBe(true);
         expect(db.push).toHaveBeenCalledWith({path: "notifications/owner"},
@@ -74,34 +70,53 @@ describe("Firebase service contracts", () => {
         expect(db.update).toHaveBeenCalledWith({path: "users/owner"}, {displayName: "Demo"});
     });
 
-    test("creates a dependent then links it to its owner", async () => {
+    test("creates a child and links it to the parent in one write", async () => {
         const record = {id: "child", creator: "owner"};
-        expect(await service.addNewDependent(record, {dependents: ["child"]}, "child", "owner")).toBe(true);
-        expect(db.set).toHaveBeenCalledWith({path: "dependents/child"}, record);
-        expect(db.update).toHaveBeenCalledWith({path: "users/owner"}, {dependents: ["child"]});
+        expect(await service.addNewDependent(record, "child", "owner")).toBe(true);
+        expect(db.update).toHaveBeenCalledTimes(1);
+        expect(db.update).toHaveBeenCalledWith({path: ""},
+            {"dependents/child": record, "users/owner/dependents/child": true});
         expect(service.getNewDependentKey()).toBe("dependent-key");
     });
 
-    test("updates and deletes the same dependent path", async () => {
+    test("updates a child in place", async () => {
         expect(await service.updateDependent({basic: {}}, "child")).toBe(true);
         expect(db.update).toHaveBeenCalledWith({path: "dependents/child"}, {basic: {}});
-        expect(await service.deleteDependent("child")).toBe(true);
-        expect(db.remove).toHaveBeenCalledWith({path: "dependents/child"});
     });
 
-    test("keeps grant writes and arguments unchanged", async () => {
-        const clients = {clients: [{id: "child"}]};
-        const caretakers = {caretakers: [{id: "sitter"}]};
-        expect(await service.addNewClient(clients, caretakers, "sitter", "child")).toBe(true);
-        expect(db.update).toHaveBeenNthCalledWith(1, {path: "users/sitter"}, clients);
-        expect(db.update).toHaveBeenNthCalledWith(2, {path: "dependents/child"}, caretakers);
+    test("deletes a child and every link to it in one write", async () => {
+        const record = {id: "child", creator: "owner", caretakers: {sitter: {}, grandma: {}}};
+        expect(await service.deleteDependent(record)).toBe(true);
+        expect(db.update).toHaveBeenCalledTimes(1);
+        expect(db.update).toHaveBeenCalledWith({path: ""}, {
+            "dependents/child": null,
+            "users/owner/dependents/child": null,
+            "users/sitter/clients/child": null,
+            "users/sitter/currentlyInCare/child": null,
+            "users/grandma/clients/child": null,
+            "users/grandma/currentlyInCare/child": null,
+        });
     });
 
-    test.each(["updateUser", "updateDependent", "deleteDependent"])("keeps %s write rejection as false", async (name) => {
+    test("saves and removes both copies of a share in one write", async () => {
+        const link = {relationship: "babysitter", permissions: {emergency: true}};
+        expect(await service.saveAccess({childId: "child", caretakerId: "sitter", link})).toBe(true);
+        expect(db.update).toHaveBeenLastCalledWith({path: ""},
+            {"dependents/child/caretakers/sitter": link, "users/sitter/clients/child": link});
+
+        expect(await service.removeAccess({childId: "child", caretakerId: "sitter"})).toBe(true);
+        expect(db.update).toHaveBeenLastCalledWith({path: ""}, {
+            "dependents/child/caretakers/sitter": null,
+            "users/sitter/clients/child": null,
+            "users/sitter/currentlyInCare/child": null,
+        });
+        expect(db.update).toHaveBeenCalledTimes(2);
+    });
+
+    test("reports a refused write as false", async () => {
         db.update.mockRejectedValue(new Error("Denied"));
-        db.remove.mockRejectedValue(new Error("Denied"));
-        const args = name === "deleteDependent" ? ["child"] : [{name: "Demo"}, "child"];
-        expect(await service[name](...args)).toBe(false);
+        expect(await service.updateUser({name: "Demo"}, "owner")).toBe(false);
+        expect(await service.deleteDependent({id: "child", creator: "owner"})).toBe(false);
     });
 
     test("preserves successful email auth tuples", async () => {
@@ -121,15 +136,17 @@ describe("Firebase service contracts", () => {
         expect(await service.sendPasswordRecoveryEmail("demo@example.test")).toBe(false);
     });
 
-    test("uploads to the existing filename and returns a URL tuple", async () => {
+    test("uploads into the owner's folder and returns a URL tuple", async () => {
         const file = {name: "demo.txt"};
-        expect(await service.uploadFile(file, "dependent-files")).toEqual([true, "http://localhost/demo.txt"]);
-        expect(storage.uploadBytes).toHaveBeenCalledWith({path: "dependent-files/demo.txt"}, file);
+        expect(await service.uploadFile(file, "owner")).toEqual([true, "http://localhost/demo.txt"]);
+        const [{path}, uploaded] = storage.uploadBytes.mock.calls[0];
+        expect(path).toMatch(/^user-files\/owner\/[^/]+\/demo\.txt$/);
+        expect(uploaded).toBe(file);
     });
 
     test("returns the existing failed upload tuple", async () => {
         storage.uploadBytes.mockRejectedValue(new Error("Denied"));
-        expect(await service.uploadFile({name: "demo.txt"}, "dependent-files")).toEqual([false, ""]);
+        expect(await service.uploadFile({name: "demo.txt"}, "owner")).toEqual([false, ""]);
         expect(storage.getDownloadURL).not.toHaveBeenCalled();
     });
 

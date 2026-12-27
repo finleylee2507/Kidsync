@@ -1,15 +1,6 @@
-import {toList} from "../../../utils/list";
+// Shared children whose record still exists.
+export const selectVisibleClientIDs = (profile, records) =>
+    Object.keys(profile.clients ?? {}).filter((id) => Boolean(records[id]));
 
-export const selectClientLinks = (profile) => toList(profile.clients);
-
-// Client links whose child record still exists.
-export const selectVisibleClientLinks = (profile, records) =>
-    selectClientLinks(profile).filter((client) => Boolean(records?.[client.id]));
-
-export const selectInCareIDs = (profile, records) => {
-    const links = selectClientLinks(profile);
-
-    return toList(profile.currentlyInCare).filter((id) =>
-        Boolean(records?.[id]) && links.some((client) => client.id === id)
-    );
-};
+export const selectInCareIDs = (profile, records) =>
+    selectVisibleClientIDs(profile, records).filter((id) => Boolean(profile.currentlyInCare?.[id]));
