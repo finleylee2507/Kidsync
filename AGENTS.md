@@ -22,12 +22,14 @@ Read [docs/architecture.md](docs/architecture.md) before changing how data is st
 
 - Only `src/services/firebase/` may import the Firebase SDK. Database and storage writes there return a success value instead of throwing, so check it.
 - Read live data with `useDbData`, or `useDbPaths` for several paths. Load only what this person may see: the rules refuse whole tables.
-- Pages in `src/pages/` stay thin. Feature code goes in `src/features/<name>/`, split into `components`, `hooks` and `model` (plain functions, no React).
+- Where code goes: whole screens in `src/pages/`, anything you see in `src/components/`, shared React logic in `src/hooks/`, plain functions about Kidsync in `src/helpers/`, general ones in `src/utils/`.
+- A component gets its own folder only when it has extra files, such as a hook only it uses. Its `index.js` exports what the rest of the app may use. Files inside the folder import each other directly, not through `index.js`.
+- Names say whose side a file is on: `MyChild...` for the parent, `SharedChild...` for the caretaker, `Child...` for both.
 - Colors, corner radius and heading font come from `src/styles/theme.js`.
 - Prefer a few direct functions over new layers or generic helpers.
 - Exit early instead of nesting ifs or chaining `else if`. Give a condition with several parts a name.
 - Comment only where a reader would ask "why?", in one short line.
-- In the UI, say "child" and "caretaker". The code still uses the older names `dependent` and `client`.
+- In the UI, say "child" and "caretaker". The database, URLs and variables still use the older names `dependent` (my child) and `client` (a child shared with me).
 
 ## Checking your work
 

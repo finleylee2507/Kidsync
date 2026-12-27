@@ -6,8 +6,8 @@ import InputMask from "react-input-mask";
 import {useNavigate} from "react-router-dom";
 import {useSession} from "../hooks/useSession";
 import {useObjectUrls} from "../hooks/useObjectUrls";
-import {useProfileSave} from "../features/account/hooks/useProfileSave";
-import {splitDisplayName} from "../features/account/model/profileName";
+import {useProfileSave} from "../hooks/useProfileSave";
+import {splitDisplayName} from "../helpers/profileName";
 import {requiredPhone} from "../utils/validation";
 import {paths} from "../routes/paths";
 

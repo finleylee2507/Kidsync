@@ -38,7 +38,7 @@ const useStyles = createStyles((theme) => {
     };
 });
 
-// Shared by the dependent and client cards. `children` are the buttons at the bottom.
+// Used by MyChildCard and SharedChildCard. `children` are the buttons at the bottom.
 const ChildCard = ({child, href, photoAction, badge, children}) => {
     const {classes} = useStyles();
     const navigate = useNavigate();

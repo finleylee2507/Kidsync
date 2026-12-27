@@ -3,8 +3,8 @@ import {Button, Container, FileInput, Group, Input, Text, TextInput, Title} from
 import {useForm} from "@mantine/form";
 import InputMask from "react-input-mask";
 import {useSession} from "../hooks/useSession";
-import {useProfileSave} from "../features/account/hooks/useProfileSave";
-import {splitDisplayName} from "../features/account/model/profileName";
+import {useProfileSave} from "../hooks/useProfileSave";
+import {splitDisplayName} from "../helpers/profileName";
 import {requiredPhone} from "../utils/validation";
 import styles from "./AccountSetupPage.module.css";
 

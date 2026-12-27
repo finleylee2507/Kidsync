@@ -7,7 +7,7 @@ import {AlertCircle, CircleCheck} from "tabler-icons-react";
 import {createUserAccountWithEmail, signOut} from "../services/firebase/auth";
 import {paths} from "../routes/paths";
 import {isEmail} from "../utils/validation";
-import styles from "../features/auth/components/Auth.module.css";
+import styles from "../styles/Auth.module.css";
 
 const SignUpPage = () => {
     const navigate = useNavigate();
