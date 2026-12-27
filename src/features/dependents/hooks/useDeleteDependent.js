@@ -10,13 +10,13 @@ export const useDeleteDependent = () => {
         const succeeded = await deleteDependent(dependent);
         setIsDeleting(false);
 
-        if (succeeded) {
-            toast.success("Profile deleted");
-        } else {
+        if (!succeeded) {
             toast.error("Something went wrong. Please try again.");
+            return false;
         }
 
-        return succeeded;
+        toast.success("Profile deleted");
+        return true;
     };
 
     return {remove, isDeleting};

@@ -25,6 +25,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing how data is st
 - Pages in `src/pages/` stay thin. Feature code goes in `src/features/<name>/`, split into `components`, `hooks` and `model` (plain functions, no React).
 - Colors, corner radius and heading font come from `src/styles/theme.js`.
 - Prefer a few direct functions over new layers or generic helpers.
+- Exit early instead of nesting ifs or chaining `else if`. Give a condition with several parts a name.
 - Comment only where a reader would ask "why?", in one short line.
 - In the UI, say "child" and "caretaker". The code still uses the older names `dependent` and `client`.
 

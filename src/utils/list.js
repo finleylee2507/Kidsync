@@ -3,6 +3,7 @@ export const toList = (value) => {
     if (Array.isArray(value)) {
         return value;
     }
+
     if (value && typeof value === "object") {
         return Object.values(value);
     }

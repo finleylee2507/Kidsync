@@ -26,14 +26,15 @@ export const useGrantAccess = ({dependent}) => {
         const succeeded = await saveAccess({childId: dependent.id, caretakerId: clientId, link});
         setIsSubmitting(false);
 
-        if (succeeded) {
-            toast.success("Profile shared");
-            addNotification(clientId, createNotification("shared", profile, dependent));
-        } else {
+        if (!succeeded) {
             toast.error("Something went wrong. Please try again.");
+            return {success: false, fieldErrors: {}};
         }
 
-        return {success: succeeded, fieldErrors: {}};
+        toast.success("Profile shared");
+        addNotification(clientId, createNotification("shared", profile, dependent));
+
+        return {success: true, fieldErrors: {}};
     };
 
     return {grant, isSubmitting};

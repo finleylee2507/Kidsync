@@ -53,6 +53,7 @@ class ErrorBoundary extends Component {
                 </Container>
             );
         }
+
         return this.props.children;
     }
 }

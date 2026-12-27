@@ -6,6 +6,7 @@ export const useDbData = (path) => {
 
     useEffect(() => {
         setState({path, data: undefined, error: null});
+
         if (!path) {
             return;
         }

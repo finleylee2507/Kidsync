@@ -1,27 +1,29 @@
-import React, {useId, useRef, useState} from "react";
+import React, {useRef} from "react";
 import {ActionIcon, Avatar, Box, Button, FileInput, Group, Input, Stack, TextInput, Title} from "@mantine/core";
 import {useForm} from "@mantine/form";
 import {PhotoEdit} from "tabler-icons-react";
 import InputMask from "react-input-mask";
 import {useNavigate} from "react-router-dom";
-import {toast} from "react-toastify";
 import {useSession} from "../hooks/useSession";
-import {useMountedRef} from "../hooks/useMountedRef";
 import {useObjectUrls} from "../hooks/useObjectUrls";
+import {useProfileSave} from "../features/account/hooks/useProfileSave";
 import {splitDisplayName} from "../features/account/model/profileName";
-import {toUserUpdate, uploadProfilePicture} from "../features/account/model/profileSave";
-import {updateUser} from "../services/firebase/accounts";
 import {requiredPhone} from "../utils/validation";
-import {finishSavingToast, showSavingToast} from "../utils/savingToast";
 import {paths} from "../routes/paths";
 
 const ProfileSettingsPage = () => {
     const {user, profile} = useSession();
     const navigate = useNavigate();
-    const mounted = useMountedRef();
     const fileInputRef = useRef(null);
-    const toastId = useId();
-    const [isSaving, setIsSaving] = useState(false);
+    const {save, isSaving} = useProfileSave({
+        userId: user.uid,
+        currentPicture: profile.profilePic,
+        messages: {
+            saved: "Profile saved",
+            uploadFailed: "Profile updated, but the new picture couldn't be uploaded.",
+        },
+    });
+
     const {firstName, lastName} = splitDisplayName(profile.displayName);
     const form = useForm({
         initialValues: {
@@ -35,45 +37,11 @@ const ProfileSettingsPage = () => {
     });
     const previews = useObjectUrls({profilePic: form.values.profilePic});
 
-    const saveProfile = async (values) => {
-        setIsSaving(true);
-        showSavingToast(toastId, "Saving profile...");
-
-        const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, profile.profilePic, user.uid);
-
-        // The user left while the picture was uploading, so don't save.
-        if (!mounted.current) {
-            toast.dismiss(toastId);
-            return;
-        }
-
-        const saved = await updateUser(toUserUpdate(values, picture), user.uid);
-        setIsSaving(false);
-
-        if (!saved) {
-            finishSavingToast(toastId, "Something went wrong. Please try again.",
-                toast.TYPE.ERROR);
-            return;
-        }
-
-        if (uploadFailed) {
-            finishSavingToast(toastId, "Profile updated, but the new picture couldn't be uploaded.",
-                toast.TYPE.WARNING);
-        } else {
-            finishSavingToast(toastId, "Profile saved", toast.TYPE.SUCCESS);
-        }
-
-        // Don't navigate if the user has already moved to another page.
-        if (mounted.current) {
-            navigate(paths.home);
-        }
-    };
-
     return (
         <Box maw={600} mx="auto">
             <Title order={1} size={28} color="brand" mb={24}>Edit Profile</Title>
 
-            <form onSubmit={form.onSubmit(saveProfile)}>
+            <form onSubmit={form.onSubmit(save)}>
                 <Box sx={{position: "relative", display: "flex", width: "150px", margin: "auto"}}>
                     <Avatar src={previews.profilePic || profile.profilePic} size={150} radius={100}/>
                     <ActionIcon

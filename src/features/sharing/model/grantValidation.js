@@ -2,32 +2,51 @@ import {toEmailKey} from "../../account/model/emailLookup";
 import {findUserId} from "../../../services/firebase/accounts";
 import {isEmail} from "../../../utils/validation";
 
-export const validateGrant = async ({values, user, dependent}) => {
-    const errors = {};
-    if (!values.relationship) {
-        errors.relationship = "This field is required";
-    }
-    if (values.relationship === "other" && !values.otherRelationship) {
-        errors.otherRelationship = "This field is required";
-    }
-    if (!values.email) {
-        errors.email = "Please enter an email";
-        return {errors, clientId: null};
-    }
-    if (!isEmail(values.email)) {
-        errors.email = "Please enter a valid email";
-        return {errors, clientId: null};
+const getRelationshipErrors = ({relationship, otherRelationship}) => {
+    if (!relationship) {
+        return {relationship: "This field is required"};
     }
 
-    const [succeeded, clientId] = await findUserId(toEmailKey(values.email));
+    const isOtherLeftBlank = relationship === "other" && !otherRelationship;
+
+    return isOtherLeftBlank ? {otherRelationship: "This field is required"} : {};
+};
+
+// Returns {clientId} or {error}.
+const findRecipient = async ({email, user, dependent}) => {
+    if (!email) {
+        return {error: "Please enter an email"};
+    }
+
+    if (!isEmail(email)) {
+        return {error: "Please enter a valid email"};
+    }
+
+    const [succeeded, clientId] = await findUserId(toEmailKey(email));
+
     if (!succeeded) {
-        errors.email = "We couldn't look up this email. Please try again.";
-    } else if (!clientId) {
-        errors.email = "There's no user registered under this email address";
-    } else if (clientId === user.uid) {
-        errors.email = "You can't grant access to yourself.";
-    } else if (dependent.caretakers?.[clientId]) {
-        errors.email = "You've already shared this profile with them.";
+        return {error: "We couldn't look up this email. Please try again."};
+    }
+
+    if (!clientId) {
+        return {error: "There's no user registered under this email address"};
+    }
+
+    if (clientId === user.uid) {
+        return {error: "You can't grant access to yourself."};
+    }
+
+    const isAlreadyShared = Boolean(dependent.caretakers?.[clientId]);
+
+    return isAlreadyShared ? {error: "You've already shared this profile with them."} : {clientId};
+};
+
+export const validateGrant = async ({values, user, dependent}) => {
+    const errors = getRelationshipErrors(values);
+    const {error, clientId} = await findRecipient({email: values.email, user, dependent});
+
+    if (error) {
+        errors.email = error;
     }
 
     return {errors, clientId};

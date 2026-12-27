@@ -10,12 +10,16 @@ export const getFirebaseClients = (env = import.meta.env ?? {}) => {
     const settings = readFirebaseSettings(env);
     const signature = JSON.stringify(settings);
     const cached = globalThis[cacheKey];
+    const hasConfigChanged = Boolean(cached) && cached.signature !== signature;
+
+    if (hasConfigChanged) {
+        throw new Error("Firebase configuration changed. Reload before switching environments.");
+    }
+
     if (cached) {
-        if (cached.signature !== signature) {
-            throw new Error("Firebase configuration changed. Reload before switching environments.");
-        }
         return cached.clients;
     }
+
     if (getApps().some((app) => app.name === "[DEFAULT]")) {
         throw new Error("An unmanaged Firebase app already exists. Reload before connecting.");
     }
@@ -24,6 +28,7 @@ export const getFirebaseClients = (env = import.meta.env ?? {}) => {
     const auth = getAuth(firebase);
     const database = getDatabase(firebase);
     const storage = getStorage(firebase);
+
     if (settings.mode === "emulator") {
         connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings: true});
         connectDatabaseEmulator(database, "127.0.0.1", 9000);

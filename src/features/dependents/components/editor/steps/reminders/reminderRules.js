@@ -14,7 +14,9 @@ export const validateReminders = (reminders) => {
 
     reminders.forEach((reminder, index) => {
         const path = `reminders.${index}`;
-        const {schedule} = reminder;
+        const {scheduleType, weekdays, eventDate} = reminder.schedule;
+        const isMissingWeekdays = scheduleType === "recurring" && weekdays.length === 0;
+        const isMissingDate = scheduleType === "oneTime" && !eventDate;
 
         if (!reminder.time) {
             errors[`${path}.time`] = "Time is required";
@@ -24,11 +26,15 @@ export const validateReminders = (reminders) => {
             errors[`${path}.taskName`] = "Task name is required";
         }
 
-        if (!schedule.scheduleType) {
+        if (!scheduleType) {
             errors[`${path}.schedule.scheduleType`] = "Schedule type is required";
-        } else if (schedule.scheduleType === "recurring" && schedule.weekdays.length === 0) {
+        }
+
+        if (isMissingWeekdays) {
             errors[`${path}.schedule.weekdays`] = "Please select at least one weekday";
-        } else if (schedule.scheduleType === "oneTime" && !schedule.eventDate) {
+        }
+
+        if (isMissingDate) {
             errors[`${path}.schedule.eventDate`] = "Event date is required";
         }
     });

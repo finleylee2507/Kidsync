@@ -113,6 +113,7 @@ export const useDependentSave = ({user, dependent, onSaved}) => {
 
         // isSaving stays true so Submit stays disabled while we leave the page.
         finishSavingToast(toastId, messages.success, toast.TYPE.SUCCESS, messages.autoClose);
+
         if (mounted.current) {
             onSaved();
         }
