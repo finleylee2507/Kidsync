@@ -1,0 +1,9 @@
+.userDetailsFormContainer {
+    max-width: 480px;
+    margin: auto;
+}
+
+.userDetailsFormContainer form {
+    display: grid;
+    gap: 20px;
+}

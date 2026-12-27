@@ -1,0 +1,37 @@
+@font-face {
+    font-family: 'Yeseva One';
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/yeseva-one-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-weight: 200;
+    font-display: swap;
+    src: url('../assets/fonts/inter-latin-200-normal.woff2') format('woff2');
+}
+
+body {
+    margin: 0;
+    font-family: Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    font-size: 100%;
+    vertical-align: baseline;
+    background: transparent;
+    scroll-behavior: smooth;
+}
+
+/* Keyboard focus ring, since the reset above removes the browser default. */
+:root :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #6147FF;
+    outline-offset: 2px;
+}

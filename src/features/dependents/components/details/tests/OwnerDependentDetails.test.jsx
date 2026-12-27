@@ -1,0 +1,138 @@
+import React from "react";
+import {describe, expect, test} from "vitest";
+import {fireEvent, render, screen, within} from "@testing-library/react";
+import {MemoryRouter, Route, Routes} from "react-router-dom";
+import OwnerDependentDetails from "../OwnerDependentDetails";
+import {NavigationFixture} from "../../../../../tests/NavigationFixture";
+const OwnerDetailsRoute = (props) => <NavigationFixture renderPage={(navigate) =>
+    <OwnerDependentDetails {...props} onBack={() => navigate("/home")}/>}/>;
+import {dependent} from "../../../../../tests/fixtures";
+
+// Fictional record with every optional value filled in.
+const detailedDependent = {
+    ...dependent,
+    basic: {
+        ...dependent.basic,
+        profilePic: {fileName: "sam.png", fileLink: "https://files.example.test/sam.png"},
+    },
+    education: {
+        ...dependent.education,
+        startTime: "08:05",
+        endTime: "15:30",
+        busNumber: "12",
+        busTime: "07:45",
+    },
+    generalCare: {
+        ...dependent.generalCare,
+        bedTime: "20:00",
+        allergies: "Peanuts",
+    },
+    documents: {
+        immunizationFile: {fileName: "shots.pdf", fileLink: "https://files.example.test/shots.pdf"},
+        insuranceCard: "N/A",
+        esaDocuments: "N/A",
+        fsaDocuments: {fileName: "fsa.pdf", fileLink: "https://files.example.test/fsa.pdf"},
+    },
+    reminders: [
+        {taskName: "Water plants", time: "09:00", schedule: {scheduleType: "recurring", weekdays: ["Mon", "Wed"]}},
+        {taskName: "Dentist", time: "N/A", schedule: {scheduleType: "oneTime", eventDate: "2024-03-02T12:00:00.000Z"}},
+    ],
+};
+
+const renderOwnerView = (dependentRecord = dependent) => {
+    render(
+        <MemoryRouter initialEntries={["/dependents/child-id"]}>
+            <Routes>
+                <Route path="/dependents/child-id" element={<OwnerDetailsRoute dependent={dependentRecord}/>}/>
+                <Route path="/home" element={<p>Home page</p>}/>
+            </Routes>
+        </MemoryRouter>
+    );
+};
+
+// Opens one accordion section and returns its panel for scoped queries.
+const openSection = (name) => {
+    const control = screen.getByRole("button", {name});
+    fireEvent.click(control);
+
+    return document.getElementById(control.getAttribute("aria-controls"));
+};
+
+describe("owner dependent details", () => {
+    test("renders the dependent with every section heading", () => {
+        renderOwnerView();
+
+        expect(screen.getByText("Child profile")).toBeDefined();
+        expect(screen.getAllByText("Sam Demo").length).toBeGreaterThan(0);
+
+        const sections = [
+            "Emergency Information",
+            "Basic Information",
+            "Education Information",
+            "General Care Information",
+            "Documents",
+            "Reminders for Caretakers",
+        ];
+
+        for (const name of sections) {
+            expect(screen.getByRole("button", {name}).getAttribute("aria-expanded")).toBe("false");
+        }
+    });
+
+    test("shows the supplied dependent's name", () => {
+        const other = {...dependent, basic: {...dependent.basic, firstName: "Robin"}};
+        renderOwnerView(other);
+
+        expect(screen.getAllByText("Robin Demo").length).toBeGreaterThan(0);
+        expect(screen.queryByText("Sam Demo")).toBeNull();
+    });
+
+    test("shows labeled fields, formatted times and missing values", () => {
+        renderOwnerView(detailedDependent);
+
+        openSection("Education Information");
+        expect(screen.getByText("School Name")).toBeDefined();
+        expect(screen.getByText("Demo School")).toBeDefined();
+        expect(screen.getByText("8:05 AM")).toBeDefined();
+        expect(screen.getByText("3:30 PM")).toBeDefined();
+        expect(screen.getByText("7:45 AM")).toBeDefined();
+
+        openSection("General Care Information");
+        expect(screen.getByText("8:00 PM")).toBeDefined();
+        expect(screen.getByText("Peanuts")).toBeDefined();
+
+        openSection("Basic Information");
+        expect(screen.getByText(new Date(dependent.basic.birthday).toLocaleDateString())).toBeDefined();
+    });
+
+    test("links uploaded documents and flags missing ones", async () => {
+        renderOwnerView(detailedDependent);
+        openSection("Documents");
+
+        const immunization = await screen.findByRole("link", {name: "shots.pdf"});
+        expect(immunization.getAttribute("href")).toBe("https://files.example.test/shots.pdf");
+        expect(immunization.getAttribute("target")).toBe("_blank");
+        expect(screen.getByRole("link", {name: "fsa.pdf"})).toBeDefined();
+        expect(screen.getAllByText("Not uploaded")).toHaveLength(2);
+    });
+
+    test("lists reminders with formatted time and schedule", async () => {
+        renderOwnerView(detailedDependent);
+        openSection("Reminders for Caretakers");
+
+        const rows = await screen.findAllByRole("row");
+        expect(rows).toHaveLength(3);
+        expect(within(rows[1]).getByText("Water plants")).toBeDefined();
+        expect(within(rows[1]).getByText("9:00 AM")).toBeDefined();
+        expect(within(rows[1]).getByText("Weekly on Mon, Wed")).toBeDefined();
+        expect(within(rows[2]).getByText("Not set")).toBeDefined();
+        expect(within(rows[2]).getByText(new Date("2024-03-02T12:00:00.000Z").toLocaleDateString())).toBeDefined();
+    });
+
+    test("returns home from the back button", () => {
+        renderOwnerView();
+        fireEvent.click(screen.getByRole("button", {name: "Back"}));
+
+        expect(screen.getByText("Home page")).toBeDefined();
+    });
+});
