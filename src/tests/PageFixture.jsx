@@ -1,11 +1,10 @@
 import React from "react";
-import {useDbData} from "../hooks/useDbData";
+import {serveTables} from "./firebaseMock";
 import {SessionFixture} from "./SessionFixture";
 
 // Route tests supply ready session data and controlled subscription snapshots.
-export const PageFixture = ({Page, user, allUsers, allDependents, emailToIDMapping = {}}) => {
-    useDbData.mockImplementation((path) => [path === "/dependents" ? allDependents
-        : path === "/emailToID" ? emailToIDMapping : allUsers, null]);
+export const PageFixture = ({Page, user, allUsers, allDependents}) => {
+    serveTables({users: allUsers, dependents: allDependents});
 
     return (
         <SessionFixture user={user} allUsers={allUsers}>

@@ -6,7 +6,7 @@ import ErrorState from "../components/ErrorState";
 import {paths} from "./paths";
 
 const ProtectedRoute = ({allowIncompleteProfile = false, children}) => {
-    const {user, profile, allUsers, usersError} = useSession();
+    const {user, profile, profileError} = useSession();
 
     if (user === undefined) {
         return <LoadingState message="Checking sign-in..."/>;
@@ -14,10 +14,10 @@ const ProtectedRoute = ({allowIncompleteProfile = false, children}) => {
     if (!user) {
         return <Navigate to={paths.signIn} replace/>;
     }
-    if (usersError) {
+    if (profileError) {
         return <ErrorState/>;
     }
-    if (allUsers === undefined) {
+    if (profile === undefined) {
         return <LoadingState message="Loading your account..."/>;
     }
     if (!profile) {

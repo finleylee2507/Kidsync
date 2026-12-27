@@ -3,13 +3,12 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import SignInPage from "../SignInPage";
-import {SessionContext} from "../../context/SessionProvider";
+import {SessionFixture} from "../../tests/SessionFixture";
 import {__resetAuthUser, __setAuthUser} from "../../tests/firebaseMock";
 import {addNewUser, updateUser} from "../../services/firebase/accounts";
 import {signInWithEmail, signInWithGoogle, subscribeToAuth} from "../../services/firebase/auth";
-import {hashEmail} from "../../features/account/model/emailLookup";
 
-// Only the Firebase boundary is faked. The page, Router, and email hash are real.
+// Only the Firebase boundary is faked. The page and Router are real.
 vi.mock("../../services/firebase/auth", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
@@ -18,9 +17,9 @@ const Landing = ({allUsers, dataError}) => {
     const [user, setUser] = useState();
     useEffect(() => subscribeToAuth(setUser), []);
     return (
-        <SessionContext.Provider value={{user, allUsers, usersError: dataError}}>
+        <SessionFixture user={user} allUsers={allUsers} profileError={dataError}>
             <SignInPage/>
-        </SessionContext.Provider>
+        </SessionFixture>
     );
 };
 
@@ -147,7 +146,7 @@ describe("Landing", () => {
             expect(screen.getByRole("heading", {name: "Sign In"})).toBeTruthy();
         });
 
-        it("waits for allUsers, then reacts when the delayed data arrives", async () => {
+        it("waits for the profile, then reacts when the delayed data arrives", async () => {
             setAuthUser(PASSWORD_USER);
             const {rerenderLanding} = renderLanding({allUsers: undefined});
             await flushAsync();
@@ -190,7 +189,6 @@ describe("Landing", () => {
             expect(await screen.findByText("Create profile page")).toBeTruthy();
             expect(addNewUser).toHaveBeenCalledTimes(1);
 
-            const expectedHash = await hashEmail(PASSWORD_USER.email);
             expect(addNewUser).toHaveBeenCalledWith(
                 {
                     displayName: "",
@@ -200,7 +198,7 @@ describe("Landing", () => {
                     id: PASSWORD_USER.uid,
                     isThirdParty: false,
                 },
-                expectedHash,
+                "parent@example,test",
                 PASSWORD_USER.uid
             );
         });
@@ -235,7 +233,7 @@ describe("Landing", () => {
             const {rerenderLanding} = renderLanding({allUsers: {}});
             await flushAsync();
 
-            // The users write lands before the emailToID write finishes.
+            // The profile arrives before the write is confirmed.
             rerenderLanding({
                 allUsers: {[PASSWORD_USER.uid]: completedRecord(PASSWORD_USER, {isProfileCompleted: false})},
             });
@@ -355,11 +353,11 @@ describe("Landing", () => {
             expect(await screen.findByText("Home page")).toBeTruthy();
             expect(updateUser).toHaveBeenCalledTimes(1);
             expect(updateUser).toHaveBeenCalledWith(
-                expect.objectContaining({
+                {
                     isThirdParty: true,
                     providerPhotoURL: GOOGLE_USER.photoURL,
                     profilePic: GOOGLE_USER.photoURL,
-                }),
+                },
                 GOOGLE_USER.uid
             );
         });

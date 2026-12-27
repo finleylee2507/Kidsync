@@ -1,8 +1,8 @@
-import {hashEmail} from "../../account/model/emailLookup";
-import {toList} from "../../../utils/list";
+import {toEmailKey} from "../../account/model/emailLookup";
+import {findUserId} from "../../../services/firebase/accounts";
 import {isEmail} from "../../../utils/validation";
 
-export const validateGrant = async ({values, user, allUsers, dependent, emailToID}) => {
+export const validateGrant = async ({values, user, dependent}) => {
     const errors = {};
     if (!values.relationship) {
         errors.relationship = "This field is required";
@@ -19,15 +19,15 @@ export const validateGrant = async ({values, user, allUsers, dependent, emailToI
         return {errors, clientId: null};
     }
 
-    const clientId = emailToID[await hashEmail(values.email)];
-    if (toList(dependent.caretakers).some((link) => link.id === clientId)) {
-        errors.email = "You've already shared this profile with them.";
-    }
-    if (user.uid === clientId) {
-        errors.email = "You can't grant access to yourself.";
-    }
-    if (!allUsers?.[clientId]) {
+    const [succeeded, clientId] = await findUserId(toEmailKey(values.email));
+    if (!succeeded) {
+        errors.email = "We couldn't look up this email. Please try again.";
+    } else if (!clientId) {
         errors.email = "There's no user registered under this email address";
+    } else if (clientId === user.uid) {
+        errors.email = "You can't grant access to yourself.";
+    } else if (dependent.caretakers?.[clientId]) {
+        errors.email = "You've already shared this profile with them.";
     }
 
     return {errors, clientId};

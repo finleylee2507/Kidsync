@@ -4,11 +4,10 @@ import {useMediaQuery} from "@mantine/hooks";
 import AccessRow from "./AccessRow";
 import EmptyState from "../../../components/EmptyState";
 import emptyState from "../../../assets/images/empty_state4.png";
-import {toList} from "../../../utils/list";
 
 const ManageAccessDialog = ({dependent, opened, onClose}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
-    const caretakerLinks = toList(dependent.caretakers);
+    const caretakerLinks = Object.entries(dependent.caretakers ?? {});
 
     return (
         <Modal
@@ -20,10 +19,11 @@ const ManageAccessDialog = ({dependent, opened, onClose}) => {
             closeOnClickOutside={false}
             fullScreen={isMobile}
         >
-            {caretakerLinks.length > 0 ? caretakerLinks.map((caretaker) => (
+            {caretakerLinks.length > 0 ? caretakerLinks.map(([caretakerId, link]) => (
                 <AccessRow
-                    key={caretaker.id}
-                    caretaker={caretaker}
+                    key={caretakerId}
+                    caretakerId={caretakerId}
+                    link={link}
                     dependent={dependent}
                     onRevoked={onClose}
                 />

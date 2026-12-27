@@ -176,14 +176,3 @@ export const buildDependentRecord = ({forms, id, creatorId, uploads, previous}) 
         reminders: serializeReminders(forms.reminders.reminders),
     };
 };
-
-// A retried save can already have the new id in the owner's list.
-export const appendDependentId = (existing, id) => {
-    const ids = toList(existing);
-
-    if (ids.includes(id)) {
-        return ids;
-    }
-
-    return [...ids, id];
-};

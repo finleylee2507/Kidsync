@@ -1,4 +1,4 @@
-// Fictional records only. Missing optional lists mirror a new caretaker account.
+// Fictional records only. Missing optional fields mirror a new caretaker account.
 export const owner = {
     id: "owner-id",
     displayName: "Alex Demo",
@@ -8,7 +8,7 @@ export const owner = {
     profilePic: "N/A",
     isThirdParty: false,
     isProfileCompleted: true,
-    dependents: ["child-id"],
+    dependents: {"child-id": true},
 };
 
 export const caretaker = {
@@ -20,7 +20,7 @@ export const caretaker = {
     profilePic: "N/A",
     isThirdParty: false,
     isProfileCompleted: true,
-    clients: [{id: "child-id", permissions: ["emergency"], relationship: "Babysitter"}],
+    clients: {"child-id": {permissions: {emergency: true}, relationship: "Babysitter"}},
 };
 
 export const dependent = {
@@ -66,5 +66,5 @@ export const dependent = {
         fsaDocuments: "N/A",
     },
     reminders: "N/A",
-    caretakers: [{id: caretaker.id, permissions: ["emergency"], relationship: "Babysitter"}],
+    caretakers: {[caretaker.id]: {permissions: {emergency: true}, relationship: "Babysitter"}},
 };

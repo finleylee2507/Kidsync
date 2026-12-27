@@ -56,13 +56,13 @@ describe("client care actions", () => {
         expect(updateUser).toHaveBeenCalledTimes(2);
     });
 
-    test("pickup accepts keyed lists and updates only the care list", async () => {
+    test("pickup changes only this child in the care list", async () => {
         updateUser.mockResolvedValue(true);
-        renderCard({...caretaker, currentlyInCare: {3: "other-child"}});
+        renderCard({...caretaker, currentlyInCare: {"other-child": true}});
 
         await act(async () => fireEvent.click(screen.getByRole("button", {name: "Pick Up"})));
         await waitFor(() => expect(updateUser).toHaveBeenCalledWith(
-            {currentlyInCare: ["other-child", "child-id"]}, "caretaker-id"
+            {"currentlyInCare/child-id": true}, "caretaker-id"
         ));
     });
 
@@ -75,7 +75,7 @@ describe("client care actions", () => {
 
         expect(await screen.findByText(/Sam is now in your care/)).toBeTruthy();
         expect(addNotification).toHaveBeenCalledWith("owner-id",
-            {type: "pickedUp", actorName: "Jordan Demo", childName: "Sam"});
+            {type: "pickedUp", actorName: "Jordan Demo", childName: "Sam", childId: "child-id"});
     });
 
     test("doesn't tell the parent about a pickup that failed", async () => {
@@ -94,16 +94,16 @@ describe("client care actions", () => {
         fireEvent.click(screen.getByRole("button", {name: "Emergency info"}));
 
         expect(addNotification).toHaveBeenCalledWith("owner-id",
-            {type: "emergencyOpened", actorName: "Jordan Demo", childName: "Sam"});
+            {type: "emergencyOpened", actorName: "Jordan Demo", childName: "Sam", childId: "child-id"});
     });
 
-    test("dropoff removes only this child from keyed care lists", async () => {
+    test("dropoff removes only this child from the care list", async () => {
         updateUser.mockResolvedValue(true);
-        renderCard({...caretaker, currentlyInCare: {2: "child-id", 4: "other-child"}});
+        renderCard({...caretaker, currentlyInCare: {"child-id": true, "other-child": true}});
 
         await act(async () => fireEvent.click(screen.getByRole("button", {name: "Drop Off"})));
         await waitFor(() => expect(updateUser).toHaveBeenCalledWith(
-            {currentlyInCare: ["other-child"]}, "caretaker-id"
+            {"currentlyInCare/child-id": null}, "caretaker-id"
         ));
     });
 });

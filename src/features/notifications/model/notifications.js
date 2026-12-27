@@ -11,6 +11,7 @@ export const createNotification = (type, actor, child) => ({
     type,
     actorName: actor.displayName,
     childName: child.basic.firstName,
+    childId: child.id,
 });
 
 export const formatNotification = ({type, actorName, childName}) => MESSAGES[type](actorName, childName);

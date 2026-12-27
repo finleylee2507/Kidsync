@@ -1,12 +1,13 @@
-import {ref, update} from "firebase/database";
-import {database} from "./client";
+import {saveTogether} from "./writes";
 
-export const addNewClient = async (updatedUserClients, updatedDependentCaretakers, cid, did) => {
-    try {
-        await update(ref(database, `users/${cid}`), updatedUserClients);
-        await update(ref(database, `dependents/${did}`), updatedDependentCaretakers);
-        return true;
-    } catch {
-        return false;
-    }
-};
+// The rules trust the child's `caretakers`. The caretaker's `clients` only tells their app what to load.
+export const saveAccess = ({childId, caretakerId, link}) => saveTogether({
+    [`dependents/${childId}/caretakers/${caretakerId}`]: link,
+    [`users/${caretakerId}/clients/${childId}`]: link,
+});
+
+export const removeAccess = ({childId, caretakerId}) => saveTogether({
+    [`dependents/${childId}/caretakers/${caretakerId}`]: null,
+    [`users/${caretakerId}/clients/${childId}`]: null,
+    [`users/${caretakerId}/currentlyInCare/${childId}`]: null,
+});

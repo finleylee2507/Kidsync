@@ -19,7 +19,6 @@ vi.mock("../../../../../hooks/useDbData", async () => (await import("../../../..
 const DEPENDENTS_PAGE = "Dependents page";
 const ERROR_TOAST = /Something went wrong/i;
 const user = {uid: owner.id};
-const allUsers = {[owner.id]: owner};
 
 const createDeferred = () => {
     let resolve;
@@ -67,7 +66,7 @@ const clickSubmit = async () => {
 };
 
 const renderEdit = () => renderRoute(
-    <EditorFixture user={user} allUsers={allUsers} dependent={dependent}/>
+    <EditorFixture user={user} dependent={dependent}/>
 );
 
 // Six valid "Next" clicks move a prefilled edit wizard from Basic to Review.
@@ -138,7 +137,7 @@ describe("dependent wizard: create/edit/review flows", () => {
     test("create retry after Back to reminders preserves the original record key", async () => {
         getNewDependentKey.mockReturnValueOnce("key-1").mockReturnValueOnce("key-2");
         addNewDependent.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-        await renderRoute(<EditorFixture user={user} allUsers={allUsers}/>);
+        await renderRoute(<EditorFixture user={user}/>);
         fireEvent.change(screen.getByLabelText(/First Name/), {target: {value: "Robin"}});
         fireEvent.change(screen.getByLabelText(/Last Name/), {target: {value: "Demo"}});
         const birthday = screen.getByLabelText(/Birthday/);
@@ -164,12 +163,12 @@ describe("dependent wizard: create/edit/review flows", () => {
         await clickSubmit();
 
         await screen.findByText(DEPENDENTS_PAGE);
-        expect(addNewDependent.mock.calls.map((call) => call[2])).toEqual(["key-1", "key-1"]);
+        expect(addNewDependent.mock.calls.map((call) => call[1])).toEqual(["key-1", "key-1"]);
         expect(getNewDependentKey).toHaveBeenCalledTimes(1);
     });
 
     test("create editor starts empty at step 0 and Cancel asks before leaving", async () => {
-        await renderRoute(<EditorFixture user={user} allUsers={allUsers}/>);
+        await renderRoute(<EditorFixture user={user}/>);
 
         expect(screen.getByRole("textbox", {name: /First Name/}).value).toBe("");
         expect(screen.getByText("Step 1 of 7")).toBeTruthy();
@@ -212,7 +211,7 @@ describe("dependent wizard: create/edit/review flows", () => {
                 <ToastContainer/>
                 <Routes>
                     <Route path="/wizard"
-                        element={<EditorFixture user={user} allUsers={allUsers} dependent={liveCopy}/>}/>
+                        element={<EditorFixture user={user} dependent={liveCopy}/>}/>
                 </Routes>
             </MemoryRouter>
         );
@@ -287,44 +286,30 @@ describe("dependent wizard: create/edit/review flows", () => {
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
     });
 
-    test("create save appends to a keyed (RTDB object) owner list", async () => {
+    test("create save writes the new record under the owner", async () => {
         getNewDependentKey.mockReturnValue("new-id");
         addNewDependent.mockResolvedValue(true);
-        const keyedUsers = {[owner.id]: {...owner, dependents: {a: "old-id"}}};
-        await renderRoute(<ReviewFixture forms={reviewForms()} prevStep={vi.fn()} user={user}
-            allUsers={keyedUsers}/>);
+        await renderRoute(<ReviewFixture forms={reviewForms()} prevStep={vi.fn()} user={user}/>);
         await clickSubmit();
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
-        const [record, userUpdate, id, uid] = addNewDependent.mock.calls[0];
-        expect(userUpdate).toEqual({dependents: ["old-id", "new-id"]});
+        const [record, id, uid] = addNewDependent.mock.calls[0];
         expect([id, uid, record.id, record.creator]).toEqual(["new-id", owner.id, "new-id", owner.id]);
         expect(record.generalCare).toMatchObject({allergies: "Peanuts", currentMedications: "Inhaler"});
         expect(record.basic.profilePic).toBe("N/A");
-    });
-
-    test("create save works when the owner has no dependents list yet", async () => {
-        getNewDependentKey.mockReturnValue("new-id");
-        addNewDependent.mockResolvedValue(true);
-        await renderRoute(<ReviewFixture forms={reviewForms()} prevStep={vi.fn()} user={user}
-            allUsers={{[owner.id]: {...owner, dependents: undefined}}}/>);
-        await clickSubmit();
-
-        expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
-        expect(addNewDependent.mock.calls[0][1]).toEqual({dependents: ["new-id"]});
     });
 
     test("create retry after a false write reuses the same new record key", async () => {
         getNewDependentKey.mockReturnValueOnce("key-1").mockReturnValueOnce("key-2");
         addNewDependent.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
         await renderRoute(<ReviewFixture forms={reviewForms()} prevStep={vi.fn()} user={user}
-            allUsers={allUsers}/>);
+           />);
         await clickSubmit();
         expect(await screen.findByText(ERROR_TOAST)).toBeTruthy();
         await clickSubmit();
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
-        expect(addNewDependent.mock.calls.map((call) => call[2])).toEqual(["key-1", "key-1"]);
+        expect(addNewDependent.mock.calls.map((call) => call[1])).toEqual(["key-1", "key-1"]);
     });
 
     test("a failed upload falls back to N/A and still saves", async () => {
@@ -334,7 +319,7 @@ describe("dependent wizard: create/edit/review flows", () => {
         const file = new File(["x"], "shots.pdf", {type: "application/pdf"});
         await renderRoute(<ReviewFixture forms={reviewForms({documents: {
             immunizationFile: file, insuranceCard: null, esaDocuments: null, fsaDocuments: null,
-        }})} prevStep={vi.fn()} user={user} allUsers={allUsers}/>);
+        }})} prevStep={vi.fn()} user={user}/>);
         await clickSubmit();
 
         expect(await screen.findByText(DEPENDENTS_PAGE)).toBeTruthy();
@@ -349,7 +334,7 @@ describe("dependent wizard: create/edit/review flows", () => {
         const file = new File(["x"], "new-card.png", {type: "image/png"});
         await renderRoute(<ReviewFixture forms={reviewForms({documents: {
             immunizationFile: null, insuranceCard: file, esaDocuments: null, fsaDocuments: null,
-        }})} prevStep={vi.fn()} user={user} allUsers={allUsers}
+        }})} prevStep={vi.fn()} user={user}
             previous={{...dependent, documents: storedDocuments}}/>);
         await clickSubmit();
 
@@ -361,7 +346,7 @@ describe("dependent wizard: create/edit/review flows", () => {
         const file = new File(["x"], "shots.pdf", {type: "application/pdf"});
         const view = await renderRoute(<ReviewFixture forms={reviewForms({documents: {
             immunizationFile: file, insuranceCard: null, esaDocuments: null, fsaDocuments: null,
-        }})} prevStep={vi.fn()} user={user} allUsers={allUsers}/>);
+        }})} prevStep={vi.fn()} user={user}/>);
 
         expect(screen.getByText("Inhaler")).toBeTruthy();
         await waitFor(() => {

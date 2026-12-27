@@ -1,6 +1,5 @@
 import {describe, expect, test} from "vitest";
 import {
-    appendDependentId,
     buildDependentRecord,
     createEmptyForms,
     hydrateForms,
@@ -171,14 +170,7 @@ describe("buildDependentRecord", () => {
     });
 });
 
-describe("appendDependentId and isStoredFile", () => {
-    test("appends to missing, array and keyed owner lists", () => {
-        expect(appendDependentId(undefined, "new")).toEqual(["new"]);
-        expect(appendDependentId(["a"], "new")).toEqual(["a", "new"]);
-        expect(appendDependentId({k1: "a"}, "new")).toEqual(["a", "new"]);
-        expect(appendDependentId(["new"], "new")).toEqual(["new"]);
-    });
-
+describe("isStoredFile", () => {
     test("recognizes only real stored file links", () => {
         expect(isStoredFile(storedCard)).toBe(true);
         expect(isStoredFile("N/A")).toBe(false);

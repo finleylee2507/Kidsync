@@ -6,10 +6,8 @@ import {caretaker, dependent, owner} from "../../tests/fixtures";
 const ownerArgs = (record, profile = owner) => ({
     id: dependent.id, profile, records: {[dependent.id]: record},
 });
-const clientArgs = (record, permissions = ["basic"]) => ({
-    id: dependent.id,
-    profile: {...caretaker, clients: [{id: dependent.id, permissions}]},
-    records: {[dependent.id]: record},
+const clientArgs = (record, profile = caretaker) => ({
+    id: dependent.id, profile, records: {[dependent.id]: record},
 });
 
 describe("durable record resolution", () => {
@@ -19,12 +17,12 @@ describe("durable record resolution", () => {
 
     test("rejects missing and unowned records", () => {
         expect(resolveOwnedDependent(ownerArgs(undefined))).toBeNull();
-        expect(resolveOwnedDependent(ownerArgs(dependent, {...owner, dependents: []}))).toBeNull();
+        expect(resolveOwnedDependent(ownerArgs(dependent, {...owner, dependents: undefined}))).toBeNull();
     });
 
-    test("returns the child with the caretaker's current permissions", () => {
-        const access = resolveClientAccess(clientArgs(dependent, ["emergency", "basic"]));
+    test("returns the child with the sections that loaded", () => {
+        const client = {...dependent, visibleSections: ["emergency", "basic"]};
 
-        expect(access).toEqual({client: dependent, permissions: ["emergency", "basic"]});
+        expect(resolveClientAccess(clientArgs(client))).toEqual({client, permissions: ["emergency", "basic"]});
     });
 });

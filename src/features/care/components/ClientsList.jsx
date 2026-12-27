@@ -5,16 +5,16 @@ import RouteNotice from "../../../components/RouteNotice";
 import SectionHeading from "../../../components/SectionHeading";
 import ClientCard from "./ClientCard";
 import emptyState from "../../../assets/images/empty_state3.png";
-import {selectVisibleClientLinks} from "../model/selectors";
+import {selectVisibleClientIDs} from "../model/selectors";
 
 const ClientsList = ({profile, records, notice}) => {
-    const clients = selectVisibleClientLinks(profile, records);
+    const ids = selectVisibleClientIDs(profile, records);
 
     return (
         <>
             <RouteNotice message={notice}/>
             <SectionHeading>Shared with Me</SectionHeading>
-            {clients.length === 0 ? (
+            {ids.length === 0 ? (
                 <EmptyState
                     image={emptyState}
                     title="Nothing shared with you yet"
@@ -22,7 +22,7 @@ const ClientsList = ({profile, records, notice}) => {
                 />
             ) : (
                 <CardGrid>
-                    {clients.map(({id}) => <ClientCard key={id} client={records[id]} profile={profile}/>)}
+                    {ids.map((id) => <ClientCard key={id} client={records[id]} profile={profile}/>)}
                 </CardGrid>
             )}
         </>

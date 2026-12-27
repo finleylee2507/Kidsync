@@ -1,13 +1,11 @@
 import {useState} from "react";
 import {toast} from "react-toastify";
-import {updateDependent} from "../../../services/firebase/dependents";
-import {updateUser} from "../../../services/firebase/accounts";
-import {toList} from "../../../utils/list";
-import {useSession} from "../../../hooks/useSession";
+import {removeAccess, saveAccess} from "../../../services/firebase/sharing";
+import {toPermissionMap} from "../model/access";
 
-export const useManageAccess = ({dependent, caretaker}) => {
-    const {allUsers} = useSession();
+export const useManageAccess = ({dependent, caretakerId, link}) => {
     const [operation, setOperation] = useState(null);
+    const childId = dependent.id;
 
     const run = async (name, write, successMessage) => {
         setOperation(name);
@@ -23,35 +21,12 @@ export const useManageAccess = ({dependent, caretaker}) => {
         return succeeded;
     };
 
-    const updatePermissions = (permissions) => run("update", async () => {
-        const caretakers = toList(dependent.caretakers)
-            .map((item) => item.id === caretaker.id ? {...item, permissions} : item);
-        const clients = toList(allUsers[caretaker.id].clients)
-            .map((item) => item.id === dependent.id ? {...item, permissions} : item);
-
-        if (!await updateDependent({caretakers}, dependent.id)) {
-            return false;
-        }
-
-        return updateUser({clients}, caretaker.id);
+    const updatePermissions = (sections) => run("update", () => {
+        const updatedLink = {...link, permissions: toPermissionMap(sections)};
+        return saveAccess({childId, caretakerId, link: updatedLink});
     }, "Access updated");
 
-    const revokeAccess = () => run("terminate", async () => {
-        const target = allUsers[caretaker.id];
-        const userPatch = {
-            clients: toList(target.clients).filter((item) => item.id !== dependent.id),
-            currentlyInCare: toList(target.currentlyInCare).filter((id) => id !== dependent.id),
-        };
-        const childPatch = {
-            caretakers: toList(dependent.caretakers).filter((item) => item.id !== caretaker.id),
-        };
-
-        if (!await updateUser(userPatch, caretaker.id)) {
-            return false;
-        }
-
-        return updateDependent(childPatch, dependent.id);
-    }, "Access removed");
+    const revokeAccess = () => run("terminate", () => removeAccess({childId, caretakerId}), "Access removed");
 
     return {updatePermissions, revokeAccess, isUpdating: operation === "update", isTerminating: operation === "terminate"};
 };

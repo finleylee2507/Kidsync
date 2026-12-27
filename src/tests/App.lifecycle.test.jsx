@@ -3,11 +3,9 @@ import {beforeEach, describe, expect, test, vi} from "vitest";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import {toast} from "react-toastify";
 import App from "../App";
-import {addNewClient} from "../services/firebase/sharing";
 import {updateDependent} from "../services/firebase/dependents";
 import {updateUser} from "../services/firebase/accounts";
-import {__setAuthUser} from "./firebaseMock";
-import {useDbData} from "../hooks/useDbData";
+import {__setAuthUser, serveTables} from "./firebaseMock";
 import {dependent, owner} from "./fixtures";
 
 vi.mock("../services/firebase/auth", async () => (await import("./firebaseMock")).firebaseMock);
@@ -33,13 +31,8 @@ const visit = async (path) => {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    const records = {
-        "/users": {[owner.id]: owner},
-        "/dependents": {[dependent.id]: dependent},
-        "/emailToID": {},
-    };
     __setAuthUser({uid: owner.id, email: owner.email});
-    useDbData.mockImplementation((path) => [records[path], null]);
+    serveTables({users: {[owner.id]: owner}, dependents: {[dependent.id]: dependent}});
 });
 
 describe("leaving a pending form", () => {

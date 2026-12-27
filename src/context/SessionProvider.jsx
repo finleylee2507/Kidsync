@@ -9,11 +9,11 @@ export const SessionProvider = ({children}) => {
     const [user, setUser] = useState();
     useEffect(() => subscribeToAuth(setUser), []);
 
-    const [allUsers, usersError] = useDbData(user ? "/users" : null);
-    const profile = allUsers?.[user?.uid];
+    // undefined = still loading, null = no profile saved yet.
+    const [profile, profileError] = useDbData(user ? `/users/${user.uid}` : null);
 
     return (
-        <SessionContext.Provider value={{user, allUsers, profile, usersError}}>
+        <SessionContext.Provider value={{user, profile, profileError}}>
             {children}
         </SessionContext.Provider>
     );

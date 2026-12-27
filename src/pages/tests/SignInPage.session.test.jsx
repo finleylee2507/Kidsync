@@ -3,7 +3,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, render, screen, waitFor} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import SignInPage from "../SignInPage";
-import {SessionContext} from "../../context/SessionProvider";
+import {SessionFixture} from "../../tests/SessionFixture";
 import {addNewUser, updateUser} from "../../services/firebase/accounts";
 import {subscribeToAuth} from "../../services/firebase/auth";
 import {__setAuthUser} from "../../tests/firebaseMock";
@@ -13,9 +13,9 @@ vi.mock("../../services/firebase/auth", async () => (await import("../../tests/f
 vi.mock("../../services/firebase/accounts", async () => (await import("../../tests/firebaseMock")).firebaseMock);
 
 const Landing = ({sessionUser, allUsers, dataError}) => (
-    <SessionContext.Provider value={{user: sessionUser, allUsers, usersError: dataError}}>
+    <SessionFixture user={sessionUser} allUsers={allUsers} profileError={dataError}>
         <SignInPage/>
-    </SessionContext.Provider>
+    </SessionFixture>
 );
 
 const PASSWORD_USER = {

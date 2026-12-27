@@ -2,18 +2,18 @@ import {useState} from "react";
 import {toast} from "react-toastify";
 import {useSession} from "../../../hooks/useSession";
 import {addNotification} from "../../../services/firebase/notifications";
-import {addNewClient} from "../../../services/firebase/sharing";
+import {saveAccess} from "../../../services/firebase/sharing";
 import {createNotification} from "../../notifications/model/notifications";
-import {toList} from "../../../utils/list";
+import {toPermissionMap} from "../model/access";
 import {validateGrant} from "../model/grantValidation";
 
-export const useGrantAccess = ({dependent, emailToID}) => {
-    const {user, profile, allUsers} = useSession();
+export const useGrantAccess = ({dependent}) => {
+    const {user, profile} = useSession();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const grant = async (values) => {
         setIsSubmitting(true);
-        const {errors, clientId} = await validateGrant({values, user, allUsers, dependent, emailToID});
+        const {errors, clientId} = await validateGrant({values, user, dependent});
 
         if (Object.keys(errors).length > 0) {
             setIsSubmitting(false);
@@ -21,11 +21,9 @@ export const useGrantAccess = ({dependent, emailToID}) => {
         }
 
         const relationship = values.relationship === "other" ? values.otherRelationship : values.relationship;
-        const link = {permissions: values.accessGranted, relationship};
-        const clients = [...toList(allUsers[clientId].clients), {...link, id: dependent.id}];
-        const caretakers = [...toList(dependent.caretakers), {...link, id: clientId}];
+        const link = {permissions: toPermissionMap(values.accessGranted), relationship};
 
-        const succeeded = await addNewClient({clients}, {caretakers}, clientId, dependent.id);
+        const succeeded = await saveAccess({childId: dependent.id, caretakerId: clientId, link});
         setIsSubmitting(false);
 
         if (succeeded) {

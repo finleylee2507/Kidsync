@@ -39,7 +39,7 @@ const ProfileSettingsPage = () => {
         setIsSaving(true);
         showSavingToast(toastId, "Saving profile...");
 
-        const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, profile.profilePic);
+        const {picture, uploadFailed} = await uploadProfilePicture(values.profilePic, profile.profilePic, user.uid);
 
         // The user left while the picture was uploading, so don't save.
         if (!mounted.current) {

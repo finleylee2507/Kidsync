@@ -16,6 +16,7 @@ export const optionalPhone = (value) => {
     return PHONE_PATTERN.test(value) ? null : "Invalid phone number";
 };
 
+// Also refuses , # $ / [ ] because the email becomes a database key (see emailLookup.js).
 export const isEmail = (value) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    return /^[^\s@,#$/[\]]+@[^\s@,#$/[\]]+\.[^\s@,#$/[\]]+$/.test(value);
 };

@@ -2,12 +2,12 @@ import {uploadFile} from "../../../services/firebase/storage";
 import {joinDisplayName} from "./profileName";
 
 // Keeps the current picture if nothing was picked or the upload fails.
-export const uploadProfilePicture = async (file, currentPicture) => {
+export const uploadProfilePicture = async (file, currentPicture, uid) => {
     if (!file) {
         return {picture: currentPicture, uploadFailed: false};
     }
 
-    const [uploaded, link] = await uploadFile(file, "user-profile-pictures");
+    const [uploaded, link] = await uploadFile(file, uid);
 
     if (uploaded) {
         return {picture: link, uploadFailed: false};

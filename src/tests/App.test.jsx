@@ -5,7 +5,7 @@ import {toast} from "react-toastify";
 import App from "../App";
 import {addNewUser, updateUser} from "../services/firebase/accounts";
 import {subscribeToAuth} from "../services/firebase/auth";
-import {__setAuthUser} from "./firebaseMock";
+import {__setAuthUser, serveTables} from "./firebaseMock";
 import {useDbData} from "../hooks/useDbData";
 import {caretaker, dependent, owner} from "./fixtures";
 
@@ -23,13 +23,12 @@ let tables;
 beforeEach(() => {
     vi.clearAllMocks();
     tables = {
-        "/users": {[owner.id]: owner},
-        "/dependents": {[dependent.id]: dependent},
-        "/emailToID": {},
+        users: {[owner.id]: owner},
+        dependents: {[dependent.id]: dependent},
     };
     window.history.replaceState({}, "", "/home");
     __setAuthUser({uid: owner.id, email: owner.email});
-    useDbData.mockImplementation((path) => [tables[path], null]);
+    serveTables(tables);
 });
 
 afterEach(() => {
@@ -44,27 +43,30 @@ describe("Kidsync application", () => {
         await waitFor(() => expect(window.location.pathname).toBe("/home"));
         expect(screen.getByText("Sam Demo")).toBeDefined();
     });
-    test("does not subscribe to care or email tables on public reset pages", () => {
+
+    test("does not load any child on public reset pages", () => {
         window.history.replaceState({}, "", "/reset-password");
         render(<App/>);
 
         expect(screen.getByRole("button", {name: "Continue"})).toBeDefined();
-        expect(useDbData.mock.calls.some(([path]) => path === "/dependents")).toBe(false);
-        expect(useDbData.mock.calls.some(([path]) => path === "/emailToID")).toBe(false);
+        expect(useDbData.mock.calls.some(([path]) => path?.startsWith("/dependents"))).toBe(false);
     });
 
-    test("does not load the email directory on Home", () => {
+    test("loads only the signed-in user's own records on Home", () => {
         render(<App/>);
 
         expect(screen.getByText("Sam Demo")).toBeDefined();
-        expect(useDbData.mock.calls.some(([path]) => path === "/emailToID")).toBe(false);
+        const loadedPaths = new Set(useDbData.mock.calls.map(([path]) => path).filter(Boolean));
+        expect(loadedPaths).toEqual(new Set(
+            ["/users/owner-id", "/dependents/child-id", "/notifications/owner-id"]
+        ));
     });
 
     test("uses one auth listener when Home renders a client card", () => {
-        tables["/users"][owner.id] = {
+        tables.users[owner.id] = {
             ...owner,
-            clients: [{id: dependent.id, permissions: ["emergency"]}],
-            currentlyInCare: [dependent.id],
+            clients: caretaker.clients,
+            currentlyInCare: {[dependent.id]: true},
         };
         render(<App/>);
 
@@ -106,7 +108,7 @@ describe("Kidsync application", () => {
     });
 
     test("waits for the account record before rendering profile settings", () => {
-        tables["/users"] = undefined;
+        tables.users = undefined;
         window.history.replaceState({}, "", "/profile-settings");
         render(<App/>);
 
@@ -115,7 +117,7 @@ describe("Kidsync application", () => {
     });
 
     test("shows loading rather than an empty family while dependent data is pending", () => {
-        tables["/dependents"] = undefined;
+        tables.dependents = undefined;
         render(<App/>);
 
         expect(screen.getByRole("status").textContent).toMatch(/care information/i);
@@ -123,22 +125,22 @@ describe("Kidsync application", () => {
     });
 
     test("renders the page when delayed account and dependent data arrive", () => {
-        tables["/users"] = undefined;
-        tables["/dependents"] = undefined;
+        tables.users = undefined;
+        tables.dependents = undefined;
         const {rerender} = render(<App/>);
         expect(screen.getByRole("status")).toBeDefined();
 
-        tables["/users"] = {[owner.id]: owner};
-        tables["/dependents"] = {[dependent.id]: dependent};
+        tables.users = {[owner.id]: owner};
+        tables.dependents = {[dependent.id]: dependent};
         rerender(<App/>);
 
         expect(screen.getByText("Sam Demo")).toBeDefined();
         expect(screen.queryByRole("status")).toBeNull();
     });
 
-    test.each(["/users", "/dependents"])("shows a readable error when %s fails", (path) => {
-        useDbData.mockImplementation((value) => [
-            tables[value], value === path ? new Error("Permission denied") : null,
+    test("shows a readable error when the account record can't be read", () => {
+        useDbData.mockImplementation((path) => [undefined,
+            path === "/users/owner-id" ? new Error("Permission denied") : null,
         ]);
         render(<App/>);
 
@@ -147,7 +149,7 @@ describe("Kidsync application", () => {
     });
 
     test("allows a loaded empty dependent table instead of spinning forever", () => {
-        tables["/dependents"] = null;
+        tables.dependents = null;
         render(<App/>);
 
         expect(screen.getByText("No children yet")).toBeDefined();
@@ -155,7 +157,7 @@ describe("Kidsync application", () => {
     });
 
     test("returns a missing account record to sign-in and shows provisioning failure", async () => {
-        tables["/users"] = {};
+        tables.users = {};
         addNewUser.mockResolvedValue(false);
         render(<App/>);
 
@@ -163,28 +165,8 @@ describe("Kidsync application", () => {
         expect(window.location.pathname).toBe("/");
     });
 
-    test("waits for the email lookup before mounting profile sharing", () => {
-        tables["/emailToID"] = undefined;
-        window.history.replaceState({}, "", "/dependents");
-        render(<App/>);
-
-        expect(screen.getByRole("status").textContent).toMatch(/care information/i);
-        expect(screen.queryByRole("button", {name: "Add Child"})).toBeNull();
-    });
-
-    test("shows a readable email-lookup failure instead of mounting a broken share form", () => {
-        window.history.replaceState({}, "", "/dependents");
-        useDbData.mockImplementation((path) => [tables[path],
-            path === "/emailToID" ? new Error("Permission denied") : null,
-        ]);
-        render(<App/>);
-
-        expect(screen.getByRole("alert").textContent).toMatch(/could not load/i);
-        expect(screen.queryByRole("button", {name: "Add Child"})).toBeNull();
-    });
-
     test("redirects an incomplete account to setup", async () => {
-        tables["/users"] = {[owner.id]: {...owner, isProfileCompleted: false}};
+        tables.users = {[owner.id]: {...owner, isProfileCompleted: false}};
         render(<App/>);
 
         await waitFor(() => expect(window.location.pathname).toBe("/create-profile"));
@@ -244,7 +226,7 @@ describe("Kidsync application", () => {
     });
 
     test("waits for the requested profile record to load", () => {
-        tables["/dependents"] = undefined;
+        tables.dependents = undefined;
         window.history.replaceState({}, "", "/dependents/child-id");
         render(<App/>);
 
@@ -252,23 +234,12 @@ describe("Kidsync application", () => {
         expect(screen.queryByRole("button", {name: "Emergency Information"})).toBeNull();
     });
 
-    test("shows a profile read error without rendering its sections", () => {
-        useDbData.mockImplementation((path) => [tables[path],
-            path === "/dependents" ? new Error("Offline") : null,
-        ]);
-        window.history.replaceState({}, "", "/dependents/child-id");
-        render(<App/>);
-
-        expect(screen.getByRole("alert").textContent).toMatch(/could not load/i);
-        expect(screen.queryByRole("button", {name: "Emergency Information"})).toBeNull();
-    });
-
     test.each(["missing", "not-owned"])(
         "returns an unavailable durable owner profile to the list (%s)", async (kind) => {
             if (kind === "missing") {
-                tables["/dependents"] = {};
+                tables.dependents = {};
             } else {
-                tables["/users"][owner.id] = {...owner, dependents: []};
+                tables.users[owner.id] = {...owner, dependents: undefined};
             }
             window.history.replaceState({}, "", "/dependents/child-id");
             render(<App/>);
@@ -279,7 +250,7 @@ describe("Kidsync application", () => {
     );
 
     test("opens emergency-only client access from current grants", () => {
-        tables["/users"][caretaker.id] = caretaker;
+        tables.users[caretaker.id] = caretaker;
         __setAuthUser({uid: caretaker.id});
         window.history.replaceState({}, "", "/clients/child-id?view=emergency");
         render(<App/>);
@@ -292,16 +263,16 @@ describe("Kidsync application", () => {
     });
 
     test("updates client sections when current grants change", () => {
-        tables["/users"][caretaker.id] = {...caretaker,
-            clients: [{id: dependent.id, permissions: ["emergency", "basic"]}],
+        tables.users[caretaker.id] = {...caretaker,
+            clients: {[dependent.id]: {permissions: {emergency: true, basic: true}}},
         };
         __setAuthUser({uid: caretaker.id});
         window.history.replaceState({}, "", "/clients/child-id");
         const {rerender} = render(<App/>);
         expect(screen.getByRole("button", {name: "Basic Information"})).toBeDefined();
 
-        tables["/users"][caretaker.id] = {...caretaker,
-            clients: [{id: dependent.id, permissions: ["emergency"]}],
+        tables.users[caretaker.id] = {...caretaker,
+            clients: {[dependent.id]: {permissions: {emergency: true}}},
         };
         rerender(<App/>);
 
@@ -310,21 +281,13 @@ describe("Kidsync application", () => {
     });
 
     test("rejects a revoked client link", async () => {
-        tables["/users"][caretaker.id] = {...caretaker, clients: []};
+        tables.users[caretaker.id] = {...caretaker, clients: undefined};
         __setAuthUser({uid: caretaker.id});
         window.history.replaceState({}, "", "/clients/child-id");
         render(<App/>);
 
         await waitFor(() => expect(window.location.pathname).toBe("/clients"));
         expect(screen.getByRole("alert").textContent).toMatch(/profile could not be opened/i);
-    });
-
-    test("accepts keyed owner links for durable profile access", () => {
-        tables["/users"][owner.id] = {...owner, dependents: {3: dependent.id}};
-        window.history.replaceState({}, "", "/dependents/child-id");
-        render(<App/>);
-
-        expect(screen.getByRole("button", {name: "Emergency Information"})).toBeDefined();
     });
 
     test("shows the signed-in owner's child on Home", () => {

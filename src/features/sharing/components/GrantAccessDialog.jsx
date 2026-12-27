@@ -5,9 +5,9 @@ import {useMediaQuery} from "@mantine/hooks";
 import {useGrantAccess} from "../hooks/useGrantAccess";
 import {RELATIONSHIPS} from "../model/access";
 
-const GrantAccessDialog = ({dependent, emailToID, opened, onClose}) => {
+const GrantAccessDialog = ({dependent, opened, onClose}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
-    const {grant, isSubmitting} = useGrantAccess({dependent, emailToID});
+    const {grant, isSubmitting} = useGrantAccess({dependent});
     const form = useForm({
         initialValues: {email: "", accessGranted: ["emergency"], relationship: "", otherRelationship: ""},
     });

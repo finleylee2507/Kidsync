@@ -1,11 +1,7 @@
 import React from "react";
 import LoadingState from "./LoadingState";
-import ErrorState from "./ErrorState";
 
-const AsyncContent = ({loading, error, children}) => {
-    if (error) {
-        return <ErrorState/>;
-    }
+const AsyncContent = ({loading, children}) => {
     if (loading) {
         return <LoadingState/>;
     }

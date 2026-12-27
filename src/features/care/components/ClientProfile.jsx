@@ -24,7 +24,11 @@ const ClientProfile = ({client, permissions, showEmergency, onBack}) => {
             ) : (
                 <Accordion multiple variant="separated" defaultValue={["emergency"]} radius="md">
                     {showEmergency && (
-                        <DetailSection value="emergency" title="Emergency Information">
+                        <DetailSection
+                            value="emergency"
+                            title="Emergency Information"
+                            hasAccess={permissions.includes("emergency")}
+                        >
                             <EmergencyDetails record={client}/>
                         </DetailSection>
                     )}

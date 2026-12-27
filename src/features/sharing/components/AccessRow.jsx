@@ -1,18 +1,18 @@
 import React, {useState} from "react";
 import {Button, Checkbox, Divider, Grid, Group, Modal, SimpleGrid, Text} from "@mantine/core";
 import {useForm} from "@mantine/form";
-import {useSession} from "../../../hooks/useSession";
+import {useDbData} from "../../../hooks/useDbData";
 import {useManageAccess} from "../hooks/useManageAccess";
-import {formatRelationship} from "../model/access";
+import {formatRelationship, toPermissionList} from "../model/access";
 
-const AccessRow = ({caretaker, dependent, onRevoked}) => {
-    const {allUsers} = useSession();
+const AccessRow = ({caretakerId, link, dependent, onRevoked}) => {
+    const [savedName] = useDbData(`/users/${caretakerId}/displayName`);
+    const displayName = savedName || "this person";
     const [confirming, setConfirming] = useState(false);
-    const {updatePermissions, revokeAccess, isUpdating, isTerminating} = useManageAccess({dependent, caretaker});
+    const {updatePermissions, revokeAccess, isUpdating, isTerminating} = useManageAccess({dependent, caretakerId, link});
     const busy = isUpdating || isTerminating;
-    const {displayName} = allUsers[caretaker.id];
     const form = useForm({
-        initialValues: {permissions: caretaker.permissions},
+        initialValues: {permissions: toPermissionList(link.permissions)},
     });
 
     const terminate = async () => {
@@ -31,7 +31,7 @@ const AccessRow = ({caretaker, dependent, onRevoked}) => {
                 <Grid>
                     <Grid.Col xs={4}>
                         <Text fw={600}>{displayName}</Text>
-                        <Text fz="sm" c="dimmed">{formatRelationship(caretaker.relationship)}</Text>
+                        <Text fz="sm" c="dimmed">{formatRelationship(link.relationship)}</Text>
                     </Grid.Col>
                     <Grid.Col xs={8}>
                         <Checkbox.Group label="What they can see" {...form.getInputProps("permissions")}>

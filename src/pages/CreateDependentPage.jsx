@@ -5,10 +5,10 @@ import {useSession} from "../hooks/useSession";
 import {paths} from "../routes/paths";
 
 const CreateDependentPage = () => {
-    const {user, allUsers} = useSession();
+    const {user} = useSession();
     const navigate = useNavigate();
 
-    return <DependentProfileEditor user={user} allUsers={allUsers}
+    return <DependentProfileEditor user={user}
         onSaved={() => navigate(paths.dependents)} onReturn={() => navigate(paths.dependents)}/>;
 };
 

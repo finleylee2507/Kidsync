@@ -20,7 +20,6 @@ vi.mock("../../../../../services/firebase/storage", async () => (await import(".
 vi.mock("../../../../../hooks/useDbData", async () => (await import("../../../../../tests/firebaseMock")).firebaseMock);
 
 const user = {uid: owner.id};
-const allUsers = {[owner.id]: owner};
 
 const createDeferred = () => {
     let resolve;
@@ -39,7 +38,7 @@ const renderReview = async (forms) => {
             <ToastContainer/>
             <Routes>
                 <Route path="/review"
-                    element={<ReviewStep forms={forms} user={user} allUsers={allUsers} prevStep={vi.fn()}/>}/>
+                    element={<ReviewStep forms={forms} user={user} prevStep={vi.fn()}/>}/>
                 <Route path="/dependents" element={<div>Dependents page</div>}/>
             </Routes>
         </MemoryRouter>
@@ -105,7 +104,7 @@ describe("ReviewStep save flow (create)", () => {
         const onSaved = vi.fn();
         const forms = hydrateForms(dependent);
         forms.documents.immunizationFile = new File(["x"], "shots.pdf", {type: "application/pdf"});
-        const {result, unmount} = renderHook(() => useDependentSave({user, allUsers, onSaved}));
+        const {result, unmount} = renderHook(() => useDependentSave({user, onSaved}));
 
         let saving;
         act(() => {
@@ -135,7 +134,7 @@ describe("ReviewStep save flow (create)", () => {
         const dismiss = vi.spyOn(toast, "dismiss");
         const update = vi.spyOn(toast, "update");
         const onSaved = vi.fn();
-        const {result, unmount} = renderHook(() => useDependentSave({user, allUsers, onSaved}));
+        const {result, unmount} = renderHook(() => useDependentSave({user, onSaved}));
 
         let saving;
         await act(async () => {
