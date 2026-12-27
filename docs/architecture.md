@@ -69,6 +69,10 @@ Downside: contributors need Java.
 **In-app notifications instead of texts or email.** They need no server, secret key or paid service. A failed
 notification never blocks the action that caused it. Downside: people only see them while Kidsync is open.
 
+**A new sample family for every visitor.** "Explore as a parent" creates two throwaway accounts and signs the visitor in
+(`src/helpers/demo.js`). The same rules protect them as anyone else, and visitors can't change each other's family. Downside:
+the accounts are never cleaned up.
+
 ## Known limits
 
 - **Emails aren't verified.** Someone could sign up with another person's email before they do, and receive what is shared

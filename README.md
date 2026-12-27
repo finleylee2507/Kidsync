@@ -85,7 +85,10 @@ You need Node 18+ and Java 11+ (the emulators run on Java).
 
 ### Trying it out
 
-Sign up with any made-up email (e.g. `parent@example.test`), sign in, fill in your profile and add a child.
+The quickest way: on the sign-in page, choose **Explore as a parent** or **Explore as a caretaker**. It opens a sample
+family that only you can see, and the bar at the top switches between the two people.
+
+To use your own accounts instead, sign up with any made-up email (e.g. `parent@example.test`), sign in, fill in your profile and add a child.
 
 To see the caretaker side, sign up a second made-up account. Share the child with it from
 Manage Access > Share with someone, then sign in as that account and open Shared with Me.
