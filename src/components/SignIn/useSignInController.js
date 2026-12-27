@@ -5,12 +5,13 @@ import {getAccountError, getDestination, getProviderNotice, getStatusMessage} fr
 import {useAccountSync} from "./useAccountSync";
 
 // Everything the sign-in page shows and does. The page redirects when `destination` is set.
-export const useSignInController = () => {
+// `isPaused` is on while the sample family is created: those accounts are signed in before they have a profile.
+export const useSignInController = ({isPaused}) => {
     const {user, profile, profileError} = useSession();
     const [signIn, setSignIn] = useState({method: null, error: ""});
 
-    const isLoadingProfile = Boolean(user) && profile === undefined && !profileError;
-    const isReady = Boolean(user) && !isLoadingProfile && !profileError;
+    const isLoadingProfile = Boolean(user) && !isPaused && profile === undefined && !profileError;
+    const isReady = Boolean(user) && !isPaused && !isLoadingProfile && !profileError;
     const {sync, pendingTask, retryIfFailed, dismissError, continueAnyway} = useAccountSync({user, profile, isReady});
 
     const runSignIn = async (method, attempt) => {
@@ -33,7 +34,7 @@ export const useSignInController = () => {
     return {
         destination: getDestination({user, profile, isReady, sync, pendingTask}),
         pendingSignIn: signIn.method,
-        isBusy: signIn.method !== null || Boolean(pendingTask),
+        isBusy: isPaused || signIn.method !== null || Boolean(pendingTask),
         hasDataError: Boolean(profileError),
         alertMessage: signIn.error || getAccountError(sync),
         providerNotice: getProviderNotice(sync),

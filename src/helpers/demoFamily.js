@@ -1,3 +1,5 @@
+import {paths} from "../routes/paths";
+
 // The sample family people meet when they explore Kidsync without an account.
 // It's the same family as in the demo video. The portraits are in public/demo/.
 
@@ -17,6 +19,9 @@ export const DEMO_PEOPLE = {
         profilePic: "/demo/sam.svg",
     },
 };
+
+// Where each person starts: the page that shows Leo.
+export const DEMO_PAGES = {parent: paths.dependents, caretaker: paths.clients};
 
 const MAYAS_CONTACT = {
     emergencyContactName: DEMO_PEOPLE.parent.displayName,

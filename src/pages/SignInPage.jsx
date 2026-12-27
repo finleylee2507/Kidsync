@@ -1,10 +1,11 @@
 import React from "react";
 import {Navigate} from "react-router-dom";
-import {useSignInController, SignInForm, SignInHero} from "../components/SignIn";
+import {useExplore, useSignInController, SignInForm, SignInHero} from "../components/SignIn";
 import styles from "../styles/Auth.module.css";
 
 const SignInPage = () => {
-    const signIn = useSignInController();
+    const explore = useExplore();
+    const signIn = useSignInController({isPaused: Boolean(explore.startingRole)});
 
     if (signIn.destination) {
         return <Navigate to={signIn.destination}/>;
@@ -12,7 +13,7 @@ const SignInPage = () => {
 
     return (
         <div className={styles.bigContainer}>
-            <SignInHero/>
+            <SignInHero explore={explore} isSigningIn={signIn.isBusy}/>
             <div className={styles.signInColumn} id="signInColumn">
                 <SignInForm signIn={signIn}/>
             </div>
