@@ -1,6 +1,6 @@
 import React from "react";
 import {useLocation} from "react-router-dom";
-import AsyncContent from "../components/AsyncContent";
+import {AsyncContent} from "../components/common";
 import SharedChildrenList from "../components/SharedChildrenList";
 import {useSharedChildren} from "../hooks/useSharedChildren";
 import {useSession} from "../hooks/useSession";

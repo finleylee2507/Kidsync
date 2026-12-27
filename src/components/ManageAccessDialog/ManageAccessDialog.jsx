@@ -2,7 +2,7 @@ import React from "react";
 import {Modal} from "@mantine/core";
 import {useMediaQuery} from "@mantine/hooks";
 import AccessRow from "./AccessRow";
-import EmptyState from "../EmptyState";
+import {EmptyState} from "../common";
 import emptyState from "../../assets/images/empty_state4.png";
 
 const ManageAccessDialog = ({dependent, opened, onClose}) => {

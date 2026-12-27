@@ -1,6 +1,6 @@
 import React, {Component} from "react";
 import {Button, Container, Flex, Image, Text} from "@mantine/core";
-import errorImage from "../assets/images/error-image.jpeg";
+import errorImage from "../../assets/images/error-image.jpeg";
 
 class ErrorBoundary extends Component {
     constructor(props) {

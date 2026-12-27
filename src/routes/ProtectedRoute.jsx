@@ -1,8 +1,7 @@
 import React from "react";
 import {Navigate, Outlet} from "react-router-dom";
 import {useSession} from "../hooks/useSession";
-import LoadingState from "../components/LoadingState";
-import ErrorState from "../components/ErrorState";
+import {ErrorState, LoadingState} from "../components/common";
 import {paths} from "./paths";
 
 const ProtectedRoute = ({allowIncompleteProfile = false, children}) => {
