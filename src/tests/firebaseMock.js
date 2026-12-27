@@ -45,6 +45,7 @@ export const firebaseMock = {
         const values = Object.fromEntries(paths.map((path) => [path, useDbData(path)?.[0]]));
         return {values, loading: Object.values(values).includes(undefined)};
     },
+    getSignedInUserId: vi.fn(),
     signOut: vi.fn(),
     signInWithEmail: vi.fn(),
     signInWithGoogle: vi.fn(),
