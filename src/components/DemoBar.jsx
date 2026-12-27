@@ -54,7 +54,10 @@ const DemoBar = () => {
                     Switch to {otherRole}
                 </Button>
                 <Button size="xs" variant="subtle" disabled={isBusy} onClick={exit}
-                    sx={{color: "white", "&:hover": {backgroundColor: "rgba(255, 255, 255, 0.15)"}}}>
+                    sx={(theme) => ({
+                        color: "white",
+                        "&:not([data-disabled])": theme.fn.hover({backgroundColor: "rgba(255, 255, 255, 0.15)"}),
+                    })}>
                     Exit
                 </Button>
             </Group>
