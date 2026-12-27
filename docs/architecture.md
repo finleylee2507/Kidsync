@@ -22,18 +22,42 @@ including the person who saved it.
 
 ## Sharing
 
-A share is stored twice: in the child's `caretakers` list, which the parent manages, and in the caretaker's `clients`
-list, which decides what the caretaker sees. Each copy holds the relationship and the allowed sections. **The two must
-always match**, so granting, changing and removing access each write both.
+A share is stored twice: under the child's `caretakers` and under the caretaker's `clients`. Each copy holds the
+relationship and the allowed sections. **The two must always match**, so both are saved in one write: Firebase saves all of
+it or none.
+
+The two copies have different jobs. The rules trust only `caretakers`. `clients` tells the caretaker's app what to load.
+
+## Who can see what
+
+The app talks straight to Firebase, so `database.rules.json` and `storage.rules` are what protect the data. For example, Maya
+shares Leo with Sam, but not his school details:
+
+```
+dependents/leo/caretakers/sam: { relationship: "babysitter", permissions: { emergency: true } }
+```
+
+- **Sam's app** asks for `dependents/leo/emergency` and gets it. Asking for `dependents/leo/education` is refused.
+- **Every caretaker** can also see the child's name and photo.
+- **Only Maya**, saved as Leo's `creator`, can change his profile or who sees it.
+- **When Maya removes Sam**, Firebase stops his open connections to Leo's data right away.
+- **Files** sit in the uploader's own folder. Caretakers open them through links saved in the child's `documents`.
+
+`integration/tests/access-rules.integration.js` tries these as a parent, a caretaker and a stranger.
 
 ## Decisions
 
 **React Context instead of a state library.** Firebase already keeps the data live, so the app only has to share the
-session. Downside: any change to a user record re-renders everything that uses the session.
+session. Downside: any change to your own user record re-renders everything that uses the session.
 
-**Access stored on both sides.** Each screen can read the list it needs without searching the other table. Downside: the
-two writes happen one after the other, so a failure in between leaves them different until the user retries. A single
-multi-path update would fix this.
+**Access stored on both sides.** Each screen can read what it needs without searching the other table. Downside: every
+change to sharing has to go through `src/services/firebase/sharing.js`, or the copies stop matching.
+
+**Lookups by id instead of lists.** Permissions are saved as `{emergency: true}`, not `["emergency"]`, because Firebase
+rules can't search a list. Downside: the checkboxes need a list, so the app converts between the two.
+
+**Each section loads on its own.** A caretaker's app opens one connection per shared section, so nothing extra reaches their
+browser. Downside: more code than loading the whole child.
 
 **Local emulators by default.** `npm run dev` never touches the real project, and a live build needs an explicit opt-in.
 Downside: contributors need Java.
@@ -43,8 +67,10 @@ notification never blocks the action that caused it. Downside: people only see t
 
 ## Known limits
 
-- **Access is not enforced by the database.** Hidden sections are hidden only on screen, and the rules let any signed-in
-  user read and write all data. Stricter rules alone would break the app, because it loads the full `users`, `dependents`
-  and `emailToID` tables. It first needs to load only the records each person may see. This has to be done before real
-  families use it.
+- **Emails aren't verified.** Someone could sign up with another person's email before they do, and receive what is shared
+  with that email.
+- **Emails can be checked one at a time.** Any signed-in user can see whether an email has an account, and that person's name.
+- **Document links outlive access.** Someone who saved a link can still open the file after losing access.
+- **A caretaker can't leave a share.** Only the parent can remove it, so a stranger can clutter someone's list with children.
+- **Uploads have no size or type limit**, and deleting a child doesn't delete its files.
 - **Notifications are never deleted.** The bell shows the latest 20 but loads them all.

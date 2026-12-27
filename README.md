@@ -56,10 +56,11 @@ tells parents when a caretaker picks their child up, drops them off or opens the
 
 ## Known limitations
 
-- Sections a caretaker isn't allowed to see are hidden in the UI, but the database rules don't enforce this yet.
-  Production use would need proper server-side authorization.
-- Sharing writes to two records one after the other. If the second write fails, the user needs to retry.
-- Uploaded files aren't stored per owner yet.
+- Emails aren't verified, so someone could sign up with another person's email before they do.
+- Any signed-in user can check whether an email has an account, and see that person's name.
+- Someone who saved a document's link can still open it after losing access.
+- A caretaker can't remove a child someone shared with them. Only the parent can.
+- Uploads have no size or type limit, and deleting a child doesn't delete its files.
 - Google sign-in hasn't been tested against a live Google account yet.
 
 ## Local development
@@ -100,17 +101,16 @@ Everything is wiped when the emulators stop. To keep your data between runs, sta
 npm run emulators -- --import local/data --export-on-exit local/data
 ```
 
+Data saved before the access rules were added has an older shape and won't load. Delete `local/data` and start again.
+
 `npm run emulators` uses `firebase.json` and the same `database.rules.json` and `storage.rules` that get deployed
 to the real project.
 
 ### Tests
 
 - `npm test` runs the unit tests. No emulators needed.
-- `npm run test:integration` runs the Firebase service code against the emulators. It needs the emulators started
-  with the test config instead, whose rules block writes on purpose:
-  ```sh
-  npx --yes --registry=https://registry.npmjs.org firebase-tools@13.35.1 emulators:start --project demo-kidsync --only auth,database,storage --config firebase.emulators.json
-  ```
+- `npm run test:integration` checks who can read and change what, as a parent, a caretaker and a stranger. Start the
+  emulators first with `npm run emulators`.
 
 ## Team
 

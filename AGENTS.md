@@ -8,7 +8,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing how data is st
 - `npm run emulators`: start local Auth, Database and Storage (needs Java 11+). Keep it running
 - `npm run dev`: start the app at http://localhost:5173, connected to the emulators
 - `npm test`: unit tests, no emulators needed
-- `npm run test:integration`: Firebase service tests. They need different emulator settings, see "Tests" in the README
+- `npm run test:integration`: access rule tests, with the emulators running. Run them after changing the rules or `src/services/firebase`
 - `npm run build`: production build
 
 ## Limits
@@ -21,7 +21,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing how data is st
 ## Code
 
 - Only `src/services/firebase/` may import the Firebase SDK. Database and storage writes there return a success value instead of throwing, so check it.
-- Read live data with `useDbData`.
+- Read live data with `useDbData`, or `useDbPaths` for several paths. Load only what this person may see: the rules refuse whole tables.
 - Pages in `src/pages/` stay thin. Feature code goes in `src/features/<name>/`, split into `components`, `hooks` and `model` (plain functions, no React).
 - Colors, corner radius and heading font come from `src/styles/theme.js`.
 - Prefer a few direct functions over new layers or generic helpers.
@@ -32,4 +32,4 @@ Read [docs/architecture.md](docs/architecture.md) before changing how data is st
 
 1. Try the change in the browser against the emulators. For anything shared, open a parent and a caretaker in two separate browser profiles.
 2. Update the tests next to the code, in its `tests/` folder. Add new ones for real risks, not for coverage.
-3. Run `npm test` and `npm run build`.
+3. Run `npm test`, `npm run test:integration` and `npm run build`.
