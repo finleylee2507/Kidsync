@@ -1,8 +1,9 @@
 import React from "react";
+import ExploreButtons from "./ExploreButtons";
 import styles from "../../styles/Auth.module.css";
 import landingImage from "../../assets/images/Group6195.png";
 
-const SignInHero = () => {
+const SignInHero = ({explore, isSigningIn}) => {
     return (
         <div className={styles.leftContainer}>
             <div className={styles.scrollIndicatorContainer}>
@@ -29,6 +30,7 @@ const SignInHero = () => {
                     all parties have the most updated information to care for your
                     child.{" "}
                 </p>
+                <ExploreButtons {...explore} disabled={isSigningIn}/>
             </div>
         </div>
     );

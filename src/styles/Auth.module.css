@@ -38,7 +38,7 @@
 .heroImage {
     display: block;
     max-width: 100%;
-    max-height: 65vh;
+    max-height: 46vh;
     margin: 0 auto;
     padding-top: 2rem;
 }
@@ -69,6 +69,21 @@
     padding-top: 0.1rem;
     padding-bottom: 0.1rem;
     text-align: left;
+}
+
+.explore {
+    margin-top: 24px;
+    padding-right: 2rem;
+}
+
+.exploreButton {
+    height: 52px;
+    padding: 0 24px 0 6px;
+    font-size: 16px;
+}
+
+.exploreButtonContent {
+    justify-content: flex-start;
 }
 
 .signInColumn {
@@ -174,6 +189,10 @@
     .heroParagraph {
         margin-top: 30px;
         font-size: 15px;
+    }
+
+    .exploreButton {
+        width: 100%;
     }
 
     .heroImageContainer {

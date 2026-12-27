@@ -3,13 +3,18 @@ import {Button, Checkbox, Group, Modal, Radio, SimpleGrid, Stack, Text, TextInpu
 import {useForm} from "@mantine/form";
 import {useMediaQuery} from "@mantine/hooks";
 import {useGrantAccess} from "./useGrantAccess";
+import {useSession} from "../../hooks/useSession";
 import {RELATIONSHIPS} from "../../helpers/access";
+import {getDemoCaretakerEmail, getDemoRole} from "../../helpers/demo";
 
 const GrantAccessDialog = ({dependent, opened, onClose}) => {
     const isMobile = useMediaQuery("(max-width:850px)");
     const {grant, isSubmitting} = useGrantAccess({dependent});
+    const {profile} = useSession();
+    // Visitors can't know the sample caretaker's email, so fill it in for them.
+    const suggestedEmail = getDemoRole(profile.email) ? getDemoCaretakerEmail() : "";
     const form = useForm({
-        initialValues: {email: "", accessGranted: ["emergency"], relationship: "", otherRelationship: ""},
+        initialValues: {email: suggestedEmail, accessGranted: ["emergency"], relationship: "", otherRelationship: ""},
     });
 
     const close = () => {

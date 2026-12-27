@@ -6,6 +6,8 @@ import {auth} from "./client";
 
 export const subscribeToAuth = (onUser) => onAuthStateChanged(auth, onUser);
 
+export const getSignedInUserId = () => auth.currentUser?.uid;
+
 export const signInWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
     provider.addScope("email");
