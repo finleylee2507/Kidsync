@@ -26,7 +26,7 @@ const ExploreButtons = ({explore, startingRole, hasFailed, disabled}) => (
             {BUTTONS.map(({role, label}) => (
                 <Button
                     key={role}
-                    className={styles.exploreButton}
+                    classNames={{root: styles.exploreButton, inner: styles.exploreButtonContent}}
                     variant="light"
                     radius="xl"
                     leftIcon={<Avatar src={DEMO_PEOPLE[role].profilePic} alt="" size={40} radius="xl"/>}

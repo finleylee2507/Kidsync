@@ -1,5 +1,5 @@
 // Runs against the emulators and the real rules, like access-rules.integration.js.
-import {afterAll, beforeAll, expect, test} from "vitest";
+import {afterAll, beforeAll, expect, test, vi} from "vitest";
 import {deleteApp} from "firebase/app";
 import {get, goOffline, ref} from "firebase/database";
 import {auth, database} from "../../src/services/firebase/client";
@@ -10,6 +10,12 @@ const read = async (path) => (await get(ref(database, path))).val();
 beforeAll(() => {
     // Stop here if the config ever points at a real project.
     expect(auth.app.options.projectId).toBe("demo-kidsync");
+
+    const saved = new Map();
+    vi.stubGlobal("localStorage", {
+        getItem: (key) => saved.get(key) ?? null,
+        setItem: (key, value) => saved.set(key, value),
+    });
 });
 
 afterAll(async () => {

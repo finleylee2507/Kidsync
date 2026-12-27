@@ -82,6 +82,10 @@
     font-size: 16px;
 }
 
+.exploreButtonContent {
+    justify-content: flex-start;
+}
+
 .signInColumn {
     display: flex;
     flex-direction: column;

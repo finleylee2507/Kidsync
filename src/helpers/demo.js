@@ -9,6 +9,11 @@ import {createNotification} from "./notifications";
 
 const EMAIL_DOMAIN = "demo.kidsync.example";
 
+// Both throwaway sign-ins stay in this browser, so the visitor can switch between the two people.
+const STORAGE_KEY = "kidsync-demo-accounts";
+
+const readAccounts = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+
 const stopIfFailed = (succeeded) => {
     if (!succeeded) {
         throw new Error("Couldn't set up the sample family.");
@@ -28,7 +33,7 @@ const createPerson = async (role, familyId) => {
     const profile = {...details, id, email, isThirdParty: false, isProfileCompleted: true};
     stopIfFailed(await addNewUser(profile, toEmailKey(email), id));
 
-    return {profile, password};
+    return {profile, account: {email, password}};
 };
 
 const addChild = async (details, parentId) => {
@@ -36,6 +41,27 @@ const addChild = async (details, parentId) => {
     stopIfFailed(await addNewDependent(child, child.id, parentId));
 
     return child;
+};
+
+// "parent", "caretaker", or null for people with their own account.
+export const getDemoRole = (email) => {
+    const accounts = readAccounts();
+
+    return Object.keys(accounts).find((role) => accounts[role].email === email) ?? null;
+};
+
+export const getDemoCaretakerEmail = () => readAccounts().caretaker?.email ?? "";
+
+export const switchDemoRole = async (role) => {
+    const {email, password} = readAccounts()[role];
+    const [isSignedIn] = await signInWithEmail(email, password);
+
+    return isSignedIn;
+};
+
+export const endDemo = async () => {
+    await signOut();
+    localStorage.removeItem(STORAGE_KEY);
 };
 
 // Every visitor gets their own family, so nobody can change what someone else sees.
@@ -51,9 +77,10 @@ export const startDemo = async (role) => {
         stopIfFailed(await saveAccess({childId: leo.id, caretakerId: sam.profile.id, link: SAMS_ACCESS}));
         await addNotification(sam.profile.id, createNotification("shared", maya.profile, leo));
 
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({parent: maya.account, caretaker: sam.account}));
+
         if (role === "caretaker") {
-            const [isSignedIn] = await signInWithEmail(sam.profile.email, sam.password);
-            stopIfFailed(isSignedIn);
+            stopIfFailed(await switchDemoRole(role));
         }
 
         return true;
