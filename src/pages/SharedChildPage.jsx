@@ -1,6 +1,6 @@
 import React from "react";
 import {Navigate, useNavigate, useParams, useSearchParams} from "react-router-dom";
-import AsyncContent from "../components/AsyncContent";
+import {AsyncContent} from "../components/common";
 import SharedChildProfile from "../components/SharedChildProfile";
 import {useSharedChildren} from "../hooks/useSharedChildren";
 import {resolveSharedChild} from "../helpers/childSelectors";

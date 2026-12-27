@@ -1,6 +1,5 @@
 import React from "react";
-import CardGrid from "./CardGrid";
-import EmptyState from "./EmptyState";
+import {CardGrid, EmptyState} from "./common";
 import MyChildCard from "./MyChildCard";
 import emptyState from "../assets/images/empty_state1.png";
 

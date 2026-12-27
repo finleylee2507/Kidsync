@@ -1,8 +1,5 @@
 import React from "react";
-import CardGrid from "./CardGrid";
-import EmptyState from "./EmptyState";
-import RouteNotice from "./RouteNotice";
-import SectionHeading from "./SectionHeading";
+import {CardGrid, EmptyState, RouteNotice, SectionHeading} from "./common";
 import SharedChildCard from "./SharedChildCard";
 import emptyState from "../assets/images/empty_state3.png";
 import {selectSharedChildIDs} from "../helpers/childSelectors";

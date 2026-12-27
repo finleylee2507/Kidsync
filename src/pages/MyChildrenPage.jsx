@@ -1,9 +1,7 @@
 import React, {useState} from "react";
 import {Button} from "@mantine/core";
 import {useLocation, useNavigate} from "react-router-dom";
-import AsyncContent from "../components/AsyncContent";
-import RouteNotice from "../components/RouteNotice";
-import SectionHeading from "../components/SectionHeading";
+import {AsyncContent, RouteNotice, SectionHeading} from "../components/common";
 import MyChildrenList from "../components/MyChildrenList";
 import DeleteChildDialog from "../components/DeleteChildDialog";
 import GrantAccessDialog from "../components/GrantAccessDialog";

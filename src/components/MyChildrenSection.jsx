@@ -1,9 +1,7 @@
 import React from "react";
 import {Button} from "@mantine/core";
 import {Link} from "react-router-dom";
-import CardGrid from "./CardGrid";
-import EmptyState from "./EmptyState";
-import SectionHeading from "./SectionHeading";
+import {CardGrid, EmptyState, SectionHeading} from "./common";
 import MyChildCard from "./MyChildCard";
 import emptyState from "../assets/images/empty_state1.png";
 import {selectMyChildIDs} from "../helpers/childSelectors";

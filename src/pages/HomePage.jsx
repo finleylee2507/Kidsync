@@ -1,6 +1,6 @@
 import React from "react";
 import {Space} from "@mantine/core";
-import AsyncContent from "../components/AsyncContent";
+import {AsyncContent} from "../components/common";
 import MyChildrenSection from "../components/MyChildrenSection";
 import InCareSection from "../components/InCareSection";
 import {useSharedChildren} from "../hooks/useSharedChildren";

@@ -1,7 +1,7 @@
 import React from "react";
 import {Container, Text} from "@mantine/core";
 import {Link} from "react-router-dom";
-import {paths} from "../routes/paths";
+import {paths} from "../../routes/paths";
 
 const ErrorState = () => (
     <Container py="xl" role="alert">

@@ -13,7 +13,8 @@ screen  <-  useDbData  <-  live subscription  <------+
 
 - `src/pages`: one file per route. Loads data and puts components together.
 - `src/components`: everything you see. `MyChild...` is the parent's side, `SharedChild...` is the caretaker's, and `Child...`
-  is used by both. A component with extra files has its own folder, such as `ChildForm`.
+  is used by both. A component with extra files has its own folder, such as `ChildForm`. `common` holds general
+  pieces, such as `EmptyState`.
 - `src/hooks`: shared React logic, such as loading your children.
 - `src/helpers`: shared rules with no React, such as permissions. `src/utils` has general functions, such as dates.
 - `src/services/firebase`: the only code that imports the Firebase SDK.

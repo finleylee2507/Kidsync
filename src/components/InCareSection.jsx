@@ -1,7 +1,5 @@
 import React from "react";
-import CardGrid from "./CardGrid";
-import EmptyState from "./EmptyState";
-import SectionHeading from "./SectionHeading";
+import {CardGrid, EmptyState, SectionHeading} from "./common";
 import SharedChildCard from "./SharedChildCard";
 import emptyState from "../assets/images/empty_state2.png";
 import {selectInCareIDs} from "../helpers/childSelectors";

@@ -24,6 +24,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing how data is st
 - Read live data with `useDbData`, or `useDbPaths` for several paths. Load only what this person may see: the rules refuse whole tables.
 - Where code goes: whole screens in `src/pages/`, anything you see in `src/components/`, shared React logic in `src/hooks/`, plain functions about Kidsync in `src/helpers/`, general ones in `src/utils/`.
 - A component gets its own folder only when it has extra files, such as a hook only it uses. Its `index.js` exports what the rest of the app may use. Files inside the folder import each other directly, not through `index.js`.
+- `src/components/common/` holds pieces that know nothing about children or accounts, such as `EmptyState`.
 - Names say whose side a file is on: `MyChild...` for the parent, `SharedChild...` for the caretaker, `Child...` for both.
 - Colors, corner radius and heading font come from `src/styles/theme.js`.
 - Prefer a few direct functions over new layers or generic helpers.
