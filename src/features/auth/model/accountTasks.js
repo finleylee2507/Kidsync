@@ -10,7 +10,7 @@ export const getAccountTask = (uid) => {
     return accountTasks.get(uid);
 };
 
-export const startAccountTask = (uid, kind, runTask) => {
+const startAccountTask = (uid, kind, runTask) => {
     const promise = Promise.resolve()
         .then(runTask)
         .then((result) => result === true)
@@ -25,7 +25,7 @@ export const startAccountTask = (uid, kind, runTask) => {
     return entry;
 };
 
-export const provisionProfile = (user) => {
+const provisionProfile = (user) => {
     const isThirdParty = isAuthenticatedThroughThirdParty(user);
     const newUser = {
         displayName: isThirdParty ? user.displayName || "" : "",
@@ -40,7 +40,7 @@ export const provisionProfile = (user) => {
 };
 
 // Existing email/password user signing in with Google for the first time.
-export const recordThirdPartyProvider = (user, profile) => {
+const recordThirdPartyProvider = (user, profile) => {
     const providerFields = {
         isThirdParty: true,
         providerPhotoURL: user.photoURL,
@@ -48,4 +48,23 @@ export const recordThirdPartyProvider = (user, profile) => {
     };
 
     return updateUser(providerFields, user.uid);
+};
+
+export const needsProviderUpdate = (user, profile) => {
+    const isNewToThirdParty = isAuthenticatedThroughThirdParty(user) && !profile.isThirdParty;
+
+    return Boolean(profile.isProfileCompleted) && isNewToThirdParty;
+};
+
+// Returns null when the account is already up to date.
+export const startNeededTask = (user, profile) => {
+    if (!profile) {
+        return startAccountTask(user.uid, "provision", () => provisionProfile(user));
+    }
+
+    if (needsProviderUpdate(user, profile)) {
+        return startAccountTask(user.uid, "provider", () => recordThirdPartyProvider(user, profile));
+    }
+
+    return null;
 };

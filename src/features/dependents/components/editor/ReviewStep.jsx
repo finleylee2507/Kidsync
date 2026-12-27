@@ -9,7 +9,6 @@ const displayText = (value) => {
     return value.trim() ? value : "N/A";
 };
 
-
 const ReviewField = ({label, children}) => (
     <div>
         <Text fz="sm" fw={600} c="dimmed">{label}</Text>
@@ -21,9 +20,11 @@ const FileValue = ({file, previewUrl, storedFile}) => {
     if (file) {
         return <Anchor href={previewUrl} target="_blank">{file.name}</Anchor>;
     }
+
     if (isStoredFile(storedFile)) {
         return <Anchor href={storedFile.fileLink} target="_blank">{storedFile.fileName}</Anchor>;
     }
+
     return "Not Uploaded";
 };
 

@@ -35,10 +35,9 @@ const SignUpPage = () => {
         const [succeeded, error] = await createUserAccountWithEmail(email, password);
 
         if (!succeeded) {
-            let message = "Something went wrong. Please try again!";
-            if (error.code === "auth/email-already-in-use") {
-                message = "Email is already in use.";
-            }
+            const isEmailTaken = error.code === "auth/email-already-in-use";
+            const message = isEmailTaken ? "Email is already in use." : "Something went wrong. Please try again!";
+
             setAlert({successful: false, message});
             setIsSubmitting(false);
             return;

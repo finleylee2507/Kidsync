@@ -12,13 +12,13 @@ export const useManageAccess = ({dependent, caretakerId, link}) => {
         const succeeded = await write();
         setOperation(null);
 
-        if (succeeded) {
-            toast.success(successMessage);
-        } else {
+        if (!succeeded) {
             toast.error("Something went wrong. Please try again.");
+            return false;
         }
 
-        return succeeded;
+        toast.success(successMessage);
+        return true;
     };
 
     const updatePermissions = (sections) => run("update", () => {

@@ -11,18 +11,23 @@ const ProtectedRoute = ({allowIncompleteProfile = false, children}) => {
     if (user === undefined) {
         return <LoadingState message="Checking sign-in..."/>;
     }
+
     if (!user) {
         return <Navigate to={paths.signIn} replace/>;
     }
+
     if (profileError) {
         return <ErrorState/>;
     }
+
     if (profile === undefined) {
         return <LoadingState message="Loading your account..."/>;
     }
+
     if (!profile) {
         return <Navigate to={paths.signIn} replace/>;
     }
+
     if (!allowIncompleteProfile && !profile.isProfileCompleted) {
         return <Navigate to={paths.accountSetup} replace/>;
     }

@@ -140,11 +140,13 @@ const Navbar = () => {
     // On success the auth listener sends the user to the sign-in page.
     const signOutUser = async () => {
         setIsSigningOut(true);
+
         try {
             await signOut();
         } catch {
             toast.error("Couldn't sign out. Please try again.");
         }
+
         setIsSigningOut(false);
     };
 
